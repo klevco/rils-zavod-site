@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Рилс-завод: ты даёшь тему, завод отдаёт готовый рилс</title>
+<meta name="description" content="Система, которая сама пишет сценарий, озвучивает твоим голосом, монтирует и рисует обложку. Работает в ChatGPT, Claude и Gemini. От 4 900 ₽.">
+<meta name="theme-color" content="#0a0807">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="Рилс-завод">
+<meta property="og:title" content="Рилс-завод: ты даёшь тему, завод отдаёт готовый рилс">
+<meta property="og:description" content="Система сама пишет сценарий, озвучивает твоим голосом, монтирует и рисует обложку. Работает в ChatGPT, Claude и Gemini. От 4 900 ₽.">
+<meta property="og:url" content="__SITE_URL__/">
+<meta property="og:image" content="__SITE_URL__/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="__SITE_URL__/img/og.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" as="image" href="/img/c-wifi.webp" type="image/webp" fetchpriority="high">
+<script>document.documentElement.className='js'</script>
+<link rel="stylesheet" href="/src/styles.css">
+
+<!-- СЧЁТЧИКИ И ПИКСЕЛИ: вставлять сюда (Яндекс Метрика, пиксель Meta). Сейчас их нет: нет номеров. -->
+
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 20 20"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 20 20"><path d="M4 10h12m-5-5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 20 20"><path d="M6.5 4.2v11.6a.8.8 0 001.2.7l9.4-5.8a.8.8 0 000-1.4L7.7 3.5a.8.8 0 00-1.2.7z" fill="currentColor"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor"/><path d="M16 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 010 6M18 6.5a7.8 7.8 0 010 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-send" viewBox="0 0 20 20"><path d="M10 15.5v-11m-4.5 4.5L10 4.5 14.5 9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-file" viewBox="0 0 20 20"><path d="M5 2.8h6.2L15.5 7v9.4a.8.8 0 01-.8.8H5a.8.8 0 01-.8-.8V3.6a.8.8 0 01.8-.8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M11 3v4.2h4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-expert" viewBox="0 0 28 28"><circle cx="14" cy="9.5" r="4.3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 23.5c.9-4.6 4.3-7 8.5-7s7.6 2.4 8.5 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-shop" viewBox="0 0 28 28"><path d="M5 12v10.5h18V12M3.5 9l2-5h17l2 5a3.4 3.4 0 01-6.9.6 3.5 3.5 0 01-7.2 0A3.4 3.4 0 013.5 9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M11.5 22.5v-5.5h5v5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-blog" viewBox="0 0 28 28"><rect x="7.5" y="3.5" width="13" height="21" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12.2 10.6v6.8l5.6-3.4-5.6-3.4z" fill="currentColor"/></symbol>
+</svg>
+
+<div class="bg" aria-hidden="true"><i class="bg__a"></i><i class="bg__b"></i><i class="bg__c"></i><i class="bg__grain"></i></div>
+
+<main>
+
+<!-- 1. ПЕРВЫЙ ЭКРАН -->
+<header class="hero wrap" id="top">
+  <div class="hero__text">
+    <p class="eyebrow"><b>Рилс-завод</b> · работает в ChatGPT, Claude и Gemini</p>
+    <h1><span class="l">Ты даёшь тему.</span> <span class="l">Завод отдаёт</span> <span class="l"><span class="plate plate--hero">готовый рилс.</span></span></h1>
+    <p class="lead">Система, которая сама пишет сценарий, озвучивает твоим голосом, монтирует и рисует обложку. Ставишь один раз и выпускаешь ролики каждый день. Без монтажёра, а если хочешь, и без съёмок.</p>
+    <div class="cta" id="hero-cta">
+      <a class="btn btn--main" href="https://t.me/agents_7bot?start=rz__sajt-sam">Забрать завод за 4&nbsp;900&nbsp;₽</a>
+      <a class="btn btn--ghost" href="https://t.me/agents_7bot?start=v__scenarij__sajt">Сначала бесплатный сценарий под мою нишу</a>
+      <p class="note">Первым 30 покупателям 4&nbsp;900&nbsp;₽. Дальше 6&nbsp;900&nbsp;₽.</p>
+    </div>
+  </div>
+
+  <div class="hero__reels">
+    <p class="hero__cap"><b>Эти ролики сделала система.</b></p>
+    <div class="cf" id="cf" tabindex="0" role="group" aria-roledescription="карусель" aria-label="Готовые ролики">
+      <div class="cf__ring">
+        <div class="cf__item" data-p="media/wifi-p.mp4" data-full="media/wifi.mp4"><div class="phone"><div class="phone__screen"><img src="/img/c-wifi.webp" width="480" height="854" alt="Ролик «Claude ускорил мой Wi-Fi»" fetchpriority="high" decoding="async"></div></div></div>
+        <div class="cf__item" data-p="media/pamyat-p.mp4" data-full="media/pamyat.mp4"><div class="phone"><div class="phone__screen"><img src="/img/c-pamyat.webp" width="480" height="854" alt="Ролик «ChatGPT +20 ГБ памяти»" decoding="async"></div></div></div>
+        <div class="cf__item" data-p="media/dom-p.mp4" data-full="media/dom.mp4"><div class="phone"><div class="phone__screen"><img src="/img/c-dom.webp" width="480" height="854" alt="Ролик «Claude убил архитекторов»" loading="lazy" decoding="async"></div></div></div>
+        <div class="cf__item" data-p="media/professiya-p.mp4" data-full="media/professiya.mp4"><div class="phone"><div class="phone__screen"><img src="/img/c-professiya.webp" width="480" height="854" alt="Ролик «Claude создал профессию»" loading="lazy" decoding="async"></div></div></div>
+        <div class="cf__item" data-p="media/lenta-p.mp4" data-full="media/lenta.mp4"><div class="phone"><div class="phone__screen"><img src="/img/c-lenta.webp" width="480" height="854" alt="Ролик «Telegram раздаёт подписчиков»" loading="lazy" decoding="async"></div></div></div>
+        <div class="cf__item" data-p="media/komandy-p.mp4" data-full="media/komandy.mp4"><div class="phone"><div class="phone__screen"><img src="/img/c-komandy.webp" width="480" height="854" alt="Ролик «6 секретных команд ChatGPT для фото»" loading="lazy" decoding="async"></div></div></div>
+        <div class="cf__item" data-p="media/laptop-p.mp4" data-full="media/laptop.mp4"><div class="phone"><div class="phone__screen"><img src="/img/c-laptop.webp" width="480" height="854" alt="Ролик «Ноутбук тормозит? Вот кто виноват»" decoding="async"></div></div></div>
+      </div>
+      <button class="cf__sound" type="button" aria-pressed="false" aria-label="Включить звук ролика">
+        <svg class="off" width="22" height="22" aria-hidden="true"><use href="#i-mute"/></svg>
+        <svg class="on" width="22" height="22" aria-hidden="true"><use href="#i-sound"/></svg>
+        <span>Звук</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- 2. ЦИФРЫ -->
+<section class="sec wrap" id="cifry">
+  <h2 data-r>Этой системой я веду <span class="plate">два блога</span></h2>
+
+  <div class="nums">
+    <article class="card glass glare" data-r>
+      <header class="card__head">
+        <img class="ava" src="/img/bogdan-s.webp" width="160" height="160" alt="" loading="lazy" decoding="async">
+        <h3>@klevopus, мой блог про нейросети</h3>
+      </header>
+      <div class="card__body">
+        <button class="vp vp--s" type="button" data-p="media/wifi-p.mp4" data-full="media/wifi.mp4" aria-label="Смотреть ролик «Claude ускорил мой Wi-Fi» со звуком">
+          <span class="phone"><span class="phone__screen"><img src="/img/c-wifi-s.webp" width="240" height="427" alt="" loading="lazy" decoding="async"></span></span>
+          <span class="vp__btn" aria-hidden="true"><svg width="18" height="18"><use href="#i-play"/></svg></span>
+        </button>
+        <ul class="stats">
+          <li><b class="num" data-count="194000">194&nbsp;000</b><span>просмотров за сутки у ролика «Claude ускорил мой Wi-Fi»</span></li>
+          <li>
+            <span class="grow"><span class="grow__from">с <b>1&nbsp;633</b></span><span class="grow__to">до <b class="num num--m" data-count="3072" data-from="1633">3&nbsp;072</b></span></span>
+            <span>подписчиков за три недели</span>
+            <svg class="spark" viewBox="0 0 220 56" preserveAspectRatio="none" aria-hidden="true"><path d="M2 50 C40 48 58 44 84 38 S128 30 150 20 S196 8 218 5" fill="none" pathLength="1"/></svg>
+          </li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card glass glare" data-r>
+      <header class="card__head">
+        <span class="ava ava--ai" aria-hidden="true">ИИ</span>
+        <h3>Серафим, ИИ-персонаж</h3>
+      </header>
+      <div class="card__pair">
+      <div class="card__body">
+          <button class="vp vp--s" type="button" data-p="media/nasmork-p.mp4" data-full="media/nasmork.mp4" aria-label="Смотреть ролик «Насморк» со звуком">
+            <span class="phone"><span class="phone__screen"><img src="/img/c-nasmork-s.webp" width="240" height="427" alt="" loading="lazy" decoding="async"></span></span>
+            <span class="vp__btn" aria-hidden="true"><svg width="18" height="18"><use href="#i-play"/></svg></span>
+          </button>
+        <ul class="stats">
+          <li><b class="num" data-count="185816">185&nbsp;816</b><span>просмотров у ролика «Насморк»</span></li>
+        </ul>
+      </div>
+      <div class="card__body">
+          <button class="vp vp--s" type="button" data-p="media/domashka-p.mp4" data-full="media/domashka.mp4" aria-label="Смотреть ролик «Домашка» со звуком">
+            <span class="phone"><span class="phone__screen"><img src="/img/c-domashka-s.webp" width="240" height="427" alt="" loading="lazy" decoding="async"></span></span>
+            <span class="vp__btn" aria-hidden="true"><svg width="18" height="18"><use href="#i-play"/></svg></span>
+          </button>
+        <ul class="stats">
+          <li><b class="num num--m" data-count="49000">49&nbsp;000</b><span>у ролика «Домашка»</span></li>
+        </ul>
+      </div>
+      </div>
+      <p class="card__foot">В кадре нет живого человека: лицо, голос и ролики делает система.</p>
+    </article>
+  </div>
+
+  <div class="sign" data-r>
+    <img src="/img/bogdan.webp" width="320" height="320" alt="Богдан Клевцов" loading="lazy" decoding="async">
+    <p>Я Богдан Клевцов. Собрал завод для себя. Теперь он может работать на тебя.</p>
+  </div>
+  <div class="sec__cta" data-r><a class="btn btn--main" href="https://t.me/agents_7bot?start=rz__sajt-sam">Хочу такой же</a></div>
+</section>
+
+<!-- 3. КАК ЭТО РАБОТАЕТ -->
+<section class="sec how" id="how">
+  <div class="wrap"><h2 data-r>От темы до готового ролика: <span class="plate">четыре шага</span></h2></div>
+
+  <div class="how__track">
+    <div class="how__sticky">
+      <div class="how__in wrap">
+        <div class="how__left">
+          <div class="how__bar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <ol class="how__steps">
+            <li class="is-active"><span class="how__n">1</span><div><h3>Пишешь тему обычными словами.</h3><p>Пример на экране: «Сделай ролик: почему первая квартира выходит дороже, чем кажется».</p></div></li>
+            <li><span class="how__n">2</span><div><h3>Завод пишет сценарий. Ты правишь словами.</h3><p>Примеры правок: «Сделай начало жёстче». «Убери второй пример».</p></div></li>
+            <li><span class="how__n">3</span><div><h3>Он озвучивает твоим голосом и собирает ролик.</h3><p>Голос, графика, монтаж, звук. Хочешь, в кадре будет твой аватар.</p></div></li>
+            <li><span class="how__n">4</span><div><h3>Забираешь готовый файл и обложку.</h3><p>Остаётся выложить.</p></div></li>
+          </ol>
+        </div>
+
+        <div class="how__stage" aria-hidden="true">
+          <div class="chat glass">
+            <div class="chat__top"><i></i><i></i><i></i><span><img src="/img/chatgpt.png" width="18" height="18" alt="" loading="lazy">ChatGPT</span></div>
+            <div class="chat__feed">
+              <div class="msg msg--u" id="u1"><p>Сделай ролик: почему первая квартира выходит дороже, чем кажется</p></div>
+              <div class="msg msg--b" id="b1">
+                <div class="doc">
+                  <div class="doc__h"><svg width="14" height="14"><use href="#i-file"/></svg>Сценарий</div>
+                  <p class="ln ln--swap"><span class="old">Первая квартира часто выходит дороже, чем кажется.</span><span class="new">Твоя первая квартира не обязана быть квартирой мечты.</span></p>
+                  <p class="ln">Её задача одна: вытащить тебя с аренды.</p>
+                  <p class="ln ln--cut"><span>Не нужна трёшка в центре с ремонтом как в журнале.</span></p>
+                  <p class="ln">Хватит однушки, но своей.</p>
+                </div>
+              </div>
+              <div class="msg msg--u" id="u2"><p>Сделай начало жёстче</p></div>
+              <div class="msg msg--u" id="u3"><p>Убери второй пример</p></div>
+              <div class="msg msg--b" id="b2">
+                <div class="voice">
+                  <div class="voice__h"><span class="voice__dot"></span>Твой голос<time>0:42</time></div>
+                  <div class="wave"></div>
+                  <ul class="chips"><li><svg width="13" height="13"><use href="#i-check"/></svg>Голос</li><li><svg width="13" height="13"><use href="#i-check"/></svg>Графика</li><li><svg width="13" height="13"><use href="#i-check"/></svg>Монтаж</li><li><svg width="13" height="13"><use href="#i-check"/></svg>Звук</li></ul>
+                </div>
+              </div>
+              <div class="msg msg--b" id="b3">
+                <div class="files"><span><svg width="15" height="15"><use href="#i-file"/></svg>Готовый файл</span><span><svg width="15" height="15"><use href="#i-file"/></svg>Обложка</span></div>
+              </div>
+            </div>
+            <div class="chat__input"><span class="chat__plus"><svg width="16" height="16"><use href="#i-plus"/></svg></span><span class="chat__text" data-ph="Напиши тему обычными словами"></span><span class="chat__send"><svg width="16" height="16"><use href="#i-send"/></svg></span></div>
+          </div>
+
+          <div class="how__phone">
+            <div class="vp" data-p="media/rieltor-p.mp4" data-manual>
+              <span class="phone"><span class="phone__screen"><img src="/img/c-rieltor.webp" width="480" height="854" alt="" loading="lazy" decoding="async"></span></span>
+            </div>
+            <span class="how__tag">Готово</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap how__after">
+    <p class="how__note" data-r><span class="ai"><img src="/img/chatgpt.png" width="22" height="22" alt="" loading="lazy"><img src="/img/claude.svg" width="22" height="22" alt="" loading="lazy"><img src="/img/gemini.svg" width="22" height="22" alt="" loading="lazy"></span>Так выглядит работа в ChatGPT. В Claude и Gemini всё так же.</p>
+    <div class="sec__cta" data-r><a class="btn btn--main" href="https://t.me/agents_7bot?start=rz__sajt-sam">Забрать завод за 4&nbsp;900&nbsp;₽</a></div>
+  </div>
+</section>
+
+<!-- 4. СРАВНЕНИЕ -->
+<section class="sec wrap" id="sravnenie">
+  <h2 data-r>Курс научит. <span class="plate">Завод сделает.</span></h2>
+
+  <div class="cmp" data-r>
+    <div class="cmp__col cmp__col--labels" aria-hidden="true">
+      <div class="cmp__h"></div>
+      <div class="cmp__c">Что получаешь</div>
+      <div class="cmp__c">Кто делает ролик</div>
+      <div class="cmp__c">Голос и лицо</div>
+      <div class="cmp__c">Что остаётся у тебя</div>
+    </div>
+    <div class="cmp__col cmp__col--a">
+      <div class="cmp__h">Курс или гайд</div>
+      <div class="cmp__c"><small>Что получаешь</small>уроки и промты</div>
+      <div class="cmp__c"><small>Кто делает ролик</small>ты сам, в пяти нейросетях и монтажке</div>
+      <div class="cmp__c"><small>Голос и лицо</small>чужие</div>
+      <div class="cmp__c"><small>Что остаётся у тебя</small>доступ на месяц или два</div>
+    </div>
+    <div class="cmp__col cmp__col--b">
+      <div class="cmp__h">Сервис с шаблонами</div>
+      <div class="cmp__c"><small>Что получаешь</small>клипы по чужому шаблону</div>
+      <div class="cmp__c"><small>Кто делает ролик</small>сервис, как у всех</div>
+      <div class="cmp__c"><small>Голос и лицо</small>голос из списка</div>
+      <div class="cmp__c"><small>Что остаётся у тебя</small>ничего, пока не платишь снова</div>
+    </div>
+    <div class="cmp__col cmp__col--rz">
+      <div class="cmp__h"><span>Рилс-завод</span></div>
+      <div class="cmp__c"><small>Что получаешь</small><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>свою систему под твоё дело</div>
+      <div class="cmp__c"><small>Кто делает ролик</small><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>завод: ты даёшь тему, он отдаёт готовый ролик</div>
+      <div class="cmp__c"><small>Голос и лицо</small><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>твой голос, а с аватаром и твоё лицо</div>
+      <div class="cmp__c"><small>Что остаётся у тебя</small><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>система твоя насовсем</div>
+    </div>
+  </div>
+  <div class="sec__cta" data-r><a class="btn btn--main" href="https://t.me/agents_7bot?start=rz__sajt-sam">Забрать завод за 4&nbsp;900&nbsp;₽</a></div>
+</section>
+
+<!-- 5. КОМУ ПОДХОДИТ -->
+<section class="sec wrap" id="komu">
+  <h2 data-r>Тебе, если клиенты приходят <span class="plate">из соцсетей</span></h2>
+  <div class="who">
+    <article class="card glass glare" data-r><span class="who__i"><svg width="28" height="28" aria-hidden="true"><use href="#i-expert"/></svg></span><h3>Эксперт или специалист.</h3><p>Психолог, риелтор, стоматолог, тренер, юрист. Ролики приводят клиентов, пока ты работаешь.</p></article>
+    <article class="card glass glare" data-r><span class="who__i"><svg width="28" height="28" aria-hidden="true"><use href="#i-shop"/></svg></span><h3>Свой бизнес.</h3><p>Салон, студия, магазин, барбершоп. Рассказываешь о деле каждый день и не нанимаешь монтажёра.</p></article>
+    <article class="card glass glare" data-r><span class="who__i"><svg width="28" height="28" aria-hidden="true"><use href="#i-blog"/></svg></span><h3>Ведёшь блог.</h3><p>Идей много, на монтаж уходят вечера. Завод собирает ролик, пока ты занят другим.</p></article>
+  </div>
+  <div class="sec__cta" data-r><a class="btn btn--main" href="https://t.me/agents_7bot?start=v__scenarij__sajt">Проверить на своей нише бесплатно</a></div>
+</section>
+
+<!-- 6. СТУПЕНИ -->
+<section class="sec wrap" id="stupeni">
+  <h2 data-r>Выбери, <span class="plate">как тебе удобнее</span></h2>
+  <p class="sub" data-r>Платишь один раз. Это не подписка.</p>
+
+  <div class="tiers">
+    <article class="tier tier--top glass glare" data-r>
+      <p class="tier__tag">первым 30 покупателям, дальше 6&nbsp;900&nbsp;₽</p>
+      <h3>Сам</h3>
+      <p class="tier__price">4&nbsp;900&nbsp;₽</p>
+      <ul>
+        <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Завод: ставится на Mac и Windows</li>
+        <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Видео-инструкция по шагам</li>
+        <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Чат покупателей: там отвечаем на вопросы</li>
+        <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Бот выдаёт всё сразу после оплаты</li>
+      </ul>
+      <a class="btn btn--main" href="https://t.me/agents_7bot?start=rz__sajt-sam">Забрать за 4&nbsp;900&nbsp;₽</a>
+    </article>
+
+    <article class="tier glass glare" data-r>
+      <p class="tier__tag">с настройкой</p>
+      <h3>С нами</h3>
+      <p class="tier__price">14&nbsp;900&nbsp;₽</p>
+      <ul>
+        <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Всё из «Сам»</li>
+        <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Завод собран под твою нишу: темы, тон, примеры</li>
+        <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Созвон с Богданом: ставим и настраиваем вместе</li>
+        <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Гарантия: не подойдёт или не заработает, вернём деньги</li>
+      </ul>
+      <a class="btn btn--line" href="https://t.me/agents_7bot?start=rz__sajt-snami">Хочу с настройкой</a>
+    </article>
+
+    <article class="tier glass glare" data-r>
+      <p class="tier__tag">делаем за тебя</p>
+      <h3>Под ключ</h3>
+      <p class="tier__price"><small>от</small> 39&nbsp;900&nbsp;₽</p>
+      <ul>
+        <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Завод под твоё дело, настроен нами</li>
+        <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Твой аватар: лицо и голос</li>
+        <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Первые ролики получаешь готовыми</li>
+        <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Подходит, если нет времени разбираться</li>
+      </ul>
+      <a class="btn btn--line" href="https://t.me/agents_7bot?start=rz__sajt-klyuch">Оставить заявку</a>
+    </article>
+  </div>
+
+  <ul class="fine" data-r>
+    <li>Начал с «Сам» и захотел больше? Доплачиваешь разницу.</li>
+    <li>Аватар с твоим лицом к «Сам» и «С нами»: 9&nbsp;900&nbsp;₽.</li>
+    <li>Понадобятся компьютер (Mac или Windows) и подписка на ChatGPT, Claude или Gemini, около 20&nbsp;$ в месяц.</li>
+  </ul>
+</section>
+
+<!-- 7. ВОПРОСЫ -->
+<section class="sec wrap wrap--n" id="voprosy">
+  <h2 data-r>Вопросы</h2>
+  <div class="faq" data-r>
+    <div class="q"><h3><button type="button" aria-expanded="false" aria-controls="a1" id="q1">Я не программист. Справлюсь?<i aria-hidden="true"></i></button></h3><div class="a" id="a1" role="region" aria-labelledby="q1"><div><p>Да. Завод ставится по видео-инструкции, дальше ты пишешь обычными словами, как в переписке. Застрял: спроси в чате покупателей.</p></div></div></div>
+    <div class="q"><h3><button type="button" aria-expanded="false" aria-controls="a2" id="q2">Это подписка?<i aria-hidden="true"></i></button></h3><div class="a" id="a2" role="region" aria-labelledby="q2"><div><p>Нет. Платишь один раз, завод твой насовсем.</p></div></div></div>
+    <div class="q"><h3><button type="button" aria-expanded="false" aria-controls="a3" id="q3">Нужен компьютер?<i aria-hidden="true"></i></button></h3><div class="a" id="a3" role="region" aria-labelledby="q3"><div><p>Да, Mac или Windows. С телефона завод не запускается. Только телефон? <a href="https://t.me/agents_7bot?start=rz__sajt-telefon">Напиши боту</a>, расскажем про готовые ролики под ключ.</p></div></div></div>
+    <div class="q"><h3><button type="button" aria-expanded="false" aria-controls="a4" id="q4">За что ещё платить?<i aria-hidden="true"></i></button></h3><div class="a" id="a4" role="region" aria-labelledby="q4"><div><p>За подписку на нейросеть, около 20&nbsp;$ в месяц. Голос и аватар оплачиваются в их сервисах по мере роликов.</p></div></div></div>
+    <div class="q"><h3><button type="button" aria-expanded="false" aria-controls="a5" id="q5">Ролики будут как у всех?<i aria-hidden="true"></i></button></h3><div class="a" id="a5" role="region" aria-labelledby="q5"><div><p>Нет. Твой голос, твои темы, твой стиль. Завод настраивается под твоё дело, а не штампует шаблон.</p></div></div></div>
+    <div class="q"><h3><button type="button" aria-expanded="false" aria-controls="a6" id="q6">Подойдёт под мою нишу?<i aria-hidden="true"></i></button></h3><div class="a" id="a6" role="region" aria-labelledby="q6"><div><p><a href="https://t.me/agents_7bot?start=v__scenarij__sajt">Проверь бесплатно</a>: бот напишет сценарий ролика под твоё дело.</p></div></div></div>
+    <div class="q"><h3><button type="button" aria-expanded="false" aria-controls="a7" id="q7">Как я получу завод?<i aria-hidden="true"></i></button></h3><div class="a" id="a7" role="region" aria-labelledby="q7"><div><p>Оплачиваешь в боте, он сразу присылает архив, инструкцию и ссылку в чат.</p></div></div></div>
+    <div class="q"><h3><button type="button" aria-expanded="false" aria-controls="a8" id="q8">Можно вернуть деньги?<i aria-hidden="true"></i></button></h3><div class="a" id="a8" role="region" aria-labelledby="q8"><div><p>«Сам» это цифровой товар: он твой сразу после оплаты, возврата нет. На «С нами» действует гарантия: не подойдёт или не заработает, вернём деньги.</p></div></div></div>
+  </div>
+  <div class="sec__cta" data-r><a class="btn btn--ghost" href="https://t.me/agents_7bot?start=v__scenarij__sajt">Проверить на своей нише бесплатно</a></div>
+</section>
+
+<!-- 8. ФИНАЛ -->
+<section class="fin" id="final">
+  <div class="belt" aria-hidden="true">
+    <div class="belt__row">
+      <img src="/img/c-wifi-s.webp" width="240" height="427" alt="" loading="lazy" decoding="async"><img src="/img/c-pamyat-s.webp" width="240" height="427" alt="" loading="lazy" decoding="async"><img src="/img/c-dom-s.webp" width="240" height="427" alt="" loading="lazy" decoding="async"><img src="/img/c-nasmork-s.webp" width="240" height="427" alt="" loading="lazy" decoding="async"><img src="/img/c-laptop-s.webp" width="240" height="427" alt="" loading="lazy" decoding="async"><img src="/img/c-professiya-s.webp" width="240" height="427" alt="" loading="lazy" decoding="async"><img src="/img/c-lenta-s.webp" width="240" height="427" alt="" loading="lazy" decoding="async"><img src="/img/c-domashka-s.webp" width="240" height="427" alt="" loading="lazy" decoding="async"><img src="/img/c-komandy-s.webp" width="240" height="427" alt="" loading="lazy" decoding="async"><img src="/img/c-rieltor-s.webp" width="240" height="427" alt="" loading="lazy" decoding="async">
+      <img src="/img/c-wifi-s.webp" width="240" height="427" alt="" loading="lazy" decoding="async"><img src="/img/c-pamyat-s.webp" width="240" height="427" alt="" loading="lazy" decoding="async"><img src="/img/c-dom-s.webp" width="240" height="427" alt="" loading="lazy" decoding="async"><img src="/img/c-nasmork-s.webp" width="240" height="427" alt="" loading="lazy" decoding="async"><img src="/img/c-laptop-s.webp" width="240" height="427" alt="" loading="lazy" decoding="async"><img src="/img/c-professiya-s.webp" width="240" height="427" alt="" loading="lazy" decoding="async"><img src="/img/c-lenta-s.webp" width="240" height="427" alt="" loading="lazy" decoding="async"><img src="/img/c-domashka-s.webp" width="240" height="427" alt="" loading="lazy" decoding="async"><img src="/img/c-komandy-s.webp" width="240" height="427" alt="" loading="lazy" decoding="async"><img src="/img/c-rieltor-s.webp" width="240" height="427" alt="" loading="lazy" decoding="async">
+    </div>
+  </div>
+  <div class="fin__in wrap">
+    <h2 data-r>Один раз поставил. <span class="nb">Ролики выходят</span> <span class="plate">каждый день.</span></h2>
+    <div class="cta cta--c" data-r id="final-cta">
+      <a class="btn btn--main btn--xl" href="https://t.me/agents_7bot?start=rz__sajt-sam">Забрать завод за 4&nbsp;900&nbsp;₽</a>
+      <p class="note">Первым 30 покупателям. Дальше 6&nbsp;900&nbsp;₽.</p>
+      <a class="lnk" href="https://t.me/agents_7bot?start=v__scenarij__sajt">Сначала бесплатный сценарий под мою нишу</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot wrap">
+  <p>Богдан Клевцов · <a href="https://t.me/klevopus">Telegram-канал @klevopus</a> · <a href="https://pay.klevc.com/offer">Оферта и реквизиты</a></p>
+</footer>
+
+<!-- Липкая полоса (телефон) -->
+<div class="bar" id="bar" hidden>
+  <p><b>Рилс-завод</b> · от 4&nbsp;900&nbsp;₽</p>
+  <a class="btn btn--main btn--s" href="https://t.me/agents_7bot?start=rz__sajt-sam">Забрать</a>
+</div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
