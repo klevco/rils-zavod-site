@@ -5,6 +5,24 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
+/* ---------- источник в ссылках на бота ----------
+   Открыли страницу как /?s=kanal: во всех кнопках на бота слово sajt в метке меняется на kanal
+   (rz__sajt-sam -> rz__kanal-sam, v__scenarij__sajt -> v__scenarij__kanal). Только латиница и цифры,
+   до 16 знаков; иначе остаётся sajt. Источник помнится на время визита. */
+(function source() {
+  const ok = (v) => /^[A-Za-z0-9]{1,16}$/.test(v);
+  let s = '';
+  try {
+    const q = new URLSearchParams(location.search).get('s') || '';
+    if (ok(q)) { s = q; sessionStorage.setItem('rz_s', s); }
+    else s = sessionStorage.getItem('rz_s') || '';
+  } catch (e) { /* хранилище закрыто: работаем без памяти */ }
+  if (!ok(s) || s === 'sajt') return;
+  $$('a[href*="t.me/agents_7bot?start="]').forEach((a) => {
+    a.href = a.href.replace('rz__sajt-', 'rz__' + s + '-').replace('v__scenarij__sajt', 'v__scenarij__' + s);
+  });
+})();
+
 /* ---------- один звучащий ролик на странице ---------- */
 const mutes = new Set();
 const muteOthers = (me) => mutes.forEach((fn) => fn !== me && fn());

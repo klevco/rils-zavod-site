@@ -39,6 +39,12 @@ echo "$LIST" | while IFS='|' read -r name src poster_t; do
   # немое превью 10 с для первого экрана
   nice -n 10 "$FF" -nostdin -y -v error -ss 0 -t 10 -i "$src" -vf "scale=480:854:flags=lanczos,hqdn3d=3:2:5:4,fps=30" -c:v libx264 -preset slow -crf 29 -maxrate 800k -bufsize 1600k \
     -pix_fmt yuv420p -an -movflags +faststart "$OUT/$name-p.mp4"
+  # у ролика про Wi-Fi в начале дым за графикой: без звука он читается как грязь.
+  # Превью собрано из двух чистых отрезков: просьба к Claude (8,35–13,75 с) и что он нашёл (18,6–25,8 с).
+  if [ "$name" = wifi ]; then
+    nice -n 10 "$FF" -nostdin -y -v error -i "$src" -filter_complex "[0:v]trim=8.35:13.75,setpts=PTS-STARTPTS[a];[0:v]trim=18.6:25.8,setpts=PTS-STARTPTS[b];[a][b]concat=n=2:v=1:a=0,scale=480:854:flags=lanczos,hqdn3d=3:2:5:4,fps=30[v]" -map "[v]" \
+      -c:v libx264 -preset slow -crf 29 -maxrate 800k -bufsize 1600k -pix_fmt yuv420p -an -movflags +faststart "$OUT/$name-p.mp4"
+  fi
   # обложка: кадр из начала ролика
   "$FF" -nostdin -y -v error -ss "$poster_t" -i "$src" -frames:v 1 -vf "scale=480:854:flags=lanczos" -c:v libwebp -quality 74 "$OUT/$name.webp"
   "$FF" -nostdin -y -v error -ss "$poster_t" -i "$src" -frames:v 1 -vf "scale=480:854:flags=lanczos" -q:v 5 "$OUT/$name.jpg"

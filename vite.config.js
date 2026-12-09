@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 
 // Адрес сайта. Сменился адрес (свой домен): поменять здесь и пересобрать.
-const SITE_URL = 'https://klevco.github.io/rils-zavod-site';
+const SITE_URL = 'https://zavod.klevc.com';
 
 export default defineConfig({
   base: './',

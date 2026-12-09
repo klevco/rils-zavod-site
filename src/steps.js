@@ -42,11 +42,14 @@ export default function init(how, vp) {
     else vid.pause();
   };
 
-  let lastText = null, lastStep = -1;
+  let lastText = null, lastStep = -1, lastT = 0;
+  // тема начинает печататься сама, как только поле чата вошло в кадр: пустого окна на шаге 1 нет
+  const intro = { p: 0 };
   function frame(t) {
+    lastT = t;
     // что набрано в поле
     let s = '';
-    if (t < 15) s = T1.slice(0, Math.round(T1.length * clamp(t / 13.5)));
+    if (t < 15) s = T1.slice(0, Math.round(T1.length * clamp(Math.max(intro.p, t / 13.5))));
     else if (t >= 36 && t < 39.5) s = T2.slice(0, Math.round(T2.length * clamp((t - 36) / 3)));
     else if (t >= 44.5 && t < 47.5) s = T3.slice(0, Math.round(T3.length * clamp((t - 44.5) / 2.6)));
     if (s !== lastText) {
@@ -70,7 +73,7 @@ export default function init(how, vp) {
     const { desk } = ctx.conditions;
     const tl = gsap.timeline({
       defaults: { ease: 'power2.out' },
-      scrollTrigger: { trigger: track, start: 'top top', end: 'bottom bottom', scrub: 0.5, invalidateOnRefresh: true },
+      scrollTrigger: { trigger: track, start: 'top 30%', end: 'bottom bottom', scrub: 0.5, invalidateOnRefresh: true },
       onUpdate: () => frame(tl.time()),
     });
     const grow = (el, at, d = 3) => tl.fromTo(el, { height: 0, autoAlpha: 0 }, { height: 'auto', autoAlpha: 1, duration: d }, at);
@@ -111,6 +114,15 @@ export default function init(how, vp) {
     frame(0);
     return () => { lastText = null; lastStep = -1; };
   });
+
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      gsap.to(intro, { p: 1, duration: 1.7, ease: 'none', onUpdate: () => frame(lastT) });
+    }, { threshold: 0.9 });
+    io.observe($('.chat__input'));
+  } else intro.p = 1;
 
   // шрифт и картинки догрузились: пересчитать высоты
   addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
