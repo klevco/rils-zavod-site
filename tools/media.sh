@@ -1,13 +1,13 @@
 #!/bin/bash
-# Пережимает ролики для сайта: полный файл со звуком (до 2,5 МБ), немое превью 10 с для первого экрана, обложка.
+# Пережимает ролики для сайта: полный файл со звуком (до 2,5 МБ) и немой отрывок 10–13 с для карусели.
 # Запуск: bash tools/media.sh   (исходники лежат в папке проекта bogdan_ai_reels, в репозиторий не попадают)
 # Пересобрать один ролик: FORCE=1 ONLY=wifi bash tools/media.sh
+# Пересобрать только немой отрывок: FORCE=1 PREVIEW_ONLY=1 ONLY=wifi bash tools/media.sh
 set -e
 FF=$(python3 -c "import imageio_ffmpeg as i; print(i.get_ffmpeg_exe())")
 R=/Users/bogdan/Claude_projects/bogdan_ai_reels
 SRC=${SRC:-/private/tmp/claude-501/s/153933209741/scratchpad/rz-src}
 OUT=$(cd "$(dirname "$0")/.." && pwd)/public/media
-IMG=$(cd "$(dirname "$0")/.." && pwd)/public/img
 mkdir -p "$OUT" "$SRC"
 S3=https://remotionlambda-eucentral1-ivtm1yiu7y.s3.eu-central-1.amazonaws.com/serafim
 [ -f "$SRC/nasmork.mp4" ] || curl -s -o "$SRC/nasmork.mp4" "$S3/2026-09-18/14-57-47-out.mp4"
@@ -29,26 +29,33 @@ echo "$LIST" | while IFS='|' read -r name src poster_t; do
   [ -z "$name" ] && continue
   [ -n "$ONLY" ] && [ "$ONLY" != "$name" ] && continue
   if [ -f "$OUT/$name.mp4" ] && [ -z "$FORCE" ]; then echo "есть $name"; continue; fi
-  dur=$("$FF" -nostdin -i "$src" 2>&1 | sed -n 's/.*Duration: \([0-9:.]*\).*/\1/p' | awk -F: '{print $1*3600+$2*60+$3}')
-  # битрейт видео под целевой размер: размер*8/длина минус звук 48k и запас на упаковку
-  vb=$(python3 -c "print(int(($TARGET_KB*8.0/$dur) - 48 - 8))")
-  VF="scale=720:1280:flags=lanczos,hqdn3d=3:2:5:4,fps=30"
-  nice -n 10 "$FF" -nostdin -y -v error -i "$src" -vf "$VF" -c:v libx264 -preset slow -b:v ${vb}k -pass 1 -passlogfile "$SRC/$name" -an -f mp4 /dev/null
-  nice -n 10 "$FF" -nostdin -y -v error -i "$src" -vf "$VF" -c:v libx264 -preset slow -b:v ${vb}k -maxrate $((vb*2))k -bufsize $((vb*3))k -pass 2 -passlogfile "$SRC/$name" \
-    -pix_fmt yuv420p -color_primaries bt709 -color_trc bt709 -colorspace bt709 \
-    -c:a aac -b:a 48k -ac 1 -ar 44100 -movflags +faststart "$OUT/$name.mp4"
-  # немое превью 10 с для первого экрана
-  nice -n 10 "$FF" -nostdin -y -v error -ss 0 -t 10 -i "$src" -vf "scale=480:854:flags=lanczos,hqdn3d=3:2:5:4,fps=30" -c:v libx264 -preset slow -crf 29 -maxrate 800k -bufsize 1600k \
-    -pix_fmt yuv420p -an -movflags +faststart "$OUT/$name-p.mp4"
-  # у ролика про Wi-Fi в начале дым за графикой: без звука он читается как грязь.
-  # Превью собрано из двух чистых отрезков: просьба к Claude (8,35–13,75 с) и что он нашёл (18,6–25,8 с).
-  if [ "$name" = wifi ]; then
-    # немой отрывок Wi-Fi: полторы секунды обложки, потом два чистых куска середины (в начале ролика за графикой дым)
-    nice -n 10 "$FF" -nostdin -y -v error -loop 1 -framerate 30 -t 1.5 -i "$IMG/c-wifi.webp" -i "$src" -filter_complex "[0:v]scale=480:854:flags=lanczos,setsar=1,fps=30,format=yuv420p[c];[1:v]trim=8.35:13.75,setpts=PTS-STARTPTS[a];[1:v]trim=18.6:25.8,setpts=PTS-STARTPTS[b];[a][b]concat=n=2:v=1:a=0,scale=480:854:flags=lanczos,hqdn3d=3:2:5:4,fps=30,setsar=1,format=yuv420p[m];[c][m]concat=n=2:v=1:a=0[v]" -map "[v]" \
-      -c:v libx264 -preset slow -crf 29 -maxrate 800k -bufsize 1600k -pix_fmt yuv420p -an -movflags +faststart "$OUT/$name-p.mp4"
+  if [ -z "$PREVIEW_ONLY" ]; then
+    dur=$("$FF" -nostdin -i "$src" 2>&1 | sed -n 's/.*Duration: \([0-9:.]*\).*/\1/p' | awk -F: '{print $1*3600+$2*60+$3}')
+    # битрейт видео под целевой размер: размер*8/длина минус звук 48k и запас на упаковку
+    vb=$(python3 -c "print(int(($TARGET_KB*8.0/$dur) - 48 - 8))")
+    VF="scale=720:1280:flags=lanczos,hqdn3d=3:2:5:4,fps=30"
+    nice -n 10 "$FF" -nostdin -y -v error -i "$src" -vf "$VF" -c:v libx264 -preset slow -b:v ${vb}k -pass 1 -passlogfile "$SRC/$name" -an -f mp4 /dev/null
+    nice -n 10 "$FF" -nostdin -y -v error -i "$src" -vf "$VF" -c:v libx264 -preset slow -b:v ${vb}k -maxrate $((vb*2))k -bufsize $((vb*3))k -pass 2 -passlogfile "$SRC/$name" \
+      -pix_fmt yuv420p -color_primaries bt709 -color_trc bt709 -colorspace bt709 \
+      -c:a aac -b:a 48k -ac 1 -ar 44100 -movflags +faststart "$OUT/$name.mp4"
   fi
-  # обложка: кадр из начала ролика
-  "$FF" -nostdin -y -v error -ss "$poster_t" -i "$src" -frames:v 1 -vf "scale=480:854:flags=lanczos" -c:v libwebp -quality 74 "$OUT/$name.webp"
-  "$FF" -nostdin -y -v error -ss "$poster_t" -i "$src" -frames:v 1 -vf "scale=480:854:flags=lanczos" -q:v 5 "$OUT/$name.jpg"
-  ls -la "$OUT/$name.mp4" "$OUT/$name-p.mp4" "$OUT/$name.webp" | awk '{print $5, $9}'
+  # Немой отрывок для карусели. Мерило: лицо в кадре большую часть времени, крупная графика с числом
+  # или результатом, нет кусков длиннее 3 с, где на экране одно окно с мелким текстом.
+  # Куски «начало:конец» в секундах исходника; у остальных роликов первые 10 с проходят мерило как есть.
+  Q=29   # сжатие отрывка: больше число, меньше вес
+  case "$name" in
+    wifi)    SEG="0:7.7 25.2:30.5"; Q=32 ;;             # лицо и спидометр 161 → 432, потом «23 исправления» и 161 → 432
+    pamyat)  SEG="0:4.1 18.3:21.5 24.3:27.55" ;;  # +20 ГБ, минус 16 ГБ в Telegram, +4 ГБ из удалённых фото
+    komandy) SEG="0:6.9 17:23.2"; Q=31 ;;               # команда и фото снизу, потом крупный план и размытие
+    laptop)  SEG="0:5.9 15.3:21.7"; Q=30 ;;             # 99 % памяти, кто съел, потом 16,0 → 0,8 ГБ и 9 → 2 программы
+    *)       SEG="0:10" ;;
+  esac
+  fc=""; lab=""; n=0
+  for s in $SEG; do
+    fc="$fc[0:v]trim=${s%%:*}:${s##*:},setpts=PTS-STARTPTS[s$n];"; lab="$lab[s$n]"; n=$((n+1))
+  done
+  fc="$fc${lab}concat=n=$n:v=1:a=0,scale=480:854:flags=lanczos,hqdn3d=3:2:5:4,fps=30[v]"
+  nice -n 10 "$FF" -nostdin -y -v error -i "$src" -filter_complex "$fc" -map "[v]" -c:v libx264 -preset slow -crf $Q -maxrate 800k -bufsize 1600k \
+    -pix_fmt yuv420p -an -movflags +faststart "$OUT/$name-p.mp4"
+  ls -la "$OUT/$name.mp4" "$OUT/$name-p.mp4" | awk '{print $5, $9}'
 done
