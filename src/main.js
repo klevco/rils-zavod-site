@@ -37,9 +37,9 @@ const muteOthers = (me) => mutes.forEach((fn) => fn !== me && fn());
       const st = items[i].style;
       st.transform = `translate3d(${x.toFixed(2)}%,0,0) rotateY(${ry.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
       st.zIndex = String(100 - Math.round(ad * 10));
-      st.opacity = String(clamp(2.6 - ad, 0, 1));
+      st.opacity = String(clamp((1.8 - ad) * 3, 0, 1));
       st.setProperty('--dim', (Math.min(ad, 2) * 0.4).toFixed(3));
-      st.pointerEvents = ad > 2.2 ? 'none' : '';
+      st.pointerEvents = ad > 1.5 ? 'none' : '';
     }
   }
 

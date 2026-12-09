@@ -130,9 +130,11 @@ h3{font-size:19px;line-height:1.25;font-weight:700;letter-spacing:-.01em}
 .card__body{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
 .vp{position:relative;display:block}
 .vp--s{width:104px}
-.vp__btn{position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;display:grid;place-items:center;color:var(--dark);background:var(--y);box-shadow:0 8px 20px -6px rgba(0,0,0,.7);transition:transform .25s var(--ease),opacity .25s}
-.vp__btn svg{margin-left:2px}
-.vp.is-sound .vp__btn{opacity:0;transform:scale(.6)}
+.vp__btn{position:absolute;left:50%;bottom:9%;width:38px;height:38px;margin-left:-19px;border-radius:50%;display:grid;place-items:center;color:var(--dark);background:var(--y);box-shadow:0 8px 20px -6px rgba(0,0,0,.8);transition:transform .25s var(--ease),background-color .25s}
+.vp__btn .on{display:none}
+.vp.is-sound .vp__btn{background:#fff}
+.vp.is-sound .vp__btn .on{display:block}
+.vp.is-sound .vp__btn .off{display:none}
 .card__body+.card__body{margin-top:16px}
 .card__body--2 .vp--s{width:84px}
 .stats{display:grid;gap:16px;min-width:0}
@@ -402,17 +404,19 @@ html:not(.js) .a{grid-template-rows:1fr}
 /* ---------- большой экран ---------- */
 @media (min-width:1024px){
   :root{--pw:258px}
-  h1{font-size:clamp(58px,5vw,70px)}
+  h1{font-size:clamp(52px,4.5vw,66px);white-space:nowrap}
   h2{font-size:54px}
   .sec{padding-block:120px}
-  .hero{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);align-items:center;gap:20px;min-height:min(100vh,900px);padding-block:40px}
+  .hero{grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr);align-items:center;gap:56px;min-height:min(100vh,900px);padding-block:40px}
   .hero__reels{margin-inline:0}
-  .lead{font-size:20px}
+  .lead{font-size:19px;max-width:25em}
   .btn{min-height:60px;font-size:18px;padding-inline:30px}
   .btn--ghost{min-height:60px;font-size:16.5px}
   .btn--s{min-height:46px}
   .card__body{gap:28px}
-  .vp--s{width:176px}
+  .vp--s{width:204px}
+  .nums .card{display:flex;flex-direction:column}
+  .nums .card>.card__body{margin-block:auto}
   .card__pair .vp--s{width:132px}
   .card__pair .num{font-size:46px}
   .num{font-size:60px}
