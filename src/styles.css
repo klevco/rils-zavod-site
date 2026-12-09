@@ -329,7 +329,7 @@ html:not(.js) .a{grid-template-rows:1fr}
 .fin{position:relative;padding:56px 0 64px;overflow:hidden;overflow:clip;text-align:center}
 .fin h2{font-size:clamp(30px,8.4vw,38px)}
 .belt{display:flex;padding-block:18px 34px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);pointer-events:none}
-.belt__row{display:flex;gap:12px;padding-right:12px;flex:none;animation:belt 48s linear infinite;will-change:transform}
+.belt__row{display:flex;gap:12px;padding-right:12px;flex:none;animation:belt 86s linear infinite;will-change:transform}
 .belt img{width:104px;height:auto;border-radius:14px;flex:none;box-shadow:0 14px 30px -14px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.08)}
 .belt img:nth-child(odd){transform:translateY(10px) rotate(-1.5deg)}
 .belt img:nth-child(even){transform:translateY(-4px) rotate(1.5deg)}
@@ -409,7 +409,10 @@ html:not(.js) .a{grid-template-rows:1fr}
   .num--m{font-size:30px}
   .spark{max-width:100%}
   .tier ul{grid-template-columns:1fr 1fr;column-gap:26px}
-  .cmp{grid-template-columns:repeat(3,1fr);align-items:start}
+  .cmp{grid-template-columns:repeat(3,1fr);grid-template-rows:auto repeat(4,auto);gap:0 12px;align-items:stretch}
+  .cmp__col{display:grid;grid-row:1/-1;grid-template-rows:subgrid}
+  .cmp__col--labels{display:none}
+  .cmp__h{align-self:end}
 }
 
 /* ---------- сравнение таблицей ---------- */
