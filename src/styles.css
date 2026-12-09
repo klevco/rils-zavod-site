@@ -247,7 +247,7 @@ h3{font-size:19px;line-height:1.25;font-weight:700;letter-spacing:-.01em}
 .cmp__c small{display:block;margin-bottom:2px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--low)}
 .cmp__col--rz{order:-1;padding:18px 18px 8px;background:linear-gradient(160deg,rgba(255,214,10,.16),rgba(255,138,61,.07) 60%,rgba(255,255,255,.03));box-shadow:inset 0 0 0 1.5px rgba(255,214,10,.55),0 30px 60px -30px rgba(255,170,30,.45)}
 .cmp__col--rz .cmp__h{margin-bottom:10px}
-.cmp__col--rz .cmp__h span{display:inline-block;padding:.12em .5em .18em;border-radius:.36em;font-size:20px;font-weight:800;background:var(--y);color:var(--dark);transform:rotate(-1.6deg)}
+.cmp__col--rz .cmp__h span{display:inline-block;padding:.12em .5em .18em;border-radius:.36em;font-size:20px;font-weight:800;white-space:nowrap;background:var(--y);color:var(--dark);transform:rotate(-1.6deg)}
 .cmp__col--rz .cmp__c{padding-left:28px;font-size:16.5px;font-weight:600;color:#fff;border-top-color:rgba(255,214,10,.2)}
 .cmp__col--rz .cmp__c small{color:rgba(255,226,122,.85)}
 .cmp__col--rz .cmp__c svg{position:absolute;left:0;top:32px;color:var(--y)}
@@ -378,7 +378,7 @@ html:not(.js) .a{grid-template-rows:1fr}
   .sign p{font-size:20px}
   .sec__cta{margin-top:36px;justify-content:start}
   .who{grid-template-columns:repeat(3,1fr);gap:16px}
-  .tiers{grid-template-columns:repeat(3,1fr);gap:16px;align-items:stretch}
+  .tiers{gap:16px;max-width:560px}
   .fine{grid-template-columns:repeat(2,1fr);gap:22px;margin-top:30px}
   .fin{padding:90px 0 120px}
   .belt{padding-block:24px 52px}
@@ -403,7 +403,7 @@ html:not(.js) .a{grid-template-rows:1fr}
   .cmp__col--rz{order:0;padding:0 22px}
   .cmp__h{margin:0;padding:22px 0 16px;font-size:18px;align-self:end}
   .cmp__col--rz .cmp__h{margin:0}
-  .cmp__col--rz .cmp__h span{font-size:24px}
+  .cmp__col--rz .cmp__h span{font-size:clamp(18px,2.2vw,24px)}
   .cmp__c{padding:18px 0;font-size:16.5px;display:flex;align-items:center}
   .cmp__c small{display:none}
   .cmp__col--labels .cmp__c{font-size:14px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--low)}
@@ -434,6 +434,7 @@ html:not(.js) .a{grid-template-rows:1fr}
   .num--m{font-size:46px}
   .stats span{font-size:16px}
   .card__head h3{font-size:21px}
+  .tiers{grid-template-columns:repeat(3,1fr);align-items:stretch;max-width:none}
   .tier{padding:30px 28px 28px}
   .tier--top{transform:translateY(-12px)}
   .tier__price{font-size:52px}
@@ -446,11 +447,22 @@ html:not(.js) .a{grid-template-rows:1fr}
   .how--live .how__left{align-self:center}
   .how--live .how__bar{display:none}
   .how--live .how__steps{display:grid;gap:8px}
-  .how--live .how__steps li{grid-area:auto;opacity:.34;transform:none;padding:18px 20px;border-radius:20px;transition:opacity .4s,background-color .4s,box-shadow .4s;pointer-events:auto}
+  .how--live .how__steps li{grid-area:auto;opacity:.42;transform:none;padding:18px 20px;border-radius:20px;transition:opacity .4s,background-color .4s,box-shadow .4s;pointer-events:auto}
   .how--live .how__steps li.is-active{opacity:1;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
-  .how--live .how__stage{height:100%;max-height:620px;grid-template-columns:minmax(0,1fr) auto;gap:0;align-items:center}
-  .how--live .chat{grid-area:1/1/2/3;width:min(100%,470px);justify-self:start}
-  .how--live .how__phone{grid-area:1/2;justify-self:end;height:min(96%,540px)}
+  .how--live .how__stage{height:100%;max-height:660px;grid-template-columns:minmax(0,1fr) auto;gap:0;align-items:center}
+  .how--live .chat{grid-area:1/1/2/3;width:min(100%,540px);justify-self:start}
+  .how--live .how__phone{grid-area:1/2;justify-self:end;height:min(96%,580px)}
+  .how__steps h3{font-size:21px}
+  .how__steps p{font-size:16px}
+  .msg--u p,.chat__text{font-size:15.5px}
+  .ln{font-size:15px}
+  .doc,.voice{padding:14px 16px 15px}
+  .doc__h{font-size:12.5px}
+  .voice__h{font-size:14.5px}
+  .wave{height:48px}
+  .chips li{font-size:13.5px}
+  .files span{font-size:14.5px}
+  .chat__top span{font-size:14px}
   .how:not(.how--live) .how__in{grid-template-columns:1fr 1fr;gap:48px;align-items:start}
 }
 
