@@ -285,13 +285,16 @@ $$('.q button').forEach((b) => {
   if (!bar || !a || !z || !('IntersectionObserver' in window)) return;
   bar.hidden = false;
   let past = false, end = false;
+  const seen = new Set(); // главные кнопки на экране: при них полоса не нужна
   const upd = () => {
-    const show = past && !end;
+    const show = past && !end && seen.size === 0;
     bar.classList.toggle('show', show);
     bar.inert = !show;
   };
   new IntersectionObserver(([e]) => { past = !e.isIntersecting && e.boundingClientRect.top < 0; upd(); }).observe(a);
   new IntersectionObserver(([e]) => { end = e.isIntersecting; upd(); }, { threshold: 0.2 }).observe(z);
+  const io = new IntersectionObserver((list) => { list.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target))); upd(); }, { threshold: 0.6 });
+  $$('.btn--main').filter((b) => !bar.contains(b) && !a.contains(b) && !z.contains(b)).forEach((b) => io.observe(b));
   upd();
 })();
 

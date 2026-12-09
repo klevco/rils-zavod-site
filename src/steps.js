@@ -23,7 +23,7 @@ export default function init(how, vp) {
   const u1 = $('#u1'), u2 = $('#u2'), u3 = $('#u3'), b1 = $('#b1'), b2 = $('#b2'), b3 = $('#b3');
   const lines = $$('#b1 .ln'), docH = $('.doc__h');
   const oldL = $('.ln--swap .old'), newL = $('.ln--swap .new'), cut = $('.ln--cut');
-  const wave = $('.wave');
+  const wave = $('.wave'), empty = $('.chat__empty');
   wave.innerHTML = WAVE.map((h) => `<i style="--h:${h}"></i>`).join('');
   const waveBars = [...wave.children], chips = $$('.chips li');
 
@@ -76,6 +76,7 @@ export default function init(how, vp) {
     const grow = (el, at, d = 3) => tl.fromTo(el, { height: 0, autoAlpha: 0 }, { height: 'auto', autoAlpha: 1, duration: d }, at);
 
     // шаг 1: тема улетает в чат
+    if (empty) tl.fromTo(empty, { autoAlpha: 1, scale: 1 }, { autoAlpha: 0, scale: 0.9, duration: 3, immediateRender: false }, 13);
     grow(u1, 15, 3);
     // шаг 2: сценарий строка за строкой
     tl.fromTo(b1, { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.5 }, 20);
@@ -99,7 +100,7 @@ export default function init(how, vp) {
     // шаг 4: файлы и готовый ролик
     grow(b3, 76, 3);
     if (desk) {
-      tl.to(chat, { autoAlpha: 0.6, duration: 6 }, 82);
+      tl.to(chat, { autoAlpha: 0.32, duration: 6 }, 82);
       tl.fromTo(phone, { autoAlpha: 0, xPercent: 35, scale: 0.86, rotate: 6 }, { autoAlpha: 1, xPercent: 0, scale: 1, rotate: 0, duration: 7 }, 82);
     } else {
       tl.to(chat, { autoAlpha: 0.28, scale: 0.95, duration: 6 }, 82);
