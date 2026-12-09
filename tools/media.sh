@@ -7,6 +7,7 @@ FF=$(python3 -c "import imageio_ffmpeg as i; print(i.get_ffmpeg_exe())")
 R=/Users/bogdan/Claude_projects/bogdan_ai_reels
 SRC=${SRC:-/private/tmp/claude-501/s/153933209741/scratchpad/rz-src}
 OUT=$(cd "$(dirname "$0")/.." && pwd)/public/media
+IMG=$(cd "$(dirname "$0")/.." && pwd)/public/img
 mkdir -p "$OUT" "$SRC"
 S3=https://remotionlambda-eucentral1-ivtm1yiu7y.s3.eu-central-1.amazonaws.com/serafim
 [ -f "$SRC/nasmork.mp4" ] || curl -s -o "$SRC/nasmork.mp4" "$S3/2026-09-18/14-57-47-out.mp4"
@@ -42,7 +43,8 @@ echo "$LIST" | while IFS='|' read -r name src poster_t; do
   # у ролика про Wi-Fi в начале дым за графикой: без звука он читается как грязь.
   # Превью собрано из двух чистых отрезков: просьба к Claude (8,35–13,75 с) и что он нашёл (18,6–25,8 с).
   if [ "$name" = wifi ]; then
-    nice -n 10 "$FF" -nostdin -y -v error -i "$src" -filter_complex "[0:v]trim=8.35:13.75,setpts=PTS-STARTPTS[a];[0:v]trim=18.6:25.8,setpts=PTS-STARTPTS[b];[a][b]concat=n=2:v=1:a=0,scale=480:854:flags=lanczos,hqdn3d=3:2:5:4,fps=30[v]" -map "[v]" \
+    # немой отрывок Wi-Fi: полторы секунды обложки, потом два чистых куска середины (в начале ролика за графикой дым)
+    nice -n 10 "$FF" -nostdin -y -v error -loop 1 -framerate 30 -t 1.5 -i "$IMG/c-wifi.webp" -i "$src" -filter_complex "[0:v]scale=480:854:flags=lanczos,setsar=1,fps=30,format=yuv420p[c];[1:v]trim=8.35:13.75,setpts=PTS-STARTPTS[a];[1:v]trim=18.6:25.8,setpts=PTS-STARTPTS[b];[a][b]concat=n=2:v=1:a=0,scale=480:854:flags=lanczos,hqdn3d=3:2:5:4,fps=30,setsar=1,format=yuv420p[m];[c][m]concat=n=2:v=1:a=0[v]" -map "[v]" \
       -c:v libx264 -preset slow -crf 29 -maxrate 800k -bufsize 1600k -pix_fmt yuv420p -an -movflags +faststart "$OUT/$name-p.mp4"
   fi
   # обложка: кадр из начала ролика
