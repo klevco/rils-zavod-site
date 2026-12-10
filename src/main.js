@@ -636,49 +636,75 @@ function type(el) {
   const url = (st, k) => imgs[k].getAttribute('src').replace(/sx-[a-z]+-(\d)\.webp/, 'sx-' + st + '-$1.webp');
   const vurl = (st, k) => '/media/sx-' + st + '-' + (k + 1) + '.mp4';
   const ready = {};
-  const warm = (st) => ready[st] || (ready[st] = Promise.all(imgs.map((_, k) => new Promise((ok) => { const im = new Image(); im.onload = im.onerror = ok; im.src = url(st, k); }))));
-  let cur = 0, auto = !reduce, seen = false, timer = 0, token = 0, started = false;
+  const warm = (st) => ready[st] || (ready[st] = Promise.all(imgs.map((_, k) => new Promise((ok) => { const im = new Image(); im.onload = im.onerror = ok; im.fetchPriority = 'high'; im.src = url(st, k); }))));
+  let cur = 0, auto = !reduce, seen = false, timer = 0, token = 0, started = false, played = false;
+  // на медленной связи сначала главное: плитки ждут, пока пойдут видимые карточки (или 6 с)
+  let gate = false;
+  const open = () => { if (gate) return; gate = true; tvids.forEach(sync); };
+  const mine = (v) => (v.getAttribute('src') || '').indexOf('sx-' + ids[cur] + '-') > -1;
   // ролик играет, пока его видно и вкладка открыта; проявляется, когда пошёл
   const sync = (v) => {
     const go = motion && seen && v._in && !document.hidden && v.getAttribute('src');
+    if (go && v._tile && !gate) return;
     // плитки стартуют лесенкой, чтобы не пустели все разом
     if (go && v._wait) { if (!v._hold) v._hold = setTimeout(() => { v._wait = 0; v._hold = 0; sync(v); }, v._wait); return; }
     if (!go && v._hold) { clearTimeout(v._hold); v._hold = 0; }
     if (go) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
     else if (!v.paused) v.pause();
   };
-  tvids.forEach((v, k) => { v._wait = k * 950; v._hold = 0; });
+  tvids.forEach((v, k) => { v._tile = true; v._wait = k * 950; v._hold = 0; });
   const setv = (v, src) => {
     if (!motion || v.getAttribute('src') === src) return sync(v);
     v.classList.remove('on');
     v._last = 0;
     v._run = 0;
+    v._ok = false;
     v.src = src;
     sync(v);
   };
+  const next = () => { if (auto && seen && !document.hidden) pick((cur + 1) % ids.length); };
+  // сколько секунд стиль играет в самосмене: «Стекло» две петли по 7 с (синяя и своя вторая расцветка), остальные одну петлю 6 с.
+  // Петля начинается с целой карточки, поэтому смена на стыке выходит без скачка.
+  const RUN = (st) => (st === 'baza' ? 14 : 6);
+  // запасные часы: пока ролики грузятся, ждём до 20 с; когда пошли, до конца петли с запасом.
+  // Обычно смена приходит раньше, по времени самого ролика.
+  const left = () => {
+    if (!played) return 20;
+    const r = Math.max(0, ...vids.map((v) => (v._ok && mine(v) ? v._run : 0)));
+    return Math.max(1, RUN(ids[cur]) - r + 2.5);
+  };
+  const arm = () => { clearTimeout(timer); if (auto && seen && !document.hidden) timer = setTimeout(next, motion ? left() * 1000 : 4000); };
   vids.concat(tvids).forEach((v) => {
     v._in = false;
     v._last = 0;
     v._run = 0;
-    v.addEventListener('playing', () => v.classList.add('on'));
+    v.addEventListener('playing', () => {
+      v.classList.add('on');
+      if (v._tile) return;
+      v._ok = true;
+      open();
+      if (!played && mine(v)) { played = true; arm(); }
+    });
   });
-  const next = () => { if (auto && seen && !document.hidden) pick((cur + 1) % ids.length); };
-  // сколько секунд стиль играет в самосмене: «Стекло» две петли по 7 с (синяя и молочная), остальные одну петлю 6 с.
-  // Петля начинается с целой карточки, поэтому смена на стыке выходит без скачка.
-  const RUN = (st) => (st === 'baza' ? 14 : 6);
-  // запасные часы, если ролик не пошёл; обычно смена приходит раньше, по времени самого ролика
-  const arm = () => { clearTimeout(timer); if (auto && seen && !document.hidden) timer = setTimeout(next, motion ? (RUN(ids[cur]) + 2.5) * 1000 : 4000); };
   vids.forEach((v) => v.addEventListener('timeupdate', () => {
     const t = v.currentTime, d = v.duration || 0;
     const dt = t >= v._last ? t - v._last : t + d - v._last;
     v._last = t;
     if (dt > 0 && dt < 1.5) v._run += dt;
-    if (auto && v._run >= RUN(ids[cur]) - 0.12 && (v.getAttribute('src') || '').indexOf('sx-' + ids[cur] + '-') > -1) next();
+    if (auto && v._run >= RUN(ids[cur]) - 0.12 && mine(v)) next();
   }));
   const pick = (i) => {
     const st = ids[i], my = ++token;
     cur = i;
+    played = false;
     tabs.forEach((t, k) => { t.classList.toggle('is-on', k === i); t.setAttribute('aria-selected', String(k === i)); });
+    // ролик прошлого стиля, который ещё грузится, бросаем: связь нужна новым картинкам
+    vids.forEach((v) => {
+      const b = v.buffered, d = v.duration;
+      if (v.getAttribute('src') && !(d && b.length && b.end(b.length - 1) >= d - 0.25)) {
+        v.classList.remove('on'); v.pause(); v.removeAttribute('src'); v.load(); v._ok = false;
+      }
+    });
     arm();
     warm(st).then(() => {
       if (my !== token) return;
@@ -704,13 +730,18 @@ function type(el) {
       if (seen && !started) {
         started = true;
         if (motion) { vids.forEach((v, k) => setv(v, vurl(ids[cur], k))); tvids.forEach((v) => setv(v, v.dataset.src)); }
+        setTimeout(open, 6000);
       }
       if (seen && auto) warm(ids[(cur + 1) % ids.length]);
       all();
       arm();
     }, { threshold: 0.2 }).observe(box);
-    // каждый ролик отдельно: на телефоне карточки листаются вбок, играет только видимая
-    const vio = new IntersectionObserver((es) => es.forEach((e) => { e.target._in = e.isIntersecting; sync(e.target); }), { threshold: 0.2 });
+    // каждый ролик отдельно: на телефоне карточки листаются вбок, играет только видимая.
+    // Карточек не видно (плитки выше, на телефоне): плиткам ждать некого.
+    const vio = new IntersectionObserver((es) => {
+      es.forEach((e) => { e.target._in = e.isIntersecting; sync(e.target); });
+      if (seen && !vids.some((x) => x._in)) open();
+    }, { threshold: 0.2 });
     vids.concat(tvids).forEach((v) => vio.observe(v));
   }
   document.addEventListener('visibilitychange', () => { all(); arm(); });
