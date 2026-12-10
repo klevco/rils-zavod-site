@@ -527,12 +527,12 @@ function type(el) {
   });
 })();
 
-/* ---------- шесть стилей: одни и те же экраны перерисовываются в выбранном стиле ----------
+/* ---------- шесть стилей: у каждого свои экраны, подписи и ниша ----------
    Пока человек не тронул, стиль меняется сам раз в 3 с (только когда блок на экране). */
 (function styles() {
   const box = $('#sty');
   if (!box) return;
-  const tabs = $$('.sty__t', box), imgs = $$('.sty__f img', box), view = $('#sty-view');
+  const tabs = $$('.sty__t', box), imgs = $$('.sty__f img', box), caps = $$('.sty__f figcaption', box), view = $('#sty-view');
   const ids = tabs.map((t) => t.dataset.st);
   const url = (st, k) => imgs[k].getAttribute('src').replace(/sx-[a-z]+-(\d)\.webp/, 'sx-' + st + '-$1.webp');
   const ready = {};
@@ -544,7 +544,8 @@ function type(el) {
     tabs.forEach((t, k) => { t.classList.toggle('is-on', k === i); t.setAttribute('aria-selected', String(k === i)); });
     warm(st).then(() => {
       if (my !== token) return;
-      imgs.forEach((im, k) => { im.src = url(st, k); });
+      const cp = (tabs[i].dataset.cap || '').split('|'), nm = $('b', tabs[i]).textContent;
+      imgs.forEach((im, k) => { im.src = url(st, k); im.alt = 'Экран в стиле «' + nm + '»: ' + (cp[k] || '').toLowerCase(); if (cp[k]) caps[k].textContent = cp[k]; });
       box.classList.remove('sw'); void box.offsetWidth; box.classList.add('sw');
       if (auto) warm(ids[(i + 1) % ids.length]);
     });
