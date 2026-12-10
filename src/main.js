@@ -344,8 +344,9 @@ function type(el) {
    считается из положения его карточки и сглаживается по кадрам, поэтому колесо с шагом, тачпад и палец
    дают одинаково ровный ход. Слои телефона лежат стопкой и проявляются поверх друг друга: экран между
    шагами не темнеет. Ролик следующего шага подгружается заранее. Меняются только opacity и transform.
-   Аватар, стена, графика и титры это слои одного и того же отрезка ролика: клипы идут синхронно
-   по общим часам, поэтому новый слой ложится на тот же кадр и человек в кадре не прыгает.
+   Аватар, стена, графика и титры это слои одного и того же отрезка ролика, собранные в один ролик-сетку:
+   каждый слой рисуется из своей трети кадра, поэтому слои совпадают кадр в кадр и человек не прыгает.
+   Стена берётся из готового кадра (его нижняя часть), поэтому она сразу во всю ширину.
    Графика прорисовывается сверху вниз, титры проявляются следом: оба по прокрутке внутри пятого шага.
    Без скрипта блок остаётся списком шагов. */
 (function make() {
@@ -359,9 +360,10 @@ function type(el) {
   // слой: шаг входа k, доля пятого шага r (для графики и титров), прозрачный ли он (clear), прорисовка сверху (wipe)
   const lays = $$('.ml', mk).map((el) => {
     const r = el.dataset.part ? el.dataset.part.split(',').map(Number) : null;
-    return { el, k: +el.dataset.in, r, v: $('video', el), clear: 'clear' in el.dataset, wipe: el.classList.contains('ml--gfx'), p: 0, cov: false, soon: false };
+    const c = $('canvas', el);
+    return { el, k: +el.dataset.in, r, c, x: c && c.getContext('2d'), q: +el.dataset.q || 0, clear: 'clear' in el.dataset || el.classList.contains('ml--wall'), wipe: el.classList.contains('ml--gfx'), p: 0, cov: false, soon: false, vis: false, ok: false };
   });
-  const vids = lays.filter((l) => l.v);
+  const src = $('.mk__src', mk);
   const txt = $('.ml__txt', mk), wave = $('.ml__wave', mk), tag = $('.mk__tag', mk), cnt = $('.ml__cnt b', mk);
   const N = steps.length;
   // A и F: куда прокрутка привела сейчас; a и f: что показано (догоняет по кадрам). Счёт шагов с единицы.
@@ -369,7 +371,6 @@ function type(el) {
   A[1] = a[1] = 1;
   let n = 0, seen = false, raf = 0, last = 0, dirty = true;
   const lim = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
-  vids.forEach((l) => l.v.addEventListener('playing', () => l.el.classList.add('is-playing')));
   const ramp = (x, r) => lim((x - r[0]) / (r[1] - r[0]));
 
   const measure = () => {
@@ -392,48 +393,46 @@ function type(el) {
     lays.forEach((l) => { l.p = l.r ? Math.min(a[l.k], ramp(f[l.k], l.r)) : a[l.k]; });
     lays.forEach((l, j) => {
       // слой закрыт, если выше лежит непрозрачный слой целиком (у ролика: только когда он уже идёт)
-      l.cov = lays.slice(j + 1).some((u) => !u.clear && u.p > 0.996 && (!u.v || u.el.classList.contains('is-playing')));
+      l.cov = lays.slice(j + 1).some((u) => !u.clear && u.p > 0.996 && (!u.c || u.ok));
       const pr = lays[j - 1];
-      l.soon = !!(l.v && pr && pr.p > 0.004 && !pr.cov);
+      l.soon = !!(l.c && pr && pr.p > 0.004 && !pr.cov);
       const st = l.el.style;
       if (l.wipe) { st.opacity = l.p > 0.004 ? '1' : '0'; st.setProperty('--r', l.p.toFixed(3)); }
       else st.opacity = l.p.toFixed(3);
-      st.visibility = (l.p < 0.004 && !l.soon) || l.cov ? 'hidden' : 'visible';
+      const vis = !((l.p < 0.004 && !l.soon) || l.cov);
+      if (vis && !l.vis) fresh = true;
+      l.vis = vis;
+      st.visibility = vis ? 'visible' : 'hidden';
     });
     txt.style.opacity = (1 - 0.45 * a[3]).toFixed(3);
     wave.style.opacity = a[3].toFixed(3);
     tag.style.opacity = a[N].toFixed(3);
   };
-  // общие часы: первый запущенный клип; каждый новый встаёт на его время, отстающие подтягиваются
-  let clock = null;
-  const run = (v, on) => {
-    if (on === !!v._on) return;
-    v._on = on;
-    if (on) {
-      if (clock && clock !== v && clock._on && clock.readyState > 1) v.currentTime = clock.currentTime;
-      else clock = v;
-      v.play().catch(() => {});
-    } else {
-      v.pause();
-      if (clock === v) { const o = vids.find((x) => x.v._on); clock = o ? o.v : null; }
-    }
-  };
-  vids.forEach((l) => l.v.addEventListener('timeupdate', () => {
-    const c = l.v, D = c.duration;
-    if (c !== clock || !D) return;
-    vids.forEach(({ v }) => {
-      if (v === c || !v._on || v.readyState < 2) return;
-      let d = Math.abs(v.currentTime - c.currentTime);
-      d = Math.min(d, D - d);
-      if (d > 0.12) v.currentTime = c.currentTime;
+  // ролик-сетка: пока виден хоть один слой, он идёт, и на каждом его кадре слои перерисовываются из своих третей
+  let on = false, cb = 0, fresh = false;
+  const draw = () => {
+    fresh = false;
+    if (src.readyState < 2) return;
+    lays.forEach((l) => {
+      if (!l.x || !l.vis) return;
+      l.x.drawImage(src, l.q * 540, 0, 540, 960, 0, 0, 540, 960);
+      if (!l.ok) { l.ok = true; l.el.classList.add('is-playing'); }
     });
-  }));
-  const media = () => vids.forEach((l) => {
-    const v = l.v, on = seen && !reduce && ((l.p > 0.004 && !l.cov) || l.soon);
-    // предыдущий шаг уже входит: ролик пора подгрузить, чтобы он не вскакивал с задержкой
-    if (!reduce && seen && (on || A[l.k - 1] > 0.01) && !v.getAttribute('src')) { v.preload = 'auto'; v.src = v.dataset.src; }
-    run(v, on);
-  });
+  };
+  const vfc = !!src.requestVideoFrameCallback;
+  const tick = () => { cb = 0; draw(); if (on) loop(); };
+  const loop = () => { if (!cb) cb = vfc ? src.requestVideoFrameCallback(tick) : requestAnimationFrame(tick); };
+  ['loadeddata', 'seeked', 'playing'].forEach((e) => src.addEventListener(e, draw));
+  const media = () => {
+    const want = seen && !reduce && lays.some((l) => l.c && l.vis);
+    // шаг 3 уже входит: ролик пора подгрузить, чтобы аватар не вскакивал с задержкой
+    if (!reduce && seen && !src.getAttribute('src') && (want || A[3] > 0.01)) { src.preload = 'auto'; src.src = src.dataset.src; }
+    if (want !== on) {
+      on = want;
+      if (on) { src.play().catch(() => {}); loop(); } else src.pause();
+    }
+    if (fresh) draw();
+  };
   // шаг 6: счёт проверок от нуля, пока по ролику идёт полоса
   let ct = 0;
   const count = (go) => {
