@@ -82,6 +82,15 @@ const bus = {}; // общий плеер кнопок «Послушать»: п
     btn.lastElementChild.textContent = on ? 'Выключить звук' : 'Включить звук';
     ph.classList.toggle('is-sound', on);
   };
+  // нажали карточку, а телефон с роликом ушёл вверх за экран: подводим страницу, чтобы телефон и лента были видны вместе
+  const reveal = () => {
+    const p = ph.getBoundingClientRect(), s = strip.getBoundingClientRect();
+    if (p.top >= 8) return;
+    const bar = $('#bar'), free = innerHeight - (bar && bar.classList.contains('show') ? bar.offsetHeight + 20 : 0);
+    const h = (s.top >= p.bottom - 1 ? s.bottom : p.bottom) - p.top;
+    const gap = Math.max(10, Math.min(28, (free - h) / 2));
+    window.scrollTo({ top: Math.max(0, scrollY + p.top - gap), behavior: reduce ? 'auto' : 'smooth' });
+  };
   const takeOver = () => { user = true; started = true; box.classList.add('demo--user'); };
 
   belt.addEventListener('animationiteration', (e) => {
@@ -95,6 +104,7 @@ const bus = {}; // общий плеер кнопок «Послушать»: п
     takeOver();
     if (sound) muteOthers(muteMe);
     load(cards.indexOf(c), true);
+    reveal();
   });
   ['pointerdown', 'wheel', 'touchstart'].forEach((t) => strip.addEventListener(t, () => { touched = true; }, { passive: true }));
 

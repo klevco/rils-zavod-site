@@ -1750,6 +1750,10 @@ html.js .tg.live .tg__m{opacity:1;transform:none}
   .fin__me img{position:relative;display:block;width:100%;max-width:none;height:auto;-webkit-mask-image:linear-gradient(#000 74%,transparent 96%);mask-image:linear-gradient(#000 74%,transparent 96%)}
 }
 
+/* ПРАВКИ ПО ВЫКЛАДКЕ 2 (10.12): заголовок на узком телефоне и «чужой хит» в шаге «Тема» */
+@media (max-width:374px){h1{font-size:8.4vw}}
+.ml__hits .hit small{font-size:15px;font-size:max(15px,6.2cqw);line-height:1.1;font-weight:800;letter-spacing:.01em}
+
 /* ПОРУЧЕНИЕ 5: оплата на сайте. Вторая строка под кнопкой ступени ведёт в бота */
 .tier__ask{color:rgba(255,255,255,.82);font-weight:500;text-decoration:underline;text-decoration-color:rgba(255,255,255,.35)}
 .tier__ask:hover{color:#fff}
