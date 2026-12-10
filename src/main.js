@@ -455,8 +455,8 @@ function type(el) {
     box.classList.toggle('rz--nr', k !== 0);
     if (k === 0) { say.innerHTML = own.say; note.textContent = own.note; return; }
     if (vp && vp.classList.contains('is-sound')) vp.click(); // ролик звучал: выключаем
-    say.innerHTML = esc(d[11]).replace(/\[([^\]]+)\]/g, '<span class="rz__ph">$1</span>');
-    note.textContent = 'Это первая фраза по формуле хита. На жёлтые места завод ставит твою тему и твой опыт.';
+    say.innerHTML = d[11].map((x) => '<span class="rz__ph">' + esc(x) + '</span>').join('<i>+</i>');
+    note.textContent = 'Это схема первой фразы по приёму хита. На жёлтые места завод ставит твою тему и твой опыт.';
   };
 
   /* круг */
