@@ -428,38 +428,88 @@ function type(el) {
   d.addEventListener('click', (e) => { if (!e.target.closest('.zoom__in')) d.close(); });
 })();
 
-/* ---------- разведчик: ниша меняет числа, столбики встают заново ----------
-   Столбики это схема (серые: обычные ролики, два жёлтых: хиты ×3 и ×10), числа рядом настоящие. */
-(function niches() {
-  const box = $('#nz'), src = $('#nz-data');
+/* ---------- разведчик: запись его работы в окне ----------
+   Круг идёт сам по времени: запрос, поиск, разбор хита, твой ролик. От прокрутки зависит только запуск.
+   Ниша меняет запрос, строки, итог и разбор. Все числа лежат в разметке (rz-data), замер 4–5 декабря. */
+(function scout() {
+  const box = $('#rz'), src = $('#rz-data');
   if (!box || !src) return;
   let data;
   try { data = JSON.parse(src.textContent); } catch (e) { return; }
-  const chips = $('.nz__chips', box), name = $('.nz__name', box), nb = $$('.nz__nums b', box), ns = $$('.nz__nums span', box), bars = $$('.nz__bars i', box);
+  const chips = $('.rz__chips', box), q = $('.rz__q', box), rows = $('.rz__rows', box), sum = $$('.rz__sum span', box);
+  const hit = $$('.rz__hit b', box), dd = $$('.rz__dl dd', box), say = $('.rz__say', box), note = $('.rz__note', box), vp = $('.vp', box);
+  const st = $$('.rz__st button', box), win = $('.rz__win', box), arL = $('.rz__ar--l', box), arR = $('.rz__ar--r', box);
   const sp = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, ' ');
   const pl = (n, a, b, c) => { const m = n % 100, k = n % 10; return m > 10 && m < 20 ? c : k === 1 ? a : k > 1 && k < 5 ? b : c; };
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const own = { say: say.innerHTML, note: note.textContent }; // первая ниша: её ролик лежит на сайте
+  const fill = (k) => {
+    const d = data[k];
+    q.innerHTML = ('Найди, что набирает ' + d[1]).split(' ').map((w, i) => '<i style="--c:' + i + '">' + esc(w) + '</i>').join(' ');
+    rows.innerHTML = d[5].map((r, i) => '<li class="' + (r[1] === 2 ? 'm' : r[1] === 1 ? 'h' : '') + (r[0] === d[6] ? ' pk' : '') + '" style="--w:' + r[2] / 100 + ';--c:' + i + '"><i></i><b>' + sp(r[0]) + '</b></li>').join('');
+    sum[0].innerHTML = '<b>' + d[2] + '</b> ' + pl(d[2], 'ролик нашёл', 'ролика нашёл', 'роликов нашёл');
+    sum[1].innerHTML = '<b>' + d[3] + '</b> ' + pl(d[3], 'набрал', 'набрали', 'набрали') + ' от 100 000';
+    sum[2].innerHTML = '<b>' + d[4] + '</b> больше миллиона';
+    hit[0].textContent = sp(d[6]); hit[1].textContent = sp(d[7]);
+    dd[0].textContent = d[8]; dd[1].textContent = d[9]; dd[2].textContent = d[10];
+    box.classList.toggle('rz--nr', k !== 0);
+    if (k === 0) { say.innerHTML = own.say; note.textContent = own.note; return; }
+    if (vp && vp.classList.contains('is-sound')) vp.click(); // ролик звучал: выключаем
+    say.innerHTML = esc(d[11]).replace(/\[([^\]]+)\]/g, '<span class="rz__ph">$1</span>');
+    note.textContent = 'Это первая фраза по формуле хита. На жёлтые места завод ставит твою тему и твой опыт.';
+  };
+
+  /* круг */
+  const live = !reduce && 'IntersectionObserver' in window;
+  const dur = [0, 2300, 5300, 6000, 5000];
+  let t = 0, on = false, cur = 0;
+  const show = (n) => {
+    clearTimeout(t);
+    cur = n;
+    if (box.dataset.k) { delete box.dataset.k; void box.offsetWidth; } // тот же шаг заново: анимации стартуют с нуля
+    st.forEach((b, i) => { b.classList.toggle('ok', i < n - 1); b.classList.toggle('now', i === n - 1); b.setAttribute('aria-current', i === n - 1 ? 'step' : 'false'); });
+    box.style.setProperty('--d', dur[n] + 'ms');
+    box.dataset.k = n;
+    t = setTimeout(next, dur[n]);
+  };
+  const next = () => {
+    if (cur === 4 && vp && vp.classList.contains('is-sound')) { t = setTimeout(next, 600); return; } // ролик слушают: ждём
+    show(cur === 4 ? 1 : cur + 1);
+  };
+  const stop = () => {
+    clearTimeout(t); cur = 0;
+    delete box.dataset.k;
+    st.forEach((b) => { b.classList.add('ok'); b.classList.remove('now'); });
+  };
+  if (live) {
+    stop();
+    st.forEach((b, i) => b.addEventListener('click', () => { if (on) show(i + 1); }));
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting === on) return;
+      on = e.isIntersecting;
+      if (on) show(1); else stop();
+    }, { threshold: 0.35 }).observe(win);
+  }
+
+  /* ниши: строка над окном, на широком экране со стрелками */
   chips.hidden = false;
+  const edge = () => {
+    const max = chips.scrollWidth - chips.clientWidth;
+    arL.hidden = chips.scrollLeft < 8; arR.hidden = max < 8 || chips.scrollLeft > max - 8;
+  };
+  chips.addEventListener('scroll', edge, { passive: true });
+  window.addEventListener('resize', edge, { passive: true });
+  [arL, arR].forEach((a, i) => a.addEventListener('click', () => chips.scrollBy({ left: (i ? 1 : -1) * chips.clientWidth * 0.7, behavior: reduce ? 'auto' : 'smooth' })));
+  edge();
   chips.addEventListener('click', (e) => {
-    const b = e.target.closest('.nz__c');
+    const b = e.target.closest('.rz__c');
     if (!b || b.classList.contains('is-on')) return;
-    const k = +b.dataset.k, d = data[k];
-    if (!d) return;
-    $$('.nz__c', chips).forEach((c) => { const on = c === b; c.classList.toggle('is-on', on); c.setAttribute('aria-pressed', String(on)); });
-    name.textContent = d[1];
-    nb[0].textContent = d[2]; ns[0].textContent = pl(d[2], 'ролик нашёл', 'ролика нашёл', 'роликов нашёл');
-    nb[1].textContent = d[3]; ns[1].textContent = pl(d[3], 'набрал', 'набрали', 'набрали') + ' от 100 000';
-    nb[2].textContent = d[4]; ns[2].textContent = pl(d[4], 'набрал', 'набрали', 'набрали') + ' больше миллиона';
-    nb[3].textContent = sp(d[5]);
-    // схема: два хита встают на новые места
-    const m = bars.length, a = 2 + (k * 5) % 7, z = 11 + (k * 3) % 8;
-    bars.forEach((el, i) => {
-      const hit = i === a || i === z;
-      el.className = hit ? 'hit' : '';
-      el.style.setProperty('--h', hit ? (i === a ? 0.29 : 0.93) : (0.06 + ((i * 7 + k * 3) % m) / m * 0.055).toFixed(3));
-      el.innerHTML = hit ? '<b>×' + (i === a ? 3 : 10) + '</b>' : '';
-    });
-    box.classList.remove('nz--sw'); void box.offsetWidth; box.classList.add('nz--sw');
-    if (chips.scrollWidth > chips.clientWidth) chips.scrollTo({ left: b.offsetLeft - (chips.clientWidth - b.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
+    const k = +b.dataset.k;
+    if (!data[k]) return;
+    $$('.rz__c', chips).forEach((c) => { const y = c === b; c.classList.toggle('is-on', y); c.setAttribute('aria-pressed', String(y)); });
+    fill(k);
+    if (live && on) show(1);
+    chips.scrollTo({ left: b.offsetLeft - (chips.clientWidth - b.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
   });
 })();
 
