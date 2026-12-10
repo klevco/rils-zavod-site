@@ -663,9 +663,22 @@ function type(el) {
     sync(v);
   };
   const next = () => { if (auto && seen && !document.hidden) pick((cur + 1) % ids.length); };
-  // сколько секунд стиль играет в самосмене: «Стекло» две петли по 7 с (синяя и своя вторая расцветка), остальные одну петлю 6 с.
-  // Петля начинается с целой карточки, поэтому смена на стыке выходит без скачка.
-  const RUN = (st) => (st === 'baza' ? 14 : 6);
+  // сколько секунд стиль играет в самосмене: «Стекло» три петли по 7 с (пудра, шалфей, маркер; весь круг из пяти
+  // расцветок 35 с), остальные одну петлю 6 с. Петля начинается с целой карточки, поэтому смена на стыке выходит без скачка.
+  const RUN = (st) => (st === 'baza' ? 21 : 6);
+  // четыре карточки идут кадр в кадр: общие часы на ролики текущего стиля. Первый пошедший ролик задаёт часы,
+  // остальные встают на то же место (и после прокрутки на телефоне); не играет ни один, часы сбрасываются.
+  let clock = 0;
+  const align = (v) => {
+    const d = v.duration, now = performance.now();
+    if (!mine(v) || v.paused || !d) return;
+    if (!clock) { clock = now - v.currentTime * 1000; return; }
+    if (v.seeking || now - (v._al || 0) < 1200) return;
+    const t = ((now - clock) / 1000) % d;
+    let e = Math.abs(v.currentTime - t);
+    e = Math.min(e, d - e);
+    if (e > 0.08) { v._al = now; v.currentTime = t; }
+  };
   // запасные часы: пока ролики грузятся, ждём до 20 с; когда пошли, до конца петли с запасом.
   // Обычно смена приходит раньше, по времени самого ролика.
   const left = () => {
@@ -683,10 +696,13 @@ function type(el) {
       if (v._tile) return;
       v._ok = true;
       open();
+      align(v);
       if (!played && mine(v)) { played = true; arm(); }
     });
   });
+  vids.forEach((v) => v.addEventListener('pause', () => { if (vids.every((x) => x.paused || !mine(x))) clock = 0; }));
   vids.forEach((v) => v.addEventListener('timeupdate', () => {
+    align(v);
     const t = v.currentTime, d = v.duration || 0;
     const dt = t >= v._last ? t - v._last : t + d - v._last;
     v._last = t;
@@ -697,6 +713,7 @@ function type(el) {
     const st = ids[i], my = ++token;
     cur = i;
     played = false;
+    clock = 0;
     tabs.forEach((t, k) => { t.classList.toggle('is-on', k === i); t.setAttribute('aria-selected', String(k === i)); });
     // ролик прошлого стиля, который ещё грузится, бросаем: связь нужна новым картинкам
     vids.forEach((v) => {
