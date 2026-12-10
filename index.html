@@ -59,44 +59,22 @@
     <p class="tel"><a href="https://t.me/klevopus">Пока только телефон? Подпишись на мой канал.</a></p>
   </div>
 
-  <div class="plant" id="plant">
-    <div class="line" aria-hidden="true">
-      <ol class="line__st">
-        <li style="--x:13.2%;--d:-.9s"><span>Хиты</span></li>
-        <li style="--x:36.4%;--d:-3.3s"><span>Текст</span></li>
-        <li style="--x:59.6%;--d:-1.7s"><span>Голос</span></li>
-        <li style="--x:82.8%;--d:-.1s"><span>Монтаж</span></li>
-      </ol>
-      <div class="lanes">
-        <div class="lane"><span class="tk" style="--d:-6.5s"><b class="tkf"><i></i><i></i><i></i><i></i><i></i></b></span><span class="tk" style="--d:-2.5s"><b class="tkf"><i></i><i></i><i></i><i></i><i></i></b></span></div>
-        <div class="lane"><span class="tk" style="--d:-5.1s"><b class="tkf"><i></i><i></i><i></i><i></i><i></i></b></span><span class="tk" style="--d:-1.1s"><b class="tkf"><i></i><i></i><i></i><i></i><i></i></b></span></div>
-        <div class="lane"><span class="tk" style="--d:-7.6s"><b class="tkf"><i></i><i></i><i></i><i></i><i></i></b></span><span class="tk" style="--d:-3.6s"><b class="tkf"><i></i><i></i><i></i><i></i><i></i></b></span></div>
-      </div>
-      <span class="hop"><i></i></span>
+  <div class="demo" id="show">
+    <ol class="cvy" aria-hidden="true"><li>Хиты</li><li>Текст</li><li>Голос</li><li>Монтаж</li></ol>
+    <div class="demo__ph">
+      <i class="demo__chute" aria-hidden="true"></i>
+      <div class="phone"><div class="phone__screen"><img id="show-img" src="/img/c-wifi.webp" width="480" height="854" alt="Ролик «Claude ускорил мой Wi-Fi»" fetchpriority="high" decoding="async"></div></div>
+      <p class="demo__tag" id="show-tag"><b>Мой блог</b><span>288&nbsp;000 просмотров</span></p>
+      <button class="demo__snd" id="show-snd" type="button" aria-pressed="false"><svg class="off" width="20" height="20" aria-hidden="true"><use href="#i-mute"/></svg><svg class="on" width="20" height="20" aria-hidden="true"><use href="#i-sound"/></svg><span>Включить звук</span></button>
     </div>
-    <div class="out" id="out" role="group" aria-label="Готовые ролики">
-        <div class="out__i" data-k="0" style="--k:0" data-p="media/wifi-p.mp4" data-full="media/wifi.mp4"><div class="phone"><div class="phone__screen"><img src="/img/c-wifi.webp" width="480" height="854" alt="Ролик «Claude ускорил мой Wi-Fi»" fetchpriority="high" decoding="async"></div></div></div>
-        <div class="out__i" data-k="1" style="--k:1" data-p="media/pamyat-p.mp4" data-full="media/pamyat.mp4"><div class="phone"><div class="phone__screen"><img src="/img/c-pamyat.webp" width="480" height="854" alt="Ролик «ChatGPT +20 ГБ памяти»"  decoding="async"></div></div></div>
-        <div class="out__i" data-k="2" style="--k:2" data-p="media/dom-p.mp4" data-full="media/dom.mp4"><div class="phone"><div class="phone__screen"><img src="/img/c-dom.webp" width="480" height="854" alt="Ролик «Claude убил архитекторов»"  decoding="async"></div></div></div>
-        <div class="out__i" data-k="-1" style="--k:-1" data-p="media/rieltor-p.mp4" data-full="media/rieltor.mp4"><div class="phone"><div class="phone__screen"><img src="/img/c-rieltor.webp" width="480" height="854" alt="Ролик «3 вопроса продавцу»"  decoding="async"></div></div></div>
-        <div class="out__i" data-k="-1" style="--k:-1" data-p="media/professiya-p.mp4" data-full="media/professiya.mp4"><div class="phone"><div class="phone__screen"><img src="/img/c-professiya.webp" width="480" height="854" alt="Ролик «Claude создал профессию»" loading="lazy" decoding="async"></div></div></div>
-        <div class="out__i" data-k="-1" style="--k:-1" data-p="media/lenta-p.mp4" data-full="media/lenta.mp4"><div class="phone"><div class="phone__screen"><img src="/img/c-lenta.webp" width="480" height="854" alt="Ролик «Telegram раздаёт подписчиков»" loading="lazy" decoding="async"></div></div></div>
-        <div class="out__i" data-k="-1" style="--k:-1" data-p="media/komandy-p.mp4" data-full="media/komandy.mp4"><div class="phone"><div class="phone__screen"><img src="/img/c-komandy.webp" width="480" height="854" alt="Ролик «6 секретных команд ChatGPT для фото»" loading="lazy" decoding="async"></div></div></div>
-        <div class="out__i" data-k="-1" style="--k:-1" data-p="media/laptop-p.mp4" data-full="media/laptop.mp4"><div class="phone"><div class="phone__screen"><img src="/img/c-laptop.webp" width="480" height="854" alt="Ролик «Ноутбук тормозит? Вот кто виноват»" loading="lazy" decoding="async"></div></div></div>
-    </div>
-    <div class="plant__cap">
-      <p><b>Эти ролики сделал завод.</b></p>
-      <button class="snd" id="snd" type="button" aria-pressed="false" aria-label="Включить звук ролика">
-        <svg class="off" width="22" height="22" aria-hidden="true"><use href="#i-mute"/></svg>
-        <svg class="on" width="22" height="22" aria-hidden="true"><use href="#i-sound"/></svg>
-        <span>Звук</span>
-      </button>
-    </div>
+    <p class="demo__cap"><b>Эти ролики сделал завод.</b> Нажми на любой.</p>
+    <div class="strip" id="strip" role="group" aria-label="Готовые ролики"><button class="strip__c is-on" type="button" aria-pressed="true" data-p="media/wifi-p.mp4" data-full="media/wifi.mp4" data-img="img/c-wifi.webp" data-who="Мой блог" data-num="288&nbsp;000" data-ttl="Claude ускорил мой Wi-Fi" aria-label="Включить ролик «Claude ускорил мой Wi-Fi»"><img src="/img/c-wifi-s.webp" width="240" height="427" alt="" decoding="async"><span class="strip__t"><b>Мой блог</b><em>288&nbsp;000</em></span></button><button class="strip__c" type="button" aria-pressed="false" data-p="media/nasmork-p.mp4" data-full="media/nasmork.mp4" data-img="img/c-nasmork.webp" data-who="Серафим" data-num="185&nbsp;816" data-ttl="Насморк" aria-label="Включить ролик «Насморк»"><img src="/img/c-nasmork-s.webp" width="240" height="427" alt="" decoding="async"><span class="strip__t"><b>Серафим</b><em>185&nbsp;816</em></span></button><button class="strip__c" type="button" aria-pressed="false" data-p="media/rieltor-p.mp4" data-full="media/rieltor.mp4" data-img="img/c-rieltor.webp" data-who="Для риелтора" data-num="" data-ttl="3 вопроса продавцу" aria-label="Включить ролик «3 вопроса продавцу»"><img src="/img/c-rieltor.webp" width="240" height="427" alt="" decoding="async"><span class="strip__t"><b>Для риелтора</b></span></button><button class="strip__c" type="button" aria-pressed="false" data-p="media/dom-p.mp4" data-full="media/dom.mp4" data-img="img/c-dom.webp" data-who="Мой блог" data-num="" data-ttl="Claude убил архитекторов" aria-label="Включить ролик «Claude убил архитекторов»"><img src="/img/c-dom-s.webp" width="240" height="427" alt="" decoding="async"><span class="strip__t"><b>Мой блог</b></span></button><button class="strip__c" type="button" aria-pressed="false" data-p="media/pamyat-p.mp4" data-full="media/pamyat.mp4" data-img="img/c-pamyat.webp" data-who="Мой блог" data-num="" data-ttl="ChatGPT +20 ГБ памяти" aria-label="Включить ролик «ChatGPT +20 ГБ памяти»"><img src="/img/c-pamyat-s.webp" width="240" height="427" alt="" decoding="async" loading="lazy"><span class="strip__t"><b>Мой блог</b></span></button><button class="strip__c" type="button" aria-pressed="false" data-p="media/sharf-p.mp4" data-full="media/sharf.mp4" data-img="img/c-sharf.webp" data-who="Серафим" data-num="" data-ttl="Шарф" aria-label="Включить ролик «Шарф»"><img src="/img/c-sharf-s.webp" width="240" height="427" alt="" decoding="async" loading="lazy"><span class="strip__t"><b>Серафим</b></span></button><button class="strip__c" type="button" aria-pressed="false" data-p="media/professiya-p.mp4" data-full="media/professiya.mp4" data-img="img/c-professiya.webp" data-who="Мой блог" data-num="" data-ttl="Claude создал профессию" aria-label="Включить ролик «Claude создал профессию»"><img src="/img/c-professiya-s.webp" width="240" height="427" alt="" decoding="async" loading="lazy"><span class="strip__t"><b>Мой блог</b></span></button><button class="strip__c" type="button" aria-pressed="false" data-p="media/lenta-p.mp4" data-full="media/lenta.mp4" data-img="img/c-lenta.webp" data-who="Мой блог" data-num="" data-ttl="Telegram раздаёт подписчиков" aria-label="Включить ролик «Telegram раздаёт подписчиков»"><img src="/img/c-lenta-s.webp" width="240" height="427" alt="" decoding="async" loading="lazy"><span class="strip__t"><b>Мой блог</b></span></button><button class="strip__c" type="button" aria-pressed="false" data-p="media/komandy-p.mp4" data-full="media/komandy.mp4" data-img="img/c-komandy.webp" data-who="Мой блог" data-num="" data-ttl="6 секретных команд ChatGPT для фото" aria-label="Включить ролик «6 секретных команд ChatGPT для фото»"><img src="/img/c-komandy-s.webp" width="240" height="427" alt="" decoding="async" loading="lazy"><span class="strip__t"><b>Мой блог</b></span></button><button class="strip__c" type="button" aria-pressed="false" data-p="media/laptop-p.mp4" data-full="media/laptop.mp4" data-img="img/c-laptop.webp" data-who="Мой блог" data-num="" data-ttl="Ноутбук тормозит? Вот кто виноват" aria-label="Включить ролик «Ноутбук тормозит? Вот кто виноват»"><img src="/img/c-laptop-s.webp" width="240" height="427" alt="" decoding="async" loading="lazy"><span class="strip__t"><b>Мой блог</b></span></button></div>
+    <button class="pf" type="button" data-zoom="img/st-klevopus.webp" data-w="1260" data-h="652" aria-label="Открыть статистику крупно"><img src="/img/st-klevopus-s.webp" width="630" height="326" alt="Скрин статистики Instagram: 901 618 просмотров за 30 дней" decoding="async"><span class="pf__t"><b>901&nbsp;618</b><span>просмотров за 30 дней. Скрин статистики моего блога</span></span><span class="stt__zoom" aria-hidden="true"><svg width="16" height="16"><use href="#i-search"/></svg></span></button>
   </div>
 
   <div class="hero__more">
     <a class="btn btn--ghost" href="https://t.me/agents_7bot?start=v__scenarij__sajt">Бесплатный сценарий под мою нишу</a>
-    <p class="trust"><img src="/img/bogdan-s.webp" width="160" height="160" alt="" decoding="async"><span>Я собирал его год для своего блога. За последние 30 дней блог набрал <b class="nb">901&nbsp;618 просмотров</b>.</span></p>
+    <p class="trust"><img src="/img/bogdan-s.webp" width="160" height="160" alt="" decoding="async"><span>Я Богдан. Собирал завод год для своего блога, теперь отдаю его тебе.</span></p>
     <div class="works"><p>Работает в ChatGPT, Claude и Gemini</p><ul class="ais"><li><img src="/img/chatgpt.png" width="26" height="26" alt="" decoding="async">ChatGPT</li><li><img src="/img/claude.svg" width="26" height="26" alt="" decoding="async">Claude</li><li><img src="/img/gemini.svg" width="26" height="26" alt="" decoding="async">Gemini</li></ul></div>
   </div>
 </header>
@@ -159,129 +137,145 @@
 </section>
 
 <!-- 3. КАК ЗАВОД СОБИРАЕТ РОЛИК -->
-<section class="sec asm" id="sborka">
+<section class="sec mk" id="sborka">
   <div class="wrap">
     <h2>Смотри, как завод <span class="plate">собирает ролик</span></h2>
     <p class="sub">На моём ролике про Wi-Fi. Он набрал 288&nbsp;000 просмотров.</p>
   </div>
 
-  <div class="asm__body" id="asm" data-n="1">
-    <div class="asm__stage wrap">
-      <div class="asm__scene" data-s>
-        <div class="asm__stack" aria-hidden="true"><b class="sheet sheet--g" data-at="4" style="--i:0"><i><svg viewBox="0 0 80 40" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M1 9.6v20.9M3 2.0v36.0M5 6.0v28.1M7 6.7v26.6M9 4.5v31.0M11 5.8v28.4M13 4.7v30.6M15 5.8v28.4M17 11.0v18.0M19 2.5v34.9M21 8.3v23.4M23 7.2v25.6M25 3.1v33.8M27 3.1v33.8M29 6.0v28.1M31 2.7v34.6M33 7.8v24.5M35 4.0v32.0M37 16.4v7.2M39 18.2v3.6M41 18.6v2.9M43 7.2v25.6M45 2.2v35.6M47 4.0v32.0M49 4.5v31.0M51 7.6v24.8M53 12.3v15.5M55 7.9v24.1M57 6.5v27.0M59 3.3v33.5M61 11.5v16.9M63 3.3v33.5M65 7.8v24.5M67 7.8v24.5M69 5.1v29.9M71 3.3v33.5M73 4.7v30.6M75 11.4v17.3M77 16.4v7.2M79 7.4v25.2"/></svg></i><span>Голос</span></b><b class="sheet sheet--a" data-at="5" style="--i:1"><i><img src="/img/ls-avatar.webp" width="252" height="388" alt="" loading="lazy" decoding="async"></i><span>Аватар</span></b><b class="sheet sheet--s" data-at="7" style="--i:2"><i><img src="/img/ls-grafika.webp" width="252" height="388" alt="" loading="lazy" decoding="async"></i><span>Графика</span></b><b class="sheet sheet--t" data-at="8" style="--i:3"><i><img src="/img/ls-titr.webp" width="198" height="34" alt="" loading="lazy" decoding="async"></i><span>Титры</span></b><b class="sheet sheet--z" data-at="8" style="--i:4"><i><em>печать</em><em>отправка</em><em>итог</em></i><span>Звук</span></b></div>
-        <div class="phone asm__ph">
-          <div class="phone__screen" aria-hidden="true">
-            <i class="asm__grid"></i>
-            <div class="ly ly--topic" data-in="2"><p class="asm__topic"><small>Тема</small>Claude ускорил мой Wi-Fi</p><p class="asm__hit"><small>чужой ролик</small><b>312&nbsp;000</b><span>при обычных 40–90 тысячах</span></p></div>
-            <div class="ly ly--doc" data-in="3"><p class="asm__fix">Сделай начало жёстче</p><p class="asm__txt"><span class=s1 style="--w:0" data-t="0.1">Что</span> <span class=s1 style="--w:1" data-t="0.32">будет,</span> <span class=s1 style="--w:2" data-t="0.68">если</span> <span class=s1 style="--w:3" data-t="0.86">попросить</span> <span class=s1 style="--w:4" data-t="1.24">Claude</span> <span class=s1 style="--w:5" data-t="1.6">ускорить</span> <span class=s1 style="--w:6" data-t="2.02">твой</span> <span class=s1 style="--w:7" data-t="2.18">Wi-Fi?</span> <span style="--w:8" data-t="3.06">Я</span> <span style="--w:9" data-t="3.16">попробовал,</span> <span style="--w:10" data-t="3.82">и</span> <span style="--w:11" data-t="3.94">скорость</span> <span style="--w:12" data-t="4.34">выросла</span> <span style="--w:13" data-t="4.68">в</span> <span style="--w:14" data-t="4.78">два</span> <span style="--w:15" data-t="5">раза.</span></p></div>
-            <div class="ly ly--voice" data-in="4" data-clear><div class="wave2"><div class="wave"><i style="--h:0.58"></i><i style="--h:1.0"></i><i style="--h:0.78"></i><i style="--h:0.74"></i><i style="--h:0.86"></i><i style="--h:0.79"></i><i style="--h:0.85"></i><i style="--h:0.79"></i><i style="--h:0.5"></i><i style="--h:0.97"></i><i style="--h:0.65"></i><i style="--h:0.71"></i><i style="--h:0.94"></i><i style="--h:0.94"></i><i style="--h:0.78"></i><i style="--h:0.96"></i><i style="--h:0.68"></i><i style="--h:0.89"></i><i style="--h:0.2"></i><i style="--h:0.1"></i><i style="--h:0.08"></i><i style="--h:0.71"></i><i style="--h:0.99"></i><i style="--h:0.89"></i><i style="--h:0.86"></i><i style="--h:0.69"></i><i style="--h:0.43"></i><i style="--h:0.67"></i><i style="--h:0.75"></i><i style="--h:0.93"></i><i style="--h:0.47"></i><i style="--h:0.93"></i><i style="--h:0.68"></i><i style="--h:0.68"></i><i style="--h:0.83"></i><i style="--h:0.93"></i><i style="--h:0.85"></i><i style="--h:0.48"></i><i style="--h:0.2"></i><i style="--h:0.7"></i></div><div class="wave wave--on"><i style="--h:0.58"></i><i style="--h:1.0"></i><i style="--h:0.78"></i><i style="--h:0.74"></i><i style="--h:0.86"></i><i style="--h:0.79"></i><i style="--h:0.85"></i><i style="--h:0.79"></i><i style="--h:0.5"></i><i style="--h:0.97"></i><i style="--h:0.65"></i><i style="--h:0.71"></i><i style="--h:0.94"></i><i style="--h:0.94"></i><i style="--h:0.78"></i><i style="--h:0.96"></i><i style="--h:0.68"></i><i style="--h:0.89"></i><i style="--h:0.2"></i><i style="--h:0.1"></i><i style="--h:0.08"></i><i style="--h:0.71"></i><i style="--h:0.99"></i><i style="--h:0.89"></i><i style="--h:0.86"></i><i style="--h:0.69"></i><i style="--h:0.43"></i><i style="--h:0.67"></i><i style="--h:0.75"></i><i style="--h:0.93"></i><i style="--h:0.47"></i><i style="--h:0.93"></i><i style="--h:0.68"></i><i style="--h:0.68"></i><i style="--h:0.83"></i><i style="--h:0.93"></i><i style="--h:0.85"></i><i style="--h:0.48"></i><i style="--h:0.2"></i><i style="--h:0.7"></i></div></div></div>
-            <div class="ly ly--v ly--big" data-in="5"><div class="ly__m" data-pst="img/sb-5.webp"><video data-src="media/sl-1.mp4" data-seg muted loop playsinline preload="none" tabindex="-1" disablepictureinpicture></video></div></div>
-            <div class="ly ly--v" data-in="6"><div class="ly__m" data-pst="img/sb-6.webp"><video data-src="media/sl-2.mp4" data-seg muted loop playsinline preload="none" tabindex="-1" disablepictureinpicture></video></div><i class="asm__alpha"><b>Место для графики</b></i></div>
-            <div class="ly ly--v" data-in="7"><div class="ly__m"><video data-src="media/sl-3.mp4" data-seg muted loop playsinline preload="none" tabindex="-1" disablepictureinpicture></video></div></div>
-            <div class="ly ly--v" data-in="7" data-late><div class="ly__m" data-pst="img/sb-7.webp"><video data-src="media/sl-4.mp4" data-seg muted loop playsinline preload="none" tabindex="-1" disablepictureinpicture></video></div></div>
-            <div class="ly ly--v" data-in="8"><div class="ly__m" data-pst="img/sb-8.webp"><video data-src="media/sl-5.mp4" data-seg muted loop playsinline preload="none" tabindex="-1" disablepictureinpicture></video></div></div>
-            <div class="ly ly--qc" data-in="9" data-clear><ul class="asm__qc"><li style="--k:0"><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg><span>Текст влезает в кадр</span></li><li style="--k:1"><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg><span>Важное в безопасной зоне</span></li><li style="--k:2"><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg><span>Голова ничего не закрыла</span></li><li style="--k:3"><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg><span>Паузы в голосе ровные</span></li><li style="--k:4"><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg><span>Качество под Instagram</span></li></ul><p class="asm__okk"><b class="stamp stamp--ok">Принято</b><span>260 проверок</span></p></div>
-            <div class="ly ly--v ly--full" data-in="10"><div class="ly__m" data-pst="img/sb-10.webp"><video data-src="media/wifi-p.mp4" data-full="media/wifi.mp4" muted loop playsinline preload="none" tabindex="-1" disablepictureinpicture></video></div></div>
-            <i class="asm__scan"></i>
-          </div>
-          <button class="asm__snd vp__btn" type="button" aria-pressed="false" aria-label="Включить звук ролика" hidden><svg class="off" width="20" height="20" aria-hidden="true"><use href="#i-mute"/></svg><svg class="on" width="20" height="20" aria-hidden="true"><use href="#i-sound"/></svg></button>
-          <div class="asm__say v-desk" aria-hidden="true"><div class="v-desk__top"><i></i><i></i><i></i><span class="ai"><img src="/img/chatgpt.png" width="22" height="22" alt="ChatGPT" loading="lazy"><img src="/img/claude.svg" width="22" height="22" alt="Claude" loading="lazy"><img src="/img/gemini.svg" width="22" height="22" alt="Gemini" loading="lazy"></span></div><div class="v-desk__in"><span class="v-desk__t" data-type>Найди, что набирает в моей нише, и сделай ролик</span><span class="v-desk__s"><svg width="16" height="16" aria-hidden="true"><use href="#i-send"/></svg></span></div></div>
+  <div class="mk__body wrap" id="mk" data-n="1">
+    <div class="mk__stage">
+      <div class="phone mk__ph">
+        <div class="phone__screen" aria-hidden="true">
+          <div class="ml ml--topic" data-in="1"><p class="ml__h">Хиты ниши</p><ul class="ml__hits"><li></li><li></li><li class="hit"><b>312&nbsp;000</b><span>обычно 40–90 тыс.</span></li></ul><p class="ml__pick"><small>Тема</small>Claude ускорил мой Wi-Fi</p></div>
+          <div class="ml ml--doc" data-in="2"><p class="ml__txt"><span class="s1">Что</span> <span class="s1">будет,</span> <span class="s1">если</span> <span class="s1">попросить</span> <span class="s1">Claude</span> <span class="s1">ускорить</span> <span class="s1">твой</span> <span class="s1">Wi-Fi?</span> <span>Я</span> <span>попробовал,</span> <span>и</span> <span>скорость</span> <span>выросла</span> <span>в</span> <span>два</span> <span>раза.</span></p><div class="ml__wave"><i style="--h:0.58"></i><i style="--h:1.0"></i><i style="--h:0.78"></i><i style="--h:0.74"></i><i style="--h:0.86"></i><i style="--h:0.79"></i><i style="--h:0.85"></i><i style="--h:0.79"></i><i style="--h:0.5"></i><i style="--h:0.97"></i><i style="--h:0.65"></i><i style="--h:0.71"></i><i style="--h:0.94"></i><i style="--h:0.94"></i><i style="--h:0.78"></i><i style="--h:0.96"></i><i style="--h:0.68"></i><i style="--h:0.89"></i><i style="--h:0.2"></i><i style="--h:0.1"></i><i style="--h:0.08"></i><i style="--h:0.71"></i><i style="--h:0.99"></i><i style="--h:0.89"></i><i style="--h:0.86"></i><i style="--h:0.69"></i><i style="--h:0.43"></i><i style="--h:0.67"></i><i style="--h:0.75"></i><i style="--h:0.93"></i><i style="--h:0.47"></i><i style="--h:0.93"></i><i style="--h:0.68"></i><i style="--h:0.68"></i><i style="--h:0.83"></i><i style="--h:0.93"></i><i style="--h:0.85"></i><i style="--h:0.48"></i><i style="--h:0.2"></i><i style="--h:0.7"></i></div></div>
+          <div class="ml ml--v" data-in="4"><img src="/img/sb-5.webp" width="270" height="480" alt="" loading="lazy" decoding="async"><video data-src="media/sl-1.mp4" data-in="4" muted loop playsinline preload="none" tabindex="-1" disablepictureinpicture></video></div>
+          <div class="ml ml--v" data-in="5"><img src="/img/sb-8.webp" width="270" height="480" alt="" loading="lazy" decoding="async"><video data-src="media/sl-5.mp4" data-in="5" muted loop playsinline preload="none" tabindex="-1" disablepictureinpicture></video></div>
+          <div class="ml ml--v" data-in="6"><img src="/img/sb-10.webp" width="270" height="480" alt="" loading="lazy" decoding="async"><video data-src="media/wifi-p.mp4" data-in="6" muted loop playsinline preload="none" tabindex="-1" disablepictureinpicture></video><b class="ml__ok"><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Проверен</b></div>
         </div>
-        <div class="asm__fin" aria-hidden="true"><img src="/img/c-wifi-s.webp" width="240" height="427" alt="" loading="lazy" decoding="async"><p><small>Мой ролик</small><b>288&nbsp;000</b><span>просмотров</span></p></div>
-        <ol class="asm__rail" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ol>
       </div>
-      <ol class="asm__steps">
-        <li class="asm__step" data-n="1">
-          <img class="asm__shot" src="/img/sb-1.webp" width="270" height="480" alt="" loading="lazy" decoding="async">
-          <div class="asm__t"><span class="asm__num">1</span><h3>Одна фраза</h3><p>Я написал: «Найди, что набирает в моей нише, и сделай ролик».</p></div>
-        </li>
-        <li class="asm__step" data-n="2">
-          <img class="asm__shot" src="/img/sb-2.webp" width="270" height="480" alt="" loading="lazy" decoding="async">
-          <div class="asm__t"><span class="asm__num">2</span><h3>Тема</h3><p>Завод нашёл чужой ролик: 312&nbsp;000 просмотров при обычных у автора 40–90 тысячах. Взял его приём.</p></div>
-        </li>
-        <li class="asm__step" data-n="3">
-          <img class="asm__shot" src="/img/sb-3.webp" width="270" height="480" alt="" loading="lazy" decoding="async">
-          <div class="asm__t"><span class="asm__num">3</span><h3>Сценарий</h3><p>Написал текст по этому приёму.</p></div>
-        </li>
-        <li class="asm__step" data-n="4">
-          <img class="asm__shot" src="/img/sb-4.webp" width="270" height="480" alt="" loading="lazy" decoding="async">
-          <div class="asm__t"><span class="asm__num">4</span><h3>Голос</h3><p>Озвучил моим голосом. Я не записал ни слова.</p><button class="hear hear--t" type="button" data-a="media/sl-golos.m4a" aria-label="Послушать голос ролика"><i aria-hidden="true"></i><span>Послушать</span></button></div>
-        </li>
-        <li class="asm__step" data-n="5">
-          <img class="asm__shot" src="/img/sb-5.webp" width="270" height="480" alt="" loading="lazy" decoding="async">
-          <div class="asm__t"><span class="asm__num">5</span><h3>Аватар</h3><p>Поставил в кадр мой аватар. Сам я не снимался.</p></div>
-        </li>
-        <li class="asm__step" data-n="6">
-          <img class="asm__shot" src="/img/sb-6.webp" width="270" height="480" alt="" loading="lazy" decoding="async">
-          <div class="asm__t"><span class="asm__num">6</span><h3>Вырез</h3><p>Вырезал меня из фона, чтобы графика встала за спиной.</p></div>
-        </li>
-        <li class="asm__step" data-n="7">
-          <img class="asm__shot" src="/img/sb-7.webp" width="270" height="480" alt="" loading="lazy" decoding="async">
-          <div class="asm__t"><span class="asm__num">7</span><h3>Графика</h3><p>Собрал экраны и поставил за моей спиной.</p></div>
-        </li>
-        <li class="asm__step" data-n="8">
-          <img class="asm__shot" src="/img/sb-8.webp" width="270" height="480" alt="" loading="lazy" decoding="async">
-          <div class="asm__t"><span class="asm__num">8</span><h3>Титры и звук</h3><p>Поставил титры по словам и звук на каждое событие.</p><div class="asm__evs"><button class="hear" type="button" data-a="media/zv-pechat.m4a" aria-label="Послушать звук завода: печать"><i aria-hidden="true"></i><span>Печать</span></button><button class="hear" type="button" data-a="media/zv-otpravka.m4a" aria-label="Послушать звук завода: отправка"><i aria-hidden="true"></i><span>Отправка</span></button><button class="hear" type="button" data-a="media/zv-itog.m4a" aria-label="Послушать звук завода: итог"><i aria-hidden="true"></i><span>Итог</span></button></div></div>
-        </li>
-        <li class="asm__step" data-n="9">
-          <img class="asm__shot" src="/img/sb-9.webp" width="270" height="480" alt="" loading="lazy" decoding="async">
-          <div class="asm__t"><span class="asm__num">9</span><h3>Контроль</h3><p>Проверил себя сам до сборки.</p></div>
-        </li>
-        <li class="asm__step" data-n="10">
-          <img class="asm__shot" src="/img/sb-10.webp" width="270" height="480" alt="" loading="lazy" decoding="async">
-          <div class="asm__t"><span class="asm__num">10</span><h3>Готово</h3><p>Ролик и обложка. Я только выложил.</p><p class="asm__views">Мой ролик: <b>288&nbsp;000</b> просмотров</p></div>
-        </li>
-      </ol>
+      <div class="mk__side" aria-hidden="true">
+        <ul class="mk__wins"><li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg><span>Не ломаешь голову над темой</span></li><li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg><span>Не пишешь текст</span></li><li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg><span>Не записываешь звук</span></li><li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg><span>Не снимаешь себя</span></li><li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg><span>Не платишь монтажёру</span></li><li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg><span>Остаётся выложить</span></li></ul>
+        <p class="mk__tag">Мой ролик · <b>288&nbsp;000</b> просмотров</p>
+      </div>
     </div>
+    <ol class="mk__steps">
+      <li class="mk__step" data-n="1">
+        <div class="mk__hd"><span class="mk__num st__n">1</span><h3>Тема</h3></div>
+        <p class="mk__p">Нашёл, что уже набирает в твоей нише.</p>
+        <p class="mk__win"><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg><span>Не ломаешь голову над темой</span></p>
+      </li>
+      <li class="mk__step" data-n="2">
+        <div class="mk__hd"><span class="mk__num st__n">2</span><h3>Сценарий</h3></div>
+        <p class="mk__p">Написал текст по приёму, который сработал.</p>
+        <p class="mk__win"><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg><span>Не пишешь текст</span></p>
+      </li>
+      <li class="mk__step" data-n="3">
+        <div class="mk__hd"><span class="mk__num st__n">3</span><h3>Голос</h3></div>
+        <p class="mk__p">Озвучил твоим голосом.</p>
+        <p class="mk__win"><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg><span>Не записываешь звук</span></p><button class="hear hear--t" type="button" data-a="media/sl-golos.m4a" aria-label="Послушать голос ролика"><i aria-hidden="true"></i><span>Послушать</span></button>
+      </li>
+      <li class="mk__step" data-n="4">
+        <div class="mk__hd"><span class="mk__num st__n">4</span><h3>Аватар</h3></div>
+        <p class="mk__p">Посадил в кадр твоего двойника. Или делает ролик без лица.</p>
+        <p class="mk__win"><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg><span>Не снимаешь себя</span></p>
+      </li>
+      <li class="mk__step" data-n="5">
+        <div class="mk__hd"><span class="mk__num st__n">5</span><h3>Монтаж</h3></div>
+        <p class="mk__p">Добавил графику, титры и звук.</p>
+        <p class="mk__win"><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg><span>Не платишь монтажёру</span></p>
+      </li>
+      <li class="mk__step" data-n="6">
+        <div class="mk__hd"><span class="mk__num st__n">6</span><h3>Проверка</h3></div>
+        <p class="mk__p">Проверил ролик по 260 пунктам и отдал файл, обложку и описание.</p>
+        <p class="mk__win"><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg><span>Остаётся выложить</span></p>
+      </li>
+    </ol>
   </div>
 
-  <div class="fleet wrap" data-s>
-    <div class="fleet__view" aria-hidden="true"><div class="fleet__plane"><div class="fl"><div class="lane"><span class="tk" style="--d:-0.00s"><b class="tkf"><i></i><i></i><i></i><i></i><i></i></b></span><span class="tk" style="--d:-2.00s"><b class="tkf"><i></i><i></i><i></i><i></i><i></i></b></span><span class="tk" style="--d:-4.00s"><b class="tkf"><i></i><i></i><i></i><i></i><i></i></b></span></div><img src="/img/c-wifi-s.webp" width="240" height="427" alt="" loading="lazy" decoding="async"></div><div class="fl"><div class="lane"><span class="tk" style="--d:-1.37s"><b class="tkf"><i></i><i></i><i></i><i></i><i></i></b></span><span class="tk" style="--d:-3.37s"><b class="tkf"><i></i><i></i><i></i><i></i><i></i></b></span><span class="tk" style="--d:-5.37s"><b class="tkf"><i></i><i></i><i></i><i></i><i></i></b></span></div><img src="/img/c-pamyat-s.webp" width="240" height="427" alt="" loading="lazy" decoding="async"></div><div class="fl"><div class="lane"><span class="tk" style="--d:-2.74s"><b class="tkf"><i></i><i></i><i></i><i></i><i></i></b></span><span class="tk" style="--d:-4.74s"><b class="tkf"><i></i><i></i><i></i><i></i><i></i></b></span><span class="tk" style="--d:-6.74s"><b class="tkf"><i></i><i></i><i></i><i></i><i></i></b></span></div><img src="/img/c-dom-s.webp" width="240" height="427" alt="" loading="lazy" decoding="async"></div><div class="fl"><div class="lane"><span class="tk" style="--d:-4.11s"><b class="tkf"><i></i><i></i><i></i><i></i><i></i></b></span><span class="tk" style="--d:-6.11s"><b class="tkf"><i></i><i></i><i></i><i></i><i></i></b></span><span class="tk" style="--d:-8.11s"><b class="tkf"><i></i><i></i><i></i><i></i><i></i></b></span></div><img src="/img/c-professiya-s.webp" width="240" height="427" alt="" loading="lazy" decoding="async"></div><div class="fl"><div class="lane"><span class="tk" style="--d:-5.48s"><b class="tkf"><i></i><i></i><i></i><i></i><i></i></b></span><span class="tk" style="--d:-7.48s"><b class="tkf"><i></i><i></i><i></i><i></i><i></i></b></span><span class="tk" style="--d:-9.48s"><b class="tkf"><i></i><i></i><i></i><i></i><i></i></b></span></div><img src="/img/c-lenta-s.webp" width="240" height="427" alt="" loading="lazy" decoding="async"></div><div class="fl"><div class="lane"><span class="tk" style="--d:-0.85s"><b class="tkf"><i></i><i></i><i></i><i></i><i></i></b></span><span class="tk" style="--d:-2.85s"><b class="tkf"><i></i><i></i><i></i><i></i><i></i></b></span><span class="tk" style="--d:-4.85s"><b class="tkf"><i></i><i></i><i></i><i></i><i></i></b></span></div><img src="/img/c-komandy-s.webp" width="240" height="427" alt="" loading="lazy" decoding="async"></div><div class="fl"><div class="lane"><span class="tk" style="--d:-2.22s"><b class="tkf"><i></i><i></i><i></i><i></i><i></i></b></span><span class="tk" style="--d:-4.22s"><b class="tkf"><i></i><i></i><i></i><i></i><i></i></b></span><span class="tk" style="--d:-6.22s"><b class="tkf"><i></i><i></i><i></i><i></i><i></i></b></span></div><img src="/img/c-laptop-s.webp" width="240" height="427" alt="" loading="lazy" decoding="async"></div></div></div>
-    <p class="fleet__cap">И так <span class="plate">с каждой темой.</span></p>
+  <div class="wrap">
+    <p class="mk__end">Так собран <span class="plate">каждый ролик</span> на этой странице.</p>
+    <div class="sec__cta sec__cta--c"><a class="btn btn--main" href="https://t.me/agents_7bot?start=rz__sajt-sam">Забрать завод за 4&nbsp;900&nbsp;₽</a></div>
+    <p class="mk__next"><a href="#hity">Почему они набирают <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v11M3.5 8.5L8 13l4.5-4.5"/></svg></a></p>
   </div>
-  <div class="wrap"><div class="sec__cta sec__cta--c"><a class="btn btn--main" href="https://t.me/agents_7bot?start=rz__sajt-sam">Забрать завод за 4&nbsp;900&nbsp;₽</a></div></div>
 </section>
 
 <!-- 4. ПОЧЕМУ РОЛИКИ НАБИРАЮТ -->
 <section class="sec wrap" id="hity">
-  <h2>Завод не гадает. Он берёт то, <span class="plate">что уже набрало</span></h2>
-  <p class="sub">Перед сценарием он находит в твоей нише ролики, которые набрали в разы больше обычного, и разбирает их до слова.</p>
+  <h2>Почему ролики завода <span class="plate">набирают</span></h2>
+  <p class="sub">Он не гадает. Внутри разведчик: он проходит по блогам твоей ниши, находит ролики, которые выстрелили, и разбирает их по секундам.</p>
 
-  <ol class="why">
-    <li class="why__i why__i--w glass nz" id="nz" data-s>
-      <div class="why__t"><span class="st__n">1</span><h3>Находит хиты твоей ниши.</h3><p>Хит: ролик, который набрал в 3 раза больше обычного у своего автора. Сильный хит: в 10 раз.</p></div>
-      <div class="nz__pick">
-        <div class="nz__chips" role="group" aria-label="Выбери свою нишу" hidden><button class="nz__c is-on" type="button" aria-pressed="true" data-k="0">Риелтор</button><button class="nz__c" type="button" aria-pressed="false" data-k="1">Фитнес</button><button class="nz__c" type="button" aria-pressed="false" data-k="2">Косметолог</button><button class="nz__c" type="button" aria-pressed="false" data-k="3">Юрист</button><button class="nz__c" type="button" aria-pressed="false" data-k="4">Кондитер</button><button class="nz__c" type="button" aria-pressed="false" data-k="5">Врач</button><button class="nz__c" type="button" aria-pressed="false" data-k="6">Питание</button><button class="nz__c" type="button" aria-pressed="false" data-k="7">Стилист</button><button class="nz__c" type="button" aria-pressed="false" data-k="8">Ремонт</button><button class="nz__c" type="button" aria-pressed="false" data-k="9">Английский</button><button class="nz__c" type="button" aria-pressed="false" data-k="10">Маркетолог</button><button class="nz__c" type="button" aria-pressed="false" data-k="11">Коуч</button><button class="nz__c" type="button" aria-pressed="false" data-k="12">Таролог</button><button class="nz__c" type="button" aria-pressed="false" data-k="13">Финансы</button><button class="nz__c" type="button" aria-pressed="false" data-k="14">Бухгалтер</button><button class="nz__c" type="button" aria-pressed="false" data-k="15">Маркетплейсы</button><button class="nz__c" type="button" aria-pressed="false" data-k="16">Предприниматель</button><button class="nz__c" type="button" aria-pressed="false" data-k="17">Мамам</button><button class="nz__c" type="button" aria-pressed="false" data-k="18">Путешествия</button><button class="nz__c" type="button" aria-pressed="false" data-k="19">Личный блог</button><button class="nz__c" type="button" aria-pressed="false" data-k="20">Переезд</button><button class="nz__c" type="button" aria-pressed="false" data-k="21">Фриланс</button></div>
-        <div class="nz__card" aria-live="polite">
-          <p class="nz__name">Риелтор, недвижимость</p>
-          <ul class="nz__nums"><li><b>132</b><span>ролика нашёл</span></li><li><b>74</b><span>набрали от 100&nbsp;000</span></li><li><b>37</b><span>набрали больше миллиона</span></li><li class="nz__top"><b>13&nbsp;136&nbsp;978</b><span>просмотров у самого сильного</span></li></ul>
-        </div>
+  <ol class="sc">
+    <li class="sc__i glass nz" id="nz" data-s>
+      <div class="sc__t"><span class="st__n">1</span><h3>Находит</h3></div>
+      <div class="nz__chips" role="group" aria-label="Выбери свою нишу" hidden><button class="nz__c is-on" type="button" aria-pressed="true" data-k="0">Риелтор</button><button class="nz__c" type="button" aria-pressed="false" data-k="1">Фитнес</button><button class="nz__c" type="button" aria-pressed="false" data-k="2">Косметолог</button><button class="nz__c" type="button" aria-pressed="false" data-k="3">Юрист</button><button class="nz__c" type="button" aria-pressed="false" data-k="4">Кондитер</button><button class="nz__c" type="button" aria-pressed="false" data-k="5">Врач</button><button class="nz__c" type="button" aria-pressed="false" data-k="6">Питание</button><button class="nz__c" type="button" aria-pressed="false" data-k="7">Стилист</button><button class="nz__c" type="button" aria-pressed="false" data-k="8">Ремонт</button><button class="nz__c" type="button" aria-pressed="false" data-k="9">Английский</button><button class="nz__c" type="button" aria-pressed="false" data-k="10">Маркетолог</button><button class="nz__c" type="button" aria-pressed="false" data-k="11">Коуч</button><button class="nz__c" type="button" aria-pressed="false" data-k="12">Таролог</button><button class="nz__c" type="button" aria-pressed="false" data-k="13">Финансы</button><button class="nz__c" type="button" aria-pressed="false" data-k="14">Бухгалтер</button><button class="nz__c" type="button" aria-pressed="false" data-k="15">Маркетплейсы</button><button class="nz__c" type="button" aria-pressed="false" data-k="16">Предприниматель</button><button class="nz__c" type="button" aria-pressed="false" data-k="17">Мамам</button><button class="nz__c" type="button" aria-pressed="false" data-k="18">Путешествия</button><button class="nz__c" type="button" aria-pressed="false" data-k="19">Личный блог</button><button class="nz__c" type="button" aria-pressed="false" data-k="20">Переезд</button><button class="nz__c" type="button" aria-pressed="false" data-k="21">Фриланс</button></div>
+      <div class="nz__plot" aria-hidden="true"><div class="nz__bars"><i style="--h:0.078;--c:0"></i><i style="--h:0.068;--c:1"></i><i style="--h:0.096;--c:2"></i><i style="--h:0.064;--c:3"></i><i style="--h:0.089;--c:4"></i><i style="--h:0.08;--c:5"></i><i class="hit" style="--h:0.29;--c:6"><b>×3</b></i><i style="--h:0.088;--c:7"></i><i style="--h:0.062;--c:8"></i><i style="--h:0.084;--c:9"></i><i style="--h:0.064;--c:10"></i><i style="--h:0.065;--c:11"></i><i style="--h:0.083;--c:12"></i><i style="--h:0.105;--c:13"></i><i style="--h:0.067;--c:14"></i><i class="hit" style="--h:0.93;--c:15"><b>×10</b></i><i style="--h:0.095;--c:16"></i><i style="--h:0.112;--c:17"></i><i style="--h:0.092;--c:18"></i><i style="--h:0.082;--c:19"></i><i style="--h:0.114;--c:20"></i><i style="--h:0.063;--c:21"></i></div></div>
+      <p class="nz__key"><span><i></i>Серые: обычные ролики автора.</span><span><i class="y"></i>Жёлтые: хит, набрал в 3 и в 10 раз больше обычного.</span></p>
+      <div class="nz__card" aria-live="polite">
+        <p class="nz__name">Риелтор, недвижимость</p>
+        <ul class="nz__nums"><li><b>132</b><span>ролика нашёл</span></li><li><b>74</b><span>набрали от 100&nbsp;000</span></li><li><b>37</b><span>набрали больше миллиона</span></li><li class="nz__top"><b>13&nbsp;136&nbsp;978</b><span>просмотров у самого сильного</span></li></ul>
       </div>
-      <div class="nz__side">
-        <div class="nz__tiles" aria-hidden="true"><i class="hit" style="--c:0"><b>13,1</b><span>млн</span></i><i class="" style="--c:1"><b>276</b><span>тыс.</span></i><i class="hit" style="--c:2"><b>1,8</b><span>млн</span></i><i class="" style="--c:3"><b>66</b><span>тыс.</span></i><i class="hit" style="--c:4"><b>750</b><span>тыс.</span></i><i class="hit" style="--c:5"><b>4,9</b><span>млн</span></i><i class="hit" style="--c:6"><b>211</b><span>тыс.</span></i><i class="" style="--c:7"><b>18</b><span>тыс.</span></i><i class="" style="--c:8"><b>2,8</b><span>млн</span></i><i class="hit" style="--c:9"><b>426</b><span>тыс.</span></i><i class="hit" style="--c:10"><b>127</b><span>тыс.</span></i><i class="hit" style="--c:11"><b>1,2</b><span>млн</span></i></div>
-        <p class="nz__f">Замер 4–5 декабря. Жёлтые: от 100&nbsp;000 просмотров.</p>
+      <p class="nz__f">Столбики: схема. Числа настоящие, замер 4–5 декабря.</p>
+      <script type="application/json" id="nz-data">[["Риелтор","Риелтор, недвижимость",132,74,37,13136978],["Фитнес","Фитнес-тренер, тренировки",159,70,46,12187827],["Косметолог","Косметолог, уход за кожей",85,52,33,13577234],["Юрист","Юрист",83,40,14,6828886],["Кондитер","Кондитер, торты на заказ",101,40,13,15970169],["Врач","Врач",66,31,14,7233912],["Питание","Питание, похудение, нутрициолог",56,44,34,9836018],["Стилист","Стилист, одежда",75,56,24,10704405],["Ремонт","Ремонт, стройка, интерьер",80,50,26,35018274],["Английский","Английский язык, репетитор",88,41,17,4458480],["Маркетолог","Маркетолог, SMM, продвижение",117,71,42,11361884],["Коуч","Коуч, наставник",91,38,13,5611743],["Таролог","Таролог, астролог, нумеролог",77,32,11,4582702],["Финансы","Финансы и инвестиции",77,39,17,5004442],["Бухгалтер","Бухгалтер, налоги",80,42,14,8279550],["Маркетплейсы","Продажи на маркетплейсах",78,35,9,11745454],["Предприниматель","Блог предпринимателя",83,41,24,12538058],["Мамам","Мамам: воспитание и развитие детей",78,35,27,18859590],["Путешествия","Путешествия",76,44,26,53385216],["Личный блог","Личный блог: истории и мысли",124,54,26,7062711],["Переезд","Жизнь за границей, переезд",160,41,17,7273271],["Фриланс","Фриланс и удалённая работа",94,20,3,2285382]]</script>
+    </li>
+    <li class="sc__i glass" data-s>
+      <div class="sc__t"><span class="st__n">2</span><h3>Разбирает</h3></div>
+      <div class="tml" aria-hidden="true">
+        <p class="tml__h"><svg width="14" height="14"><use href="#i-play"/></svg>Ролик-хит</p>
+        <div class="tml__bar"><i style="--w:6"></i><i style="--w:10"></i><i style="--w:17"></i><i style="--w:7"></i><b class="tml__head"></b></div>
+        <p class="tml__ticks"><span>0 с</span><span style="--x:15%">3 с</span><span class="e">конец</span></p>
+        <ol class="tml__l"><li><span><b>0–3 с</b> · первая фраза</span></li><li><span>чем удержал</span></li><li><span>шаги</span></li><li><span>финал</span></li></ol>
       </div>
-      <script type="application/json" id="nz-data">[["Риелтор","Риелтор, недвижимость",132,74,37,13136978,[[13136978,1],[275971,0],[1822603,1],[65848,0],[749541,1],[4944476,1],[211035,1],[17579,0],[2820531,0],[426102,1],[126801,1],[1166888,1]]],["Фитнес","Фитнес-тренер, тренировки",159,70,46,12187827,[[28023300,0],[407079,0],[2538446,1],[68004,0],[1195675,1],[5866567,1],[238150,1],[20965,0],[4061322,1],[904836,1],[130966,1],[1576814,1]]],["Косметолог","Косметолог, уход за кожей",85,52,33,13577234,[[21859737,0],[1028189,0],[2928602,1],[302588,1],[1615881,1],[7555810,1],[738851,1],[136482,1],[5136821,0],[1190965,1],[527178,1],[1819686,1]]],["Юрист","Юрист",83,40,14,6828886,[[27925793,0],[374047,1],[1176551,1],[32056,0],[632751,0],[2725593,1],[317700,0],[7763,0],[1770178,0],[495011,0],[139356,0],[937557,1]]],["Кондитер","Кондитер, торты на заказ",101,40,13,15970169,[[15970169,1],[172027,0],[796794,1],[22837,0],[298897,1],[2982694,0],[115959,0],[7956,0],[1597505,0],[216604,1],[67067,0],[510472,0]]],["Врач","Врач",66,31,14,7233912,[[106418066,0],[363013,1],[1829015,1],[12119,0],[536842,1],[9353305,0],[214095,0],[2663,0],[3527403,1],[404566,1],[150830,0],[788859,0]]],["Питание","Питание, похудение, нутрициолог",56,44,34,9836018,[[9836018,1],[1509019,1],[3848775,1],[656158,1],[2316477,1],[7624545,0],[1116684,0],[304152,1],[5004168,1],[1965257,1],[896786,0],[2904308,1]]],["Стилист","Стилист, одежда",75,56,24,10704405,[[10704405,1],[521625,1],[1865115,1],[171790,1],[819046,0],[3635823,1],[315642,0],[73697,0],[2289328,1],[699835,1],[245505,1],[1339788,0]]],["Ремонт","Ремонт, стройка, интерьер",80,50,26,35018274,[[102916494,0],[852360,1],[2432110,1],[367420,0],[1384218,1],[8107466,1],[694706,1],[209122,1],[3250592,1],[1059802,1],[424603,1],[1921232,0]]],["Английский","Английский язык, репетитор",88,41,17,4458480,[[4458480,1],[224646,0],[981084,1],[53893,0],[456821,1],[1984464,1],[164712,0],[8632,0],[1686956,1],[318373,1],[87378,0],[740244,0]]],["Маркетолог","Маркетолог, SMM, продвижение",117,71,42,11361884,[[439056637,0],[816806,1],[3085454,1],[156806,1],[1602167,1],[10218868,0],[553940,1],[67295,0],[4420672,1],[1050812,1],[394005,1],[2172992,1]]],["Коуч","Коуч, наставник",91,38,13,5611743,[[12967486,0],[431312,1],[1184939,1],[168318,0],[652415,0],[3444414,0],[356045,1],[98736,0],[1892169,1],[506839,0],[277684,1],[803261,1]]],["Таролог","Таролог, астролог, нумеролог",77,32,11,4582702,[[9929387,0],[436188,0],[1054997,0],[146038,0],[564660,1],[2714722,0],[271797,0],[118459,1],[1501033,1],[506851,0],[220189,1],[713121,0]]],["Финансы","Финансы и инвестиции",77,39,17,5004442,[[7205917,0],[738197,0],[1979499,1],[234259,1],[1163947,0],[4989870,0],[522587,1],[103337,1],[2922839,1],[960147,1],[467213,1],[1570007,0]]],["Бухгалтер","Бухгалтер, налоги",80,42,14,8279550,[[8279550,1],[274449,1],[643832,1],[24679,0],[418101,1],[2353419,1],[184740,0],[2931,0],[1286803,1],[339588,1],[80379,0],[514948,1]]],["Маркетплейсы","Продажи на маркетплейсах",78,35,9,11745454,[[11745454,1],[63614,0],[483355,1],[9198,0],[147478,1],[2027550,1],[34319,0],[2681,0],[909119,1],[106093,1],[17428,0],[312690,1]]],["Предприниматель","Блог предпринимателя",83,41,24,12538058,[[12538058,1],[300229,0],[1523238,1],[50789,0],[825404,1],[3762642,1],[156179,0],[12994,0],[2924330,0],[608087,1],[86087,0],[1223512,1]]],["Мамам","Мамам: воспитание и развитие детей",78,35,27,18859590,[[121199163,0],[1744088,0],[4543538,0],[495856,0],[2568306,1],[10988847,0],[1499422,0],[403126,1],[6460619,0],[2165517,1],[825326,0],[3278386,0]]],["Путешествия","Путешествия",76,44,26,53385216,[[53385216,1],[860963,0],[3569661,0],[105630,1],[1598766,1],[10608100,1],[374359,1],[71174,0],[6262333,1],[1337168,0],[190193,0],[2629915,0]]],["Личный блог","Личный блог: истории и мысли",124,54,26,7062711,[[335493833,0],[532724,1],[2771192,0],[42899,0],[1097701,1],[69997976,0],[253950,1],[8707,0],[6345874,1],[729114,1],[120303,1],[1707104,1]]],["Переезд","Жизнь за границей, переезд",160,41,17,7273271,[[358860191,0],[219685,0],[1654931,0],[19674,0],[648271,0],[9353546,0],[120970,1],[8314,0],[3380075,1],[374276,0],[46963,0],[1160038,0]]],["Фриланс","Фриланс и удалённая работа",94,20,3,2285382,[[439056572,0],[121102,0],[554346,0],[30388,0],[215042,0],[40102471,0],[85285,0],[3953,0],[1059510,1],[158036,0],[52044,0],[357565,1]]]]</script>
+      <p class="sc__p">Расшифровывает хит и раскладывает по секундам: чем зацепил, как удержал, чем закончил.</p>
     </li>
-    <li class="why__i glass" data-s>
-      <div class="why__v"><div class="v v-frame">
-        <p class="v-frame__h">Чужой хит: 312&nbsp;000 просмотров</p>
-        <div class="v-frame__bar" aria-hidden="true"><i style="--w:1"></i><i style="--w:2"></i><i style="--w:5"></i><i style="--w:2"></i><i style="--w:3"></i><i style="--w:1.4"></i></div>
-        <ol class="v-frame__l"><li>Вопрос в первую секунду</li><li>У меня сработало</li><li>Что написать</li><li>Итог в цифрах</li><li>Второй крючок</li><li>Слово в комментарии</li></ol>
-        <p class="v-frame__my">Мой ролик по этому приёму: <b>288&nbsp;000 просмотров.</b></p>
-      </div></div>
-      <div class="why__t"><span class="st__n">2</span><h3>Разбирает до слова.</h3><p>Чем зацепил в первую секунду, в каком порядке шёл, чем закончил.</p></div>
-    </li>
-    <li class="why__i glass" data-s>
-      <div class="why__v"><div class="v v-yours" aria-hidden="true"><div class="doc"><div class="doc__h"><svg width="14" height="14"><use href="#i-file"/></svg>Твой сценарий</div><p class="ln"><span>Твоя первая квартира не обязана быть квартирой мечты.</span></p><p class="ln"><span>Её задача одна: вытащить тебя с аренды.</span></p><p class="ln"><span>Хватит однушки, но своей.</span></p></div></div></div>
-      <div class="why__t"><span class="st__n">3</span><h3>Пишет твой ролик по этому приёму.</h3><p>Твоими словами и про твоё дело. Не копия.</p></div>
+    <li class="sc__i glass" data-s>
+      <div class="sc__t"><span class="st__n">3</span><h3>Пишет твой</h3></div>
+      <div class="tw">
+        <p class="tw__a"><small>Приём хита</small>«Ты делаешь не так»</p>
+        <i class="tw__ar" aria-hidden="true"><svg width="22" height="30" viewBox="0 0 22 30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2v24M3 18l8 9 8-9"/></svg></i>
+        <p class="tw__b"><small>Твой ролик</small>«Три ошибки в объявлении, из-за которых квартира висит месяцами»</p>
+      </div>
+      <p class="sc__p">Берёт приём, а слова и опыт твои.</p>
     </li>
   </ol>
 
-  <div class="hooks">
-    <p class="hooks__h"><b>8 способов начать ролик.</b> Число показывает, во сколько раз ролики с таким началом обгоняли обычные ролики своих авторов. Посчитано по хитам, которые я разобрал для своего блога.</p>
-    <ul class="hooks__l"><li><span>Сразу в пользу</span><b>×27</b></li><li><span>Я сделал, и вот результат</span><b>×14</b></li><li><span>Что будет, если…</span><b>×88</b></li><li><span>Ты делаешь не так</span><b>×30</b></li><li><span>Две цифры рядом</span><b>×13</b></li><li><span>Запретное слово</span><b>×14</b></li><li><span>Сцена с первой реплики</span><b>×34</b></li><li><span>Это уже работает у других</span><b>×11</b></li></ul>
-    <p class="hooks__f"><b>И 9 каркасов ролика:</b> что идёт за первой фразой и чем заканчивать.</p>
+  <div class="hk" id="hk" data-s>
+    <p class="hk__h"><b>8 способов начать ролик.</b> Число показывает, во сколько раз ролики с таким началом обгоняли обычные ролики своих авторов. Посчитано по хитам, которые я разобрал для своего блога.</p>
+    <ul class="hk__l">
+      <li class="hk__i is-open" style="--w:1.000;--k:0">
+        <button class="hk__b" type="button" aria-expanded="true" aria-controls="hk0"><span class="hk__n">Что будет, если…</span><b>×88</b><i class="hk__bar" aria-hidden="true"></i></button>
+        <p class="hk__ex" id="hk0"><small>Фитнес-тренер</small>«Что будет, если 30 дней делать одно упражнение по две минуты?»</p>
+      </li>
+      <li class="hk__i" style="--w:0.386;--k:1">
+        <button class="hk__b" type="button" aria-expanded="false" aria-controls="hk1"><span class="hk__n">Сцена с первой реплики</span><b>×34</b><i class="hk__bar" aria-hidden="true"></i></button>
+        <p class="hk__ex" id="hk1"><small>Риелтор</small>«Мы уже подписывали договор, и тут хозяйка говорит: а в квартире прописан мой брат.»</p>
+      </li>
+      <li class="hk__i" style="--w:0.341;--k:2">
+        <button class="hk__b" type="button" aria-expanded="false" aria-controls="hk2"><span class="hk__n">Ты делаешь не так</span><b>×30</b><i class="hk__bar" aria-hidden="true"></i></button>
+        <p class="hk__ex" id="hk2"><small>Косметолог</small>«Ты умываешься неправильно, и кожа сохнет именно из-за этого.»</p>
+      </li>
+      <li class="hk__i" style="--w:0.307;--k:3">
+        <button class="hk__b" type="button" aria-expanded="false" aria-controls="hk3"><span class="hk__n">Сразу в пользу</span><b>×27</b><i class="hk__bar" aria-hidden="true"></i></button>
+        <p class="hk__ex" id="hk3"><small>Юрист</small>«Перед тем как подписать договор аренды, проверь эти три строчки.»</p>
+      </li>
+      <li class="hk__i" style="--w:0.159;--k:4">
+        <button class="hk__b" type="button" aria-expanded="false" aria-controls="hk4"><span class="hk__n">Я сделал, и вот результат</span><b>×14</b><i class="hk__bar" aria-hidden="true"></i></button>
+        <p class="hk__ex" id="hk4"><small>Кондитер</small>«Я подняла цену на торты вдвое. Заказов стало больше.»</p>
+      </li>
+      <li class="hk__i" style="--w:0.159;--k:5">
+        <button class="hk__b" type="button" aria-expanded="false" aria-controls="hk5"><span class="hk__n">Запретное слово</span><b>×14</b><i class="hk__bar" aria-hidden="true"></i></button>
+        <p class="hk__ex" id="hk5"><small>Стоматолог</small>«Эту зубную щётку стоматологи сами не покупают.»</p>
+      </li>
+      <li class="hk__i" style="--w:0.148;--k:6">
+        <button class="hk__b" type="button" aria-expanded="false" aria-controls="hk6"><span class="hk__n">Две цифры рядом</span><b>×13</b><i class="hk__bar" aria-hidden="true"></i></button>
+        <p class="hk__ex" id="hk6"><small>Ремонт</small>«Этот ремонт стоил 80 тысяч. Выглядит на 800.»</p>
+      </li>
+      <li class="hk__i" style="--w:0.125;--k:7">
+        <button class="hk__b" type="button" aria-expanded="false" aria-controls="hk7"><span class="hk__n">Это уже работает у других</span><b>×11</b><i class="hk__bar" aria-hidden="true"></i></button>
+        <p class="hk__ex" id="hk7"><small>Психолог</small>«Все обсуждают один сериал. Вот что он показывает про ваши отношения.»</p>
+      </li>
+    </ul>
+    <p class="hk__f"><b>И 9 каркасов ролика:</b> что идёт за первой фразой и чем заканчивать.</p>
   </div>
 
   <div class="lrn">
@@ -340,7 +334,31 @@
   <p class="fn__fine">Цепочка работает через сервис ChatPlace.</p>
 </section>
 
-<!-- 6. ЧТО ВНУТРИ -->
+<!-- 6. ГРАФИКА И СТИЛИ -->
+<section class="sec wrap" id="grafika">
+  <h2>Графика под твой стиль, <span class="plate">а не один шаблон</span></h2>
+
+  <h3 class="h3s h3s--first">Три формата ролика</h3>
+  <div class="fm">
+    <figure class="fm__i"><button class="vp vp--b" type="button" data-p="media/wifi-p.mp4" data-full="media/wifi.mp4" aria-label="Смотреть ролик «Claude ускорил мой Wi-Fi» со звуком"><span class="phone"><span class="phone__screen"><img src="/img/c-wifi.webp" width="480" height="854" alt="" loading="lazy" decoding="async"></span></span><span class="vp__btn" aria-hidden="true"><svg class="off" width="20" height="20"><use href="#i-mute"/></svg><svg class="on" width="20" height="20"><use href="#i-sound"/></svg></span></button><figcaption><b>С аватаром</b><span>Сниматься не нужно</span></figcaption></figure>
+    <figure class="fm__i"><button class="vp vp--b" type="button" data-p="media/rieltor-p.mp4" data-full="media/rieltor.mp4" aria-label="Смотреть ролик «3 вопроса продавцу» со звуком"><span class="phone"><span class="phone__screen"><img src="/img/c-rieltor.webp" width="480" height="854" alt="" loading="lazy" decoding="async"></span></span><span class="vp__btn" aria-hidden="true"><svg class="off" width="20" height="20"><use href="#i-mute"/></svg><svg class="on" width="20" height="20"><use href="#i-sound"/></svg></span></button><figcaption><b>Без лица</b><span>Голос и графика</span></figcaption></figure>
+    <figure class="fm__i"><span class="phone"><span class="phone__screen"><img src="/img/f-svoe.webp" width="480" height="854" alt="Кадр: заголовок и титры поверх видео с человеком" loading="lazy" decoding="async"></span></span><figcaption><b>Твоё видео</b><span>Завод монтирует</span></figcaption></figure>
+  </div>
+
+  <h3 class="h3s">Шесть стилей. Нажми на любой</h3>
+  <div class="sty" id="sty" data-s>
+    <div class="sty__tabs" role="tablist" aria-label="Стиль оформления"><button class="sty__t is-on" type="button" role="tab" aria-selected="true" data-st="baza"><i style="--c:#4aa3ff"></i>Графит</button><button class="sty__t" type="button" role="tab" aria-selected="false" data-st="moloko"><i style="--c:#e9eefc"></i>Молочное стекло</button><button class="sty__t" type="button" role="tab" aria-selected="false" data-st="marker"><i style="--c:#ffd60a"></i>Маркер</button><button class="sty__t" type="button" role="tab" aria-selected="false" data-st="pudra"><i style="--c:#e23b7a"></i>Пудра</button><button class="sty__t" type="button" role="tab" aria-selected="false" data-st="shalfej"><i style="--c:#9db79a"></i>Шалфей</button><button class="sty__t" type="button" role="tab" aria-selected="false" data-st="neon"><i style="--c:#b6f23c"></i>Ночной неон</button></div>
+    <div class="sty__view" id="sty-view"><figure class="sty__f"><img src="/img/sx-baza-1.webp" data-n="1" width="640" height="800" alt="Экран завода: заголовок и титры" loading="lazy" decoding="async"><figcaption>Заголовок и титры</figcaption></figure><figure class="sty__f"><img src="/img/sx-baza-2.webp" data-n="2" width="640" height="800" alt="Экран завода: график" loading="lazy" decoding="async"><figcaption>График</figcaption></figure><figure class="sty__f"><img src="/img/sx-baza-3.webp" data-n="3" width="640" height="800" alt="Экран завода: переписка" loading="lazy" decoding="async"><figcaption>Переписка</figcaption></figure><figure class="sty__f"><img src="/img/sx-baza-4.webp" data-n="4" width="640" height="800" alt="Экран завода: тумблеры" loading="lazy" decoding="async"><figcaption>Тумблеры</figcaption></figure></div>
+  </div>
+  <ul class="sty__notes">
+    <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg><span><b>15 готовых экранов:</b> переписка, график, таблица, таймер, браузер и другие. Нужен свой? Опиши словами, завод нарисует.</span></li>
+    <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg><span>Дай картинку-пример, и завод соберёт стиль под твой бренд.</span></li>
+    <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg><span>Картинки и короткие видео для вставок рисует нейросеть по твоему описанию.</span></li>
+  </ul>
+  <div class="sec__cta"><a class="btn btn--main" href="https://t.me/agents_7bot?start=rz__sajt-sam">Забрать завод за 4&nbsp;900&nbsp;₽</a></div>
+</section>
+
+<!-- 7. ЧТО ВНУТРИ -->
 <section class="sec wrap" id="vnutri">
   <h2>Внутри не промт. <span class="plate">Внутри завод</span></h2>
   <p class="sub">Всё уже написано, настроено и проверено на моих роликах. Тебе ничего не нужно собирать.</p>
@@ -353,13 +371,6 @@
     <li class="glass"><b>6</b><span>стилей оформления</span></li>
     <li class="glass"><b>95</b><span>решений на случай сбоя: завод чинит себя сам</span></li>
   </ul>
-
-  <h3 class="h3s">15 готовых экранов и своя сцена по описанию</h3>
-  <div class="rack16" data-s>
-    <ul class="rk"><li><span class="scr"><img src="/img/e-prompt.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Промт</span></li><li><span class="scr"><img src="/img/e-inbox.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Почта</span></li><li><span class="scr"><img src="/img/e-chart.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>График</span></li><li><span class="scr"><img src="/img/e-toggles.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Тумблеры</span></li><li><span class="scr"><img src="/img/e-final.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Коммент</span></li><li><span class="scr"><img src="/img/e-timer.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Таймер</span></li><li><span class="scr"><img src="/img/e-table.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Таблица</span></li><li><span class="scr"><img src="/img/e-title.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Заголовок</span></li><li aria-hidden="true"><span class="scr"><img src="/img/e-prompt.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Промт</span></li><li aria-hidden="true"><span class="scr"><img src="/img/e-inbox.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Почта</span></li><li aria-hidden="true"><span class="scr"><img src="/img/e-chart.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>График</span></li><li aria-hidden="true"><span class="scr"><img src="/img/e-toggles.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Тумблеры</span></li><li aria-hidden="true"><span class="scr"><img src="/img/e-final.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Коммент</span></li><li aria-hidden="true"><span class="scr"><img src="/img/e-timer.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Таймер</span></li><li aria-hidden="true"><span class="scr"><img src="/img/e-table.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Таблица</span></li><li aria-hidden="true"><span class="scr"><img src="/img/e-title.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Заголовок</span></li></ul>
-    <ul class="rk rk--b"><li><span class="scr"><img src="/img/e-app.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Окно</span></li><li><span class="scr"><img src="/img/e-browser.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Браузер</span></li><li><span class="scr"><img src="/img/e-mode.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Режим</span></li><li><span class="scr"><img src="/img/e-promptLive.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Диктовка</span></li><li><span class="scr"><img src="/img/e-save.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Сохрани</span></li><li><span class="scr"><img src="/img/e-chat.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Чат</span></li><li><span class="scr"><img src="/img/e-media.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Видео</span></li><li><span class="scr scr--own"></span><span>Своя</span></li><li aria-hidden="true"><span class="scr"><img src="/img/e-app.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Окно</span></li><li aria-hidden="true"><span class="scr"><img src="/img/e-browser.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Браузер</span></li><li aria-hidden="true"><span class="scr"><img src="/img/e-mode.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Режим</span></li><li aria-hidden="true"><span class="scr"><img src="/img/e-promptLive.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Диктовка</span></li><li aria-hidden="true"><span class="scr"><img src="/img/e-save.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Сохрани</span></li><li aria-hidden="true"><span class="scr"><img src="/img/e-chat.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Чат</span></li><li aria-hidden="true"><span class="scr"><img src="/img/e-media.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Видео</span></li><li aria-hidden="true"><span class="scr scr--own"></span><span>Своя</span></li></ul>
-    <ul class="rk rk--all"><li><span class="scr"><img src="/img/e-prompt.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Промт</span></li><li><span class="scr"><img src="/img/e-inbox.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Почта</span></li><li><span class="scr"><img src="/img/e-chart.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>График</span></li><li><span class="scr"><img src="/img/e-toggles.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Тумблеры</span></li><li><span class="scr"><img src="/img/e-final.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Коммент</span></li><li><span class="scr"><img src="/img/e-timer.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Таймер</span></li><li><span class="scr"><img src="/img/e-table.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Таблица</span></li><li><span class="scr"><img src="/img/e-title.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Заголовок</span></li><li><span class="scr"><img src="/img/e-app.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Окно</span></li><li><span class="scr"><img src="/img/e-browser.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Браузер</span></li><li><span class="scr"><img src="/img/e-mode.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Режим</span></li><li><span class="scr"><img src="/img/e-promptLive.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Диктовка</span></li><li><span class="scr"><img src="/img/e-save.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Сохрани</span></li><li><span class="scr"><img src="/img/e-chat.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Чат</span></li><li><span class="scr"><img src="/img/e-media.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Видео</span></li><li><span class="scr scr--own"></span><span>Своя</span></li><li aria-hidden="true"><span class="scr"><img src="/img/e-prompt.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Промт</span></li><li aria-hidden="true"><span class="scr"><img src="/img/e-inbox.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Почта</span></li><li aria-hidden="true"><span class="scr"><img src="/img/e-chart.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>График</span></li><li aria-hidden="true"><span class="scr"><img src="/img/e-toggles.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Тумблеры</span></li><li aria-hidden="true"><span class="scr"><img src="/img/e-final.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Коммент</span></li><li aria-hidden="true"><span class="scr"><img src="/img/e-timer.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Таймер</span></li><li aria-hidden="true"><span class="scr"><img src="/img/e-table.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Таблица</span></li><li aria-hidden="true"><span class="scr"><img src="/img/e-title.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Заголовок</span></li><li aria-hidden="true"><span class="scr"><img src="/img/e-app.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Окно</span></li><li aria-hidden="true"><span class="scr"><img src="/img/e-browser.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Браузер</span></li><li aria-hidden="true"><span class="scr"><img src="/img/e-mode.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Режим</span></li><li aria-hidden="true"><span class="scr"><img src="/img/e-promptLive.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Диктовка</span></li><li aria-hidden="true"><span class="scr"><img src="/img/e-save.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Сохрани</span></li><li aria-hidden="true"><span class="scr"><img src="/img/e-chat.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Чат</span></li><li aria-hidden="true"><span class="scr"><img src="/img/e-media.webp" width="300" height="250" alt="" loading="lazy" decoding="async"></span><span>Видео</span></li><li aria-hidden="true"><span class="scr scr--own"></span><span>Своя</span></li></ul>
-  </div>
 
   <h3 class="h3s">14 умений завода</h3>
   <ul class="skills" id="skills">
@@ -380,20 +391,10 @@
   </ul>
   <button class="more" id="skills-more" type="button" aria-expanded="false" aria-controls="skills" hidden>Ещё 8</button>
 
-  <h3 class="h3s">Три способа сделать ролик</h3>
-  <div class="ways3">
-    <div class="w3 w3--main glass">
-      <div class="w3__v"><button class="vp vp--b" type="button" data-p="media/wifi-p.mp4" data-full="media/wifi.mp4" aria-label="Смотреть ролик «Claude ускорил мой Wi-Fi» со звуком"><span class="phone"><span class="phone__screen"><img src="/img/c-wifi.webp" width="480" height="854" alt="" loading="lazy" decoding="async"></span></span><span class="vp__btn" aria-hidden="true"><svg class="off" width="20" height="20"><use href="#i-mute"/></svg><svg class="on" width="20" height="20"><use href="#i-sound"/></svg></span></button><button class="vp vp--b" type="button" data-p="media/nasmork-p.mp4" data-full="media/nasmork.mp4" aria-label="Смотреть ролик «Насморк» со звуком"><span class="phone"><span class="phone__screen"><img src="/img/c-nasmork.webp" width="480" height="854" alt="" loading="lazy" decoding="async"></span></span><span class="vp__btn" aria-hidden="true"><svg class="off" width="20" height="20"><use href="#i-mute"/></svg><svg class="on" width="20" height="20"><use href="#i-sound"/></svg></span></button></div>
-      <div class="w3__t"><h4>С аватаром: сниматься не нужно</h4><p>В моих роликах в кадре аватар, а не съёмка. Рядом ролик Серафима: это ИИ-персонаж.</p></div>
-    </div>
-    <!-- место под ролик «без лица»: когда появится настоящий, поставить сюда кнопку ролика вместо значка -->
-    <div class="w3 glass"><svg class="w3__ic" width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M8 19v6M15 13v18M22 8v28M29 15v14M36 19v6"/></svg><div class="w3__t"><h4>Без лица</h4><p>Графика и твой голос.</p></div></div>
-    <div class="w3 glass"><svg class="w3__ic" width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="12" width="24" height="20" rx="5"/><path d="M29 20l10-6v16l-10-6"/></svg><div class="w3__t"><h4>Твоё видео с графикой за спиной</h4><p>Снимаешь себя сам, графику ставит завод.</p></div></div>
-  </div>
   <div class="sec__cta"><a class="btn btn--main" href="https://t.me/agents_7bot?start=rz__sajt-sam">Забрать завод за 4&nbsp;900&nbsp;₽</a></div>
 </section>
 
-<!-- 7. ЗАВОД СТАВИТ СЕБЯ САМ -->
+<!-- 8. ЗАВОД СТАВИТ СЕБЯ САМ -->
 <section class="sec wrap" id="sam">
   <h2>Настраивать не придётся. Завод <span class="plate">ставит себя сам</span></h2>
   <p class="sub">Ты отвечаешь на вопросы и говоришь «да».</p>
@@ -427,7 +428,7 @@
   </ul>
 </section>
 
-<!-- 8. ЗАКРЫТЫЙ КЛУБ -->
+<!-- 9. ЗАКРЫТЫЙ КЛУБ -->
 <section class="sec wrap" id="klub">
   <h2>С заводом ты попадаешь <span class="plate">в закрытый клуб</span></h2>
   <div class="klub">
@@ -446,7 +447,7 @@
   </div>
 </section>
 
-<!-- 9. КОМУ -->
+<!-- 10. КОМУ -->
 <section class="sec wrap" id="komu">
   <h2>Тебе, если клиенты приходят <span class="plate">из соцсетей</span></h2>
   <div class="who">
@@ -458,7 +459,7 @@
   <div class="sec__cta"><a class="btn btn--ghost" href="https://t.me/agents_7bot?start=v__scenarij__sajt">Бесплатный сценарий под мою нишу</a></div>
 </section>
 
-<!-- 10. СРАВНЕНИЕ -->
+<!-- 11. СРАВНЕНИЕ -->
 <section class="sec wrap" id="sravnenie">
   <h2>Монтажёру платишь каждый месяц. <span class="plate">Завод твой насовсем</span></h2>
 
@@ -502,7 +503,7 @@
   <div class="sec__cta"><a class="btn btn--main" href="https://t.me/agents_7bot?start=rz__sajt-sam">Забрать завод за 4&nbsp;900&nbsp;₽</a></div>
 </section>
 
-<!-- 11. СТУПЕНИ -->
+<!-- 12. СТУПЕНИ -->
 <section class="sec wrap" id="stupeni">
   <h2>Завод один. Выбери, <span class="plate">кто его поставит</span></h2>
   <p class="sub">В любой ступени завод целиком: все умения, три формата роликов, обновления и закрытый клуб.</p>
@@ -560,7 +561,7 @@
   <p class="need__l"><a href="./usloviya/">Условия оплаты и возврата</a></p>
 </section>
 
-<!-- 12. ВОПРОСЫ -->
+<!-- 13. ВОПРОСЫ -->
 <section class="sec wrap" id="voprosy">
   <h2>Вопросы</h2>
   <div class="faq" id="faq">
@@ -584,7 +585,7 @@
   <div class="sec__cta"><a class="btn btn--ghost" href="https://t.me/agents_7bot?start=v__scenarij__sajt">Бесплатный сценарий под мою нишу</a></div>
 </section>
 
-<!-- 13. ФИНАЛ -->
+<!-- 14. ФИНАЛ -->
 <section class="fin" id="final">
   <div class="belt" aria-hidden="true">
     <div class="belt__row">
