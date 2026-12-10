@@ -91,6 +91,13 @@ if want("avtor"):
     port = Image.open(P4 + "/foto/bogdan-portret-1200x1500.jpg").convert("RGB")
     port.resize((960, 1200), Image.LANCZOS).save(os.path.join(OUT, "bogdan-p.webp"), "WEBP", quality=80, method=6)
     port.resize((480, 600), Image.LANCZOS).save(os.path.join(OUT, "bogdan-p-s.webp"), "WEBP", quality=80, method=6)
+    # фигуры без фона: портрет для блока «два блога» и фигура с пальцем для финала (только компьютер)
+    for src, name, widths in (("bogdan-vyrez-portret.png", "bogdan-v", (800, 480)), ("bogdan-vyrez-ukazyvaet.png", "bogdan-f", (760,))):
+        fig = Image.open(P4 + "/foto/" + src).convert("RGBA")
+        for i, w in enumerate(widths):
+            h = round(fig.height * w / fig.width)
+            fig.resize((w, h), Image.LANCZOS).save(os.path.join(OUT, name + ("-s" if i else "") + ".webp"), "WEBP", quality=84, alpha_quality=90, method=6)
+            print(name, w, h)
     print("фото автора")
 
 # скрины статистики Instagram от владельца: карточка для страницы и крупная версия для просмотра

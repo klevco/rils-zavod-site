@@ -1738,3 +1738,14 @@ html.js .tg.live .tg__m{opacity:1;transform:none}
   .cvy li{color:var(--dark);background-color:var(--y);box-shadow:none}
   .mk--on .mk__wins li{transform:none}
 }
+
+/* ФОТО АВТОРА 10.12: фигура без фона на подсвеченной подложке и фигура с пальцем в финале (только компьютер) */
+.au__ph--cut{background:radial-gradient(95% 80% at 50% 34%,#ffc93a 0%,#f59a1f 34%,#8a4312 66%,#24150d 100%)}
+.au__ph--cut img{position:absolute;left:0;top:7%;width:100%;height:93%;object-fit:cover;object-position:50% 0}
+.fin__me{display:none}
+@media (min-width:1180px){
+  .fin .cta--c{position:relative}
+  .fin__me{display:block;position:absolute;left:calc(50% + 237px);top:-104px;width:340px;pointer-events:none}
+  .fin__me::before{content:"";position:absolute;inset:-12% -22% 4%;background:radial-gradient(closest-side,rgba(255,186,40,.3),rgba(255,150,30,.1) 58%,transparent);pointer-events:none}
+  .fin__me img{position:relative;display:block;width:100%;max-width:none;height:auto;-webkit-mask-image:linear-gradient(#000 74%,transparent 96%);mask-image:linear-gradient(#000 74%,transparent 96%)}
+}
