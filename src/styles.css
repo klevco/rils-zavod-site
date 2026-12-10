@@ -64,7 +64,6 @@ h3{font-size:19px;line-height:1.25;font-weight:700;letter-spacing:-.01em}
 .btn--line{color:#fff;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),inset 0 1px 0 rgba(255,255,255,.16)}
 .btn--s{min-height:46px;padding:10px 22px;font-size:16px;border-radius:14px}
 .btn--xl{min-height:62px;font-size:18px}
-.note{font-size:15px;line-height:1.35;text-wrap:balance;color:var(--mut)}
 .lnk{font-size:clamp(15px,3.85vw,15.5px);white-space:nowrap;font-weight:600;text-underline-offset:4px;text-decoration-color:rgba(255,255,255,.4);padding:10px 4px}
 @media (hover:hover){
   .btn--main:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 20px 44px -12px rgba(255,190,20,.8),0 2px 0 #b98300}
@@ -93,7 +92,6 @@ h3{font-size:19px;line-height:1.25;font-weight:700;letter-spacing:-.01em}
 .eyebrow b{color:var(--y);font-weight:700;letter-spacing:.02em}
 .lead{margin-top:12px;font-size:15px;line-height:1.42;color:var(--mut);max-width:36em}
 .cta{display:grid;gap:9px}
-.cta .note{text-align:center;color:rgba(255,255,255,.72)}
 .hero__more{display:grid;gap:14px}
 .trust{display:flex;align-items:center;gap:12px;font-size:15px;line-height:1.4;color:rgba(255,255,255,.86)}
 .trust img{width:46px;height:46px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 2px var(--y)}
@@ -160,7 +158,6 @@ html:not(.js) [data-s] *,html:not(.js) [data-s] *::before,html:not(.js) [data-s]
 .st{display:grid;gap:14px;padding:14px 14px 18px;min-width:0}
 .st::after{content:"";position:absolute;left:-26px;top:36px;width:16px;height:16px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 3px rgba(255,255,255,.3);transition:box-shadow .4s}
 .st.live::after{box-shadow:inset 0 0 0 3px var(--y),0 0 16px rgba(255,214,10,.6)}
-@keyframes blink{50%{opacity:0}}
 
 .v-voice{padding:2px 2px 4px}
 
@@ -192,10 +189,6 @@ html:not(.js) [data-s] *,html:not(.js) [data-s] *::before,html:not(.js) [data-s]
 /* ---------- 7. кому ---------- */
 .who{display:grid;gap:12px}
 .who .card{padding:20px}
-.ask{display:flex;align-items:center;gap:10px;margin:0 0 16px;padding:8px 8px 8px 16px;min-height:58px;border-radius:22px;background:rgba(14,11,9,.62);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13),0 10px 24px -14px rgba(0,0,0,.8)}
-.who .ask__t{flex:1;min-width:0;margin:0;font-size:15px;line-height:1.3;font-weight:500;color:#fff}
-.ask__t::after{content:"";display:inline-block;width:2px;height:1.05em;margin-left:2px;vertical-align:-.15em;background:var(--y);animation:blink 1s steps(1) infinite}
-.ask__s{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--y);color:var(--dark);box-shadow:0 6px 14px -6px rgba(255,214,10,.7)}
 .who p{margin-top:7px;font-size:15.5px;line-height:1.45;color:var(--mut)}
 .who__reel{display:grid;justify-items:center;gap:10px;padding:6px 0 8px;text-align:center}
 .who .who__cap{margin:0;font-size:16px;line-height:1.25;font-weight:700;color:#fff}
@@ -342,7 +335,7 @@ html:not(.js) .a{grid-template-rows:1fr}
   .lead{font-size:19px;margin-top:20px}
   .cta{grid-template-columns:max-content;gap:12px}
   .cta .btn{white-space:nowrap}
-  .cta .note,.cta .tel{text-align:left;width:0;min-width:100%;font-size:15px}
+  .cta .tel{text-align:left;width:0;min-width:100%;font-size:15px}
   .hero__more{justify-items:start}
   .btn--ghost{padding-inline:22px;font-size:15.5px}
   .me{max-width:820px;margin-bottom:36px}
@@ -382,7 +375,6 @@ html:not(.js) .a{grid-template-rows:1fr}
   .fin h2{font-size:56px}
   .fin__sub{font-size:22px}
   .cta--c{grid-template-columns:minmax(0,420px);justify-content:center;justify-items:center}
-  .cta--c .note{text-align:center}
   .bar{display:none!important}
   .foot{padding-bottom:40px}
   .cmp{grid-template-columns:repeat(3,1fr);grid-template-rows:auto repeat(4,auto);gap:0 12px;align-items:stretch}
@@ -435,8 +427,6 @@ html:not(.js) .a{grid-template-rows:1fr}
   .tier{padding:30px 28px 28px}
   .tier__price{font-size:52px}
   .who .card{padding:30px}
-  .who .ask__t{font-size:15.5px}
-  .ask{min-height:62px;margin-bottom:20px}
   .who h3{font-size:22px}
   .who p{font-size:17px}
   .tier li{font-size:16.5px}
@@ -470,7 +460,7 @@ html:not(.js) .a{grid-template-rows:1fr}
   .faq .q:last-child:nth-child(odd){grid-column:1/-1}
 }
 @media (min-width:1024px){
-  .cta .note,.cta .tel{white-space:nowrap}
+  .cta .tel{white-space:nowrap}
 }
 @media (min-width:720px){
   .sec__cta.sec__cta--c{justify-content:center}
@@ -701,7 +691,6 @@ html:not(.js) .a{grid-template-rows:1fr}
   .trusts li{padding:11px 14px}
   .who{gap:10px}
   .who .card{padding:16px}
-  .who .ask{margin-bottom:12px}
   .cmp__c{padding-block:9px}
   .cmp2__r{padding-block:8px}
   .tiers{gap:12px}
@@ -839,7 +828,6 @@ html:not(.js) .a{grid-template-rows:1fr}
 .tg__h b{display:flex;align-items:center;gap:6px;font-size:16px;font-weight:700;color:#fff}
 .tg__h small{font-size:15px;color:var(--mut)}
 .tg__ava{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:15px;font-weight:800;color:var(--dark);background:linear-gradient(160deg,var(--y),var(--y2))}
-.tg__ava--k{width:34px;height:34px;color:#fff;background:linear-gradient(160deg,#5b8cff,#8a5bff)}
 .tg__b{display:grid;gap:10px;padding:16px 14px 18px}
 .tg__m{display:flex;align-items:flex-end;gap:8px;max-width:92%}
 .tg__m img{width:34px;height:34px;border-radius:50%;flex:none;object-fit:cover}
@@ -1239,6 +1227,75 @@ html.js .tg.live .tg__m{opacity:1;transform:none}
 /* ПРАВКИ ПО ВЫКЛАДКЕ 2 (10.12): заголовок на узком телефоне и «чужой хит» в шаге «Тема» */
 @media (max-width:374px){h1{font-size:8.4vw}}
 .ml__hits .hit small{font-size:15px;font-size:max(15px,6.2cqw);line-height:1.1;font-weight:800;letter-spacing:.01em}
+
+/* ===== второй список правок владельца (10.12) ===== */
+/* цена как скидка: старая зачёркнута, новая крупно, плашка разницы, под ней подпись и место таймера */
+.pr{display:grid;justify-items:center;gap:3px}
+.pr__n{display:flex;align-items:center;justify-content:center;gap:10px;line-height:1.1;font-variant-numeric:tabular-nums}
+.pr__n s,.tier__was s{font-size:17px;font-weight:600;color:rgba(255,255,255,.62);text-decoration-thickness:2px;text-decoration-color:#ff6a4d}
+.pr__n b{font-size:26px;font-weight:800;letter-spacing:-.02em;color:#fff}
+.pr__off{padding:3px 9px 4px;border-radius:999px;font-style:normal;font-size:15px;line-height:1.2;font-weight:800;letter-spacing:0;white-space:nowrap;color:#0d2a17;background:#3ddc84}
+.pr__t{font-size:15px;line-height:1.35;color:rgba(255,255,255,.72)}
+.pr__till:not([hidden])::before{content:" · "}
+.tier__was{display:inline-grid;justify-items:start;gap:4px;margin-left:14px;vertical-align:middle;line-height:1.1;letter-spacing:0}
+.cta .tel{color:rgba(255,255,255,.78)}
+@media (min-width:720px){
+  .hero__cta{grid-template-columns:minmax(0,1fr)}
+  .hero__cta .btn{justify-self:start}
+  .hero__cta .pr{justify-items:start}
+  .hero__cta .pr__n{justify-content:flex-start}
+  .hero__cta .tel{width:auto;min-width:0;max-width:33em;white-space:normal}
+}
+@media (min-width:1024px){
+  .pr__n b{font-size:30px}
+  .pr__n s,.tier__was s{font-size:19px}
+}
+
+/* завод ставит себя сам: показ доходит до голоса и готового ролика */
+.setup:not([data-k]) .su__p[data-i="5"]{opacity:0;visibility:hidden}
+.setup:not([data-k]) .su__p[data-i="7"],.setup[data-k="6"] .su__p[data-i="6"],.setup[data-k="7"] .su__p[data-i="7"]{opacity:1;visibility:visible}
+.su__wave--ok i:nth-child(odd){transform:scaleY(.62)}
+.su__wave--ok i:nth-child(3n){transform:scaleY(.95)}
+.su__wave--ok i:nth-child(4n+1){transform:scaleY(.4)}
+.su__wave--ok i:nth-child(5n+2){transform:scaleY(.8)}
+.su__p--reel{grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:16px}
+.su__reel{display:block;height:126px;aspect-ratio:9/16;border-radius:10px;overflow:hidden;box-shadow:0 0 0 2px rgba(255,255,255,.2),0 14px 28px -14px rgba(0,0,0,.85)}
+.su__reel img{width:100%;height:100%;object-fit:cover}
+.su__done{display:grid;gap:8px}
+.su__s{font-size:15px;line-height:1.3;color:var(--mut)}
+.setup[data-k="1"] .su__a{animation-delay:.6s}
+.setup[data-k="1"] .su__a span{animation:su-type .95s .8s steps(24) both}
+.setup[data-k="2"] .su__line i{animation-duration:1.6s}
+.setup[data-k="3"] .su__line i{animation-duration:1.8s}
+.setup[data-k="6"] .su__wave{animation:su-in .35s both}
+.setup[data-k="6"] .su__h--ok{animation:su-in .4s .4s both}
+.setup[data-k="7"] .su__reel{animation:su-pop .5s both}
+.setup[data-k="7"] .su__h--ok{animation:su-in .4s .45s both}
+.setup[data-k="7"] .su__s{animation:su-in .4s .8s both}
+@keyframes su-pop{from{opacity:0;transform:translateY(10px) scale(.92)}to{opacity:1;transform:none}}
+@media (min-width:720px){
+  .su__reel{height:158px;border-radius:12px}
+  .su__p--reel{column-gap:22px}
+  .su__s{font-size:16.5px}
+}
+@media (min-width:1024px){
+  .su__reel{height:192px}
+}
+
+/* кому нужен завод: кто, что получает, пример команды пузырём чата */
+.who .card{display:grid;gap:16px}
+.who h3{font-size:21px}
+.who .who__k{margin-top:5px;font-size:15px;line-height:1.35;font-weight:600;color:var(--y)}
+.who .who__t>p:last-child{margin-top:9px;color:rgba(255,255,255,.86)}
+.say{display:grid;justify-items:end;gap:6px}
+.say small{font-size:15px;line-height:1.2;color:var(--mut)}
+.who .say__b{max-width:20em;margin:0;padding:10px 15px 11px;border-radius:18px 18px 5px 18px;font-size:16px;line-height:1.3;font-weight:600;text-wrap:balance;color:var(--dark);background:linear-gradient(170deg,var(--y),var(--y2))}
+@media (min-width:1024px){
+  .who .card{grid-template-columns:minmax(0,1fr) minmax(0,310px);align-items:center;gap:30px}
+  .who h3{font-size:24px}
+  .who .who__k{font-size:16px}
+  .who .say__b{font-size:17px}
+}
 
 /* ПОРУЧЕНИЕ 5: оплата на сайте. Вторая строка под кнопкой ступени ведёт в бота */
 .tier__ask{color:rgba(255,255,255,.82);font-weight:500;text-decoration:underline;text-decoration-color:rgba(255,255,255,.35)}

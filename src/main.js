@@ -436,7 +436,7 @@ function type(el) {
   const box = $('#setup');
   if (!box || reduce || !('IntersectionObserver' in window)) return;
   const st = $$('.su__st li', box), gl = $$('.guide li', box), qn = $('#su-q'), cn = $('#su-n');
-  const dur = [0, 3700, 2500, 2700, 2500, 2300];
+  const dur = [0, 3200, 2000, 2300, 2000, 1900, 1700, 3400];
   let t = 0, raf = 0, on = false;
   const count = (el, from, to, ms, delay) => {
     const t0 = performance.now() + delay;
@@ -448,16 +448,14 @@ function type(el) {
     raf = requestAnimationFrame(f);
   };
   const show = (n) => {
+    // кадры 5, 6 и 7 (сценарий, голос, готовый ролик) это один пятый шаг списка
+    const k = Math.min(n, 5), end = n === 7;
     box.dataset.k = n;
-    st.forEach((s, i) => { s.classList.toggle('ok', i < n - 1); s.classList.toggle('now', i === n - 1); });
-    gl.forEach((g, i) => g.classList.toggle('now', i === n - 1));
-    if (n === 1) { qn.textContent = '1'; count(qn, 1, 7, 800, 2600); }
-    if (n === 3) { cn.textContent = '0'; count(cn, 0, 20, 1900, 200); }
-    t = setTimeout(() => {
-      if (n < 5) { show(n + 1); return; }
-      st[4].classList.remove('now'); st[4].classList.add('ok');
-      t = setTimeout(() => show(1), 2000);
-    }, dur[n]);
+    st.forEach((s, i) => { s.classList.toggle('ok', i < k - 1 || end); s.classList.toggle('now', i === k - 1 && !end); });
+    gl.forEach((g, i) => g.classList.toggle('now', i === k - 1));
+    if (n === 1) { qn.textContent = '1'; count(qn, 1, 7, 700, 2100); }
+    if (n === 3) { cn.textContent = '0'; count(cn, 0, 20, 1800, 200); }
+    t = setTimeout(() => show(end ? 1 : n + 1), dur[n]);
   };
   const stop = () => {
     clearTimeout(t); cancelAnimationFrame(raf);
