@@ -1168,12 +1168,6 @@ html.js .tg.live .tg__m{opacity:1;transform:none}
 .who__get{display:grid;justify-items:center;gap:6px}
 .who__get small{font-size:15px;line-height:1.2;color:var(--mut)}
 .who__get .vp{width:100%}
-.who__soon{width:100%}
-.who__soon .phone__screen{display:grid;place-content:center;justify-items:center;gap:4px;aspect-ratio:9/16;padding:10px;text-align:center;background:radial-gradient(120% 70% at 50% 30%,#3a2a1c,#120d0a 70%)}
-.who__soon b{font-size:15px;line-height:1.15;color:#fff}
-.who__soon span span,.who__soon .phone__screen>span{font-size:15px;line-height:1.2;color:var(--mut)}
-.who__rec{width:14px;height:14px;margin-bottom:4px;border-radius:50%;background:#ff3b30;box-shadow:0 0 0 5px rgba(255,59,48,.2);animation:who-rec 1.6s ease-in-out infinite}
-@keyframes who-rec{0%,100%{opacity:1}50%{opacity:.35}}
 @media (min-width:768px){
   .who{grid-template-columns:minmax(0,1fr)}
   .who .card{grid-column:auto}
@@ -1183,7 +1177,6 @@ html.js .tg.live .tg__m{opacity:1;transform:none}
   #komu .who .card{grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:34px}
   .who__ex{grid-template-columns:minmax(0,1fr) 170px;gap:22px}
 }
-@media (prefers-reduced-motion:reduce){.who__rec{animation:none}}
 
 /* снимок последнего кадра поверх экрана: появляется сразу, уходит плавно */
 .phone__screen .show-fr{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s ease;pointer-events:none}
@@ -1211,7 +1204,6 @@ html.js .tg.live .tg__m{opacity:1;transform:none}
 .fm{grid-template-columns:repeat(6,minmax(0,1fr))}
 .fm>.fm__i{grid-column:span 2}
 .fm>.fm__i:nth-child(4){grid-column:2/span 2}
-.fm__soon .phone__screen{padding:8px}
 @media (min-width:1024px){.fm{grid-template-columns:repeat(5,minmax(0,1fr));max-width:1000px}.fm>.fm__i,.fm>.fm__i:nth-child(4){grid-column:auto}}
 
 /* ===== второй список правок владельца (10.12) ===== */

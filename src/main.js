@@ -659,6 +659,8 @@ function type(el) {
     v._last = 0;
     v._run = 0;
     v._ok = false;
+    v._al = 0;
+    v.playbackRate = 1;
     v.src = src;
     sync(v);
   };
@@ -667,17 +669,27 @@ function type(el) {
   // расцветок 35 с), остальные одну петлю 6 с. Петля начинается с целой карточки, поэтому смена на стыке выходит без скачка.
   const RUN = (st) => (st === 'baza' ? 21 : 6);
   // четыре карточки идут кадр в кадр: общие часы на ролики текущего стиля. Первый пошедший ролик задаёт часы,
-  // остальные встают на то же место (и после прокрутки на телефоне); не играет ни один, часы сбрасываются.
+  // остальные подстраиваются (и после прокрутки на телефоне); не играет ни один, часы сбрасываются.
+  // Разрыв до полсекунды карточка догоняет скоростью (до 15 %), не останавливаясь. Перескок только при большом разрыве,
+  // не чаще раза в 4 с и с поправкой на то, сколько длился прошлый: опорные кадры в роликах редкие, перескок
+  // на слабом компьютере идёт долго, и частые перескоки догоняли сами себя, карточка стояла (владелец 11.12).
   let clock = 0;
   const align = (v) => {
     const d = v.duration, now = performance.now();
     if (!mine(v) || v.paused || !d) return;
     if (!clock) { clock = now - v.currentTime * 1000; return; }
-    if (v.seeking || now - (v._al || 0) < 1200) return;
+    if (v.seeking || v.readyState < 3) return;
     const t = ((now - clock) / 1000) % d;
-    let e = Math.abs(v.currentTime - t);
-    e = Math.min(e, d - e);
-    if (e > 0.08) { v._al = now; v.currentTime = t; }
+    let e = v.currentTime - t;
+    if (e > d / 2) e -= d; else if (e < -d / 2) e += d;
+    if (Math.abs(e) > 0.5 && now - (v._al || 0) > 4000) {
+      v._al = v._sk = now;
+      v.playbackRate = 1;
+      v.currentTime = (t + (v._lag || 0.15)) % d;
+      return;
+    }
+    const r = Math.abs(e) < 0.03 ? 1 : 1 - Math.max(-0.15, Math.min(0.15, e * 0.6));
+    if (Math.abs(v.playbackRate - r) > 0.005) v.playbackRate = r;
   };
   // запасные часы: пока ролики грузятся, ждём до 20 с; когда пошли, до конца петли с запасом.
   // Обычно смена приходит раньше, по времени самого ролика.
@@ -701,6 +713,8 @@ function type(el) {
     });
   });
   vids.forEach((v) => v.addEventListener('pause', () => { if (vids.every((x) => x.paused || !mine(x))) clock = 0; }));
+  // сколько длился перескок: следующий берёт его с запасом
+  vids.forEach((v) => v.addEventListener('seeked', () => { if (v._sk) { v._lag = Math.min(3, (performance.now() - v._sk) / 1000 + 0.05); v._sk = 0; } }));
   vids.forEach((v) => v.addEventListener('timeupdate', () => {
     align(v);
     const t = v.currentTime, d = v.duration || 0;
