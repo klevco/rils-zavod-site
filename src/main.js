@@ -624,30 +624,71 @@ function type(el) {
 })();
 
 /* ---------- шесть стилей: у каждого свои экраны, подписи и ниша ----------
-   Пока человек не тронул, стиль меняется сам раз в 3 с (только когда блок на экране). */
+   Карточки и плитки живые: поверх картинки ролик-петля, который начинается с того же кадра. Ролик играет, только пока
+   его видно. Пока человек не тронул, стиль меняется сам на стыке петли (только когда блок на экране). */
 (function styles() {
   const box = $('#sty');
   if (!box) return;
   const tabs = $$('.sty__t', box), imgs = $$('.sty__f>img', box), caps = $$('.sty__f figcaption', box), view = $('#sty-view');
+  const vids = $$('.sty__f>.sty__v', box), tvids = $$('.sty__tw>.sty__v', box);
   const ids = tabs.map((t) => t.dataset.st);
+  const motion = !reduce && !(navigator.connection && navigator.connection.saveData);
   const url = (st, k) => imgs[k].getAttribute('src').replace(/sx-[a-z]+-(\d)\.webp/, 'sx-' + st + '-$1.webp');
+  const vurl = (st, k) => '/media/sx-' + st + '-' + (k + 1) + '.mp4';
   const ready = {};
   const warm = (st) => ready[st] || (ready[st] = Promise.all(imgs.map((_, k) => new Promise((ok) => { const im = new Image(); im.onload = im.onerror = ok; im.src = url(st, k); }))));
-  let cur = 0, auto = !reduce, seen = false, timer = 0, token = 0, glowed = false;
+  let cur = 0, auto = !reduce, seen = false, timer = 0, token = 0, started = false;
+  // ролик играет, пока его видно и вкладка открыта; проявляется, когда пошёл
+  const sync = (v) => {
+    const go = motion && seen && v._in && !document.hidden && v.getAttribute('src');
+    // плитки стартуют лесенкой, чтобы не пустели все разом
+    if (go && v._wait) { if (!v._hold) v._hold = setTimeout(() => { v._wait = 0; v._hold = 0; sync(v); }, v._wait); return; }
+    if (!go && v._hold) { clearTimeout(v._hold); v._hold = 0; }
+    if (go) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+    else if (!v.paused) v.pause();
+  };
+  tvids.forEach((v, k) => { v._wait = k * 950; v._hold = 0; });
+  const setv = (v, src) => {
+    if (!motion || v.getAttribute('src') === src) return sync(v);
+    v.classList.remove('on');
+    v._last = 0;
+    v._run = 0;
+    v.src = src;
+    sync(v);
+  };
+  vids.concat(tvids).forEach((v) => {
+    v._in = false;
+    v._last = 0;
+    v._run = 0;
+    v.addEventListener('playing', () => v.classList.add('on'));
+  });
+  const next = () => { if (auto && seen && !document.hidden) pick((cur + 1) % ids.length); };
+  // сколько секунд стиль играет в самосмене: «Стекло» две петли по 7 с (синяя и молочная), остальные одну петлю 6 с.
+  // Петля начинается с целой карточки, поэтому смена на стыке выходит без скачка.
+  const RUN = (st) => (st === 'baza' ? 14 : 6);
+  // запасные часы, если ролик не пошёл; обычно смена приходит раньше, по времени самого ролика
+  const arm = () => { clearTimeout(timer); if (auto && seen && !document.hidden) timer = setTimeout(next, motion ? (RUN(ids[cur]) + 2.5) * 1000 : 4000); };
+  vids.forEach((v) => v.addEventListener('timeupdate', () => {
+    const t = v.currentTime, d = v.duration || 0;
+    const dt = t >= v._last ? t - v._last : t + d - v._last;
+    v._last = t;
+    if (dt > 0 && dt < 1.5) v._run += dt;
+    if (auto && v._run >= RUN(ids[cur]) - 0.12 && (v.getAttribute('src') || '').indexOf('sx-' + ids[cur] + '-') > -1) next();
+  }));
   const pick = (i) => {
     const st = ids[i], my = ++token;
     cur = i;
     tabs.forEach((t, k) => { t.classList.toggle('is-on', k === i); t.setAttribute('aria-selected', String(k === i)); });
+    arm();
     warm(st).then(() => {
       if (my !== token) return;
       const cp = (tabs[i].dataset.cap || '').split('|'), nm = $('b', tabs[i]).textContent;
       imgs.forEach((im, k) => { im.src = url(st, k); im.alt = 'Экран в стиле «' + nm + '»: ' + (cp[k] || '').toLowerCase(); if (cp[k]) caps[k].textContent = cp[k]; });
-      box.classList.remove('sw', 'sty--glow'); void box.offsetWidth; box.classList.add('sw');
-      if (st === 'baza' && !reduce) box.classList.add('sty--glow');
+      box.classList.remove('sw'); void box.offsetWidth; box.classList.add('sw');
+      vids.forEach((v, k) => setv(v, vurl(st, k)));
       if (auto) warm(ids[(i + 1) % ids.length]);
     });
   };
-  const tick = () => { clearTimeout(timer); if (auto && seen && !document.hidden) timer = setTimeout(() => { pick((cur + 1) % ids.length); tick(); }, ids[cur] === 'baza' ? 15000 : 3000); };
   const stop = () => { auto = false; clearTimeout(timer); };
   $('.sty__tabs', box).addEventListener('click', (e) => {
     const t = e.target.closest('.sty__t');
@@ -656,17 +697,23 @@ function type(el) {
     pick(tabs.indexOf(t));
   });
   ['pointerdown', 'touchstart', 'wheel'].forEach((t) => view.addEventListener(t, stop, { passive: true }));
+  const all = () => vids.concat(tvids).forEach(sync);
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([e]) => {
       seen = e.isIntersecting;
-      box.classList.toggle('sty--off', !seen);
-      // первый показ блока: переливы «Стекла» начинаются с синего, когда блок уже на экране
-      if (seen && !glowed && ids[cur] === 'baza' && !reduce) { glowed = true; box.classList.add('sty--glow'); }
+      if (seen && !started) {
+        started = true;
+        if (motion) { vids.forEach((v, k) => setv(v, vurl(ids[cur], k))); tvids.forEach((v) => setv(v, v.dataset.src)); }
+      }
       if (seen && auto) warm(ids[(cur + 1) % ids.length]);
-      tick();
-    }, { threshold: 0.35 }).observe(view);
+      all();
+      arm();
+    }, { threshold: 0.2 }).observe(box);
+    // каждый ролик отдельно: на телефоне карточки листаются вбок, играет только видимая
+    const vio = new IntersectionObserver((es) => es.forEach((e) => { e.target._in = e.isIntersecting; sync(e.target); }), { threshold: 0.2 });
+    vids.concat(tvids).forEach((v) => vio.observe(v));
   }
-  document.addEventListener('visibilitychange', tick);
+  document.addEventListener('visibilitychange', () => { all(); arm(); });
 })();
 
 /* ---------- «завод ставит себя сам»: сцена идёт сама, пока на экране ---------- */
