@@ -437,12 +437,13 @@ function type(el) {
   let data;
   try { data = JSON.parse(src.textContent); } catch (e) { return; }
   const chips = $('.rz__chips', box), q = $('.rz__q', box), rows = $('.rz__rows', box), sum = $$('.rz__sum span', box);
-  const hit = $$('.rz__hit b', box), dd = $$('.rz__dl dd', box), say = $('.rz__say', box), note = $('.rz__note', box), vp = $('.vp', box);
+  const hit = $$('.rz__hit b', box), dd = $$('.rz__dl dd', box), say = $('.rz__say', box), note = $('.rz__note', box), head = $('.rz__out small', box), vids = $$('.rz__v', box);
+  const loud = () => $('.rz__tel .vp.is-sound', box);
   const st = $$('.rz__st button', box), win = $('.rz__win', box), arL = $('.rz__ar--l', box), arR = $('.rz__ar--r', box);
   const sp = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, ' ');
   const pl = (n, a, b, c) => { const m = n % 100, k = n % 10; return m > 10 && m < 20 ? c : k === 1 ? a : k > 1 && k < 5 ? b : c; };
   const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const own = { say: say.innerHTML, note: note.textContent }; // первая ниша: её ролик лежит на сайте
+  const own = { note: note.textContent };
   const fill = (k) => {
     const d = data[k];
     q.innerHTML = ('Найди, что набирает ' + d[1]).split(' ').map((w, i) => '<i style="--c:' + i + '">' + esc(w) + '</i>').join(' ');
@@ -452,9 +453,12 @@ function type(el) {
     sum[2].innerHTML = '<b>' + d[4] + '</b> больше миллиона';
     hit[0].textContent = sp(d[6]); hit[1].textContent = sp(d[7]);
     dd[0].textContent = d[8]; dd[1].textContent = d[9]; dd[2].textContent = d[10];
-    box.classList.toggle('rz--nr', k !== 0);
-    if (k === 0) { say.innerHTML = own.say; note.textContent = own.note; return; }
-    if (vp && vp.classList.contains('is-sound')) vp.click(); // ролик звучал: выключаем
+    const v = d[12];
+    if (loud()) loud().click(); // ролик звучал: выключаем
+    box.classList.toggle('rz--nr', v < 0);
+    vids.forEach((e) => e.classList.toggle('on', +e.dataset.v === v));
+    if (v >= 0) { head.textContent = d[14]; say.textContent = d[13]; note.textContent = own.note; return; }
+    head.textContent = 'Твой ролик на этом приёме';
     say.innerHTML = esc(d[11]).replace(/\[([^\]]+)\]/g, '<span class="rz__ph">$1</span>');
     note.textContent = 'Это первая фраза по формуле хита. На жёлтые места завод ставит твою тему и твой опыт.';
   };
@@ -473,7 +477,7 @@ function type(el) {
     t = setTimeout(next, dur[n]);
   };
   const next = () => {
-    if (cur === 4 && vp && vp.classList.contains('is-sound')) { t = setTimeout(next, 600); return; } // ролик слушают: ждём
+    if (cur === 4 && loud()) { t = setTimeout(next, 600); return; } // ролик слушают: ждём
     show(cur === 4 ? 1 : cur + 1);
   };
   const stop = () => {
