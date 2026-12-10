@@ -1243,10 +1243,11 @@ html.js .tg.live .tg__m{opacity:1;transform:none}
 .su__wave--ok i:nth-child(3n){transform:scaleY(.95)}
 .su__wave--ok i:nth-child(4n+1){transform:scaleY(.4)}
 .su__wave--ok i:nth-child(5n+2){transform:scaleY(.8)}
-.su__p--reel{grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:16px}
-.su__reel{display:block;height:126px;aspect-ratio:9/16;border-radius:10px;overflow:hidden;box-shadow:0 0 0 2px rgba(255,255,255,.2),0 14px 28px -14px rgba(0,0,0,.85)}
-.su__reel img{width:100%;height:100%;object-fit:cover}
-.su__done{display:grid;gap:8px}
+/* ширина ролика задана числом: Safari иначе берёт ширину файла картинки и выталкивает текст за окно */
+.su__p--reel{grid-template-columns:71px minmax(0,1fr);align-items:center;column-gap:16px}
+.su__reel{display:block;position:relative;width:71px;height:126px;border-radius:10px;overflow:hidden;box-shadow:0 0 0 2px rgba(255,255,255,.2),0 14px 28px -14px rgba(0,0,0,.85)}
+.su__reel img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.su__done{display:grid;gap:8px;min-width:0}
 .su__s{font-size:15px;line-height:1.3;color:var(--mut)}
 .setup[data-k="1"] .su__a{animation-delay:.6s}
 .setup[data-k="1"] .su__a span{animation:su-type .95s .8s steps(24) both}
@@ -1259,12 +1260,13 @@ html.js .tg.live .tg__m{opacity:1;transform:none}
 .setup[data-k="7"] .su__s{animation:su-in .4s .8s both}
 @keyframes su-pop{from{opacity:0;transform:translateY(10px) scale(.92)}to{opacity:1;transform:none}}
 @media (min-width:720px){
-  .su__reel{height:158px;border-radius:12px}
-  .su__p--reel{column-gap:22px}
+  .su__reel{width:89px;height:158px;border-radius:12px}
+  .su__p--reel{grid-template-columns:89px minmax(0,1fr);column-gap:22px}
   .su__s{font-size:16.5px}
 }
 @media (min-width:1024px){
-  .su__reel{height:192px}
+  .su__reel{width:108px;height:192px}
+  .su__p--reel{grid-template-columns:108px minmax(0,1fr)}
 }
 
 /* кому нужен завод: кто, что получает, пример команды пузырём чата */
