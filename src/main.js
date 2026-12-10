@@ -385,7 +385,7 @@ function type(el) {
     set(k);
   };
   const kick = () => { if (near && !q) q = requestAnimationFrame(run); };
-  new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near) asm.classList.add('asm--near'); kick(); }, { rootMargin: '30% 0px' }).observe(asm);
+  new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near && !asm.classList.contains('asm--near')) { $$('.ly__m[data-pst]', asm).forEach((m) => m.style.setProperty('--pst', 'url("' + new URL(m.dataset.pst, document.baseURI).href + '")')); asm.classList.add('asm--near'); } kick(); }, { rootMargin: '30% 0px' }).observe(asm);
   new IntersectionObserver(([e]) => {
     seen = e.isIntersecting;
     if (!seen) { if (snd) mute(); vids.forEach((x) => x && x.pause()); }
