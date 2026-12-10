@@ -1,4 +1,5 @@
-// Рилс-завод: поведение страницы. Без внешних библиотек; сцена блока 3 подгружается отдельно (steps.js).
+// Рилс-завод: поведение страницы. Без внешних библиотек.
+// Движение сцен живёт в CSS: скрипт только включает его, когда сцена на экране, и ведёт ролики.
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, r = document) => r.querySelector(s);
@@ -26,16 +27,18 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 /* ---------- один звучащий ролик на странице ---------- */
 const mutes = new Set();
 const muteOthers = (me) => mutes.forEach((fn) => fn !== me && fn());
+const bus = {}; // общий плеер кнопок «Послушать»: по нему идут слова и слои в блоке «Сборка»
 
-/* ---------- 1. карусель телефонов ---------- */
-(function coverflow() {
-  const cf = $('#cf');
-  if (!cf) return;
-  const ring = $('.cf__ring', cf);
-  const items = $$('.cf__item', cf);
-  const btn = $('.cf__sound', cf);
+/* ---------- 1. цех первого экрана ----------
+   Жетоны едут по ленте на CSS. Каждый раз, когда жетон первой ленты доезжает до конца,
+   из воронки выходит новый готовый ролик, а прежние сдвигаются влево. */
+(function plant() {
+  const plant = $('#plant'), out = $('#out');
+  if (!plant || !out) return;
+  const items = $$('.out__i', out);
+  const btn = $('#snd'), hop = $('.hop', plant), lane = $('.lane', plant);
   const n = items.length;
-  let pos = 0, target = 0, raf = 0, active = -1, dragging = false, visible = true, soundOn = false;
+  let head = 0, next = 3 % n, visible = true, started = false, sound = null;
 
   const v = document.createElement('video');
   v.muted = true; v.playsInline = true; v.preload = 'auto';
@@ -43,144 +46,88 @@ const muteOthers = (me) => mutes.forEach((fn) => fn !== me && fn());
   v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1;
   v.disablePictureInPicture = true;
 
-  const wrap = (d) => ((((d + n / 2) % n) + n) % n) - n / 2;
-  const idx = (p) => ((Math.round(p) % n) + n) % n;
+  const setK = (el, k) => { el.dataset.k = k; el.style.setProperty('--k', k); };
+  const clear = () => items.forEach((i) => i.classList.remove('is-playing'));
 
-  function layout() {
-    for (let i = 0; i < n; i++) {
-      const d = wrap(i - pos), ad = Math.abs(d), s = Math.sign(d);
-      const x = s * (Math.min(ad, 1) * 78 + clamp(ad - 1, 0, 1) * 40 + Math.max(ad - 2, 0) * 20);
-      const ry = -clamp(d, -1, 1) * 38;
-      const sc = 1 - Math.min(ad, 1) * 0.14 - clamp(ad - 1, 0, 2) * 0.12;
-      const st = items[i].style;
-      st.transform = `translate3d(${x.toFixed(2)}%,0,0) rotateY(${ry.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
-      st.zIndex = String(100 - Math.round(ad * 10));
-      st.opacity = String(clamp((1.8 - ad) * 3, 0, 1));
-      st.setProperty('--dim', (Math.min(ad, 2) * 0.4).toFixed(3));
-      st.pointerEvents = ad > 1.5 ? 'none' : '';
-    }
+  // немой отрывок в телефоне el
+  function show(el) {
+    clear();
+    v.pause();
+    $('.phone__screen', el).appendChild(v);
+    if (reduce || !started) return;
+    v.muted = true; v.loop = true;
+    v.src = el.dataset.p;
+    if (visible && !document.hidden) v.play().catch(() => {});
   }
+  v.addEventListener('playing', () => { const el = v.closest('.out__i'); if (el) el.classList.add('is-playing'); });
+  v.addEventListener('ended', () => sound && setSound(null));
 
-  function setSound(on) {
-    soundOn = on;
-    btn.setAttribute('aria-pressed', String(on));
-    btn.setAttribute('aria-label', on ? 'Выключить звук ролика' : 'Включить звук ролика');
-    if (on && active >= 0) {
+  function step() {
+    if (sound || !visible || document.hidden) return;
+    items.forEach((el) => { const k = +el.dataset.k; if (k >= 0) setK(el, k >= 3 ? -1 : k + 1); });
+    const el = items[next];
+    setK(el, -1);
+    void el.offsetWidth; // новый ролик стартует из воронки
+    setK(el, 0);
+    head = next; next = (next + 1) % n;
+    if (hop) { hop.classList.remove('drop'); void hop.offsetWidth; hop.classList.add('drop'); }
+    show(el);
+  }
+  plant.addEventListener('animationiteration', (e) => {
+    if (e.animationName === 'tk-run' && e.target.parentNode === lane) step();
+  });
+
+  function setSound(el) {
+    if (sound) sound.classList.remove('is-sound');
+    sound = el;
+    btn.setAttribute('aria-pressed', String(!!el));
+    btn.setAttribute('aria-label', el ? 'Выключить звук ролика' : 'Включить звук ролика');
+    plant.classList.toggle('hold', !!el); // пока ролик звучит, лента стоит
+    if (el) {
       muteOthers(muteMe);
-      v.src = items[active].dataset.full;
-      v.muted = false;
+      started = true;
+      clear();
+      $('.phone__screen', el).appendChild(v);
+      el.classList.add('is-sound');
+      v.loop = false; v.src = el.dataset.full; v.muted = false;
       v.play().catch(() => {});
     } else {
       v.muted = true;
+      show(items[head]);
     }
   }
-  const muteMe = () => soundOn && setSound(false);
+  const muteMe = () => sound && setSound(null);
   mutes.add(muteMe);
 
-  function setActive(i) {
-    if (active === i) return;
-    if (active >= 0) items[active].classList.remove('is-playing');
-    if (soundOn) setSound(false);
-    active = i;
-    v.pause();
-    if (i < 0) return;
-    $('.phone__screen', items[i]).appendChild(v);
-    if (reduce) { v.removeAttribute('src'); return; }
-    v.muted = true;
-    v.src = items[i].dataset.p;
-    if (visible && !document.hidden) v.play().catch(() => {});
+  out.addEventListener('click', (e) => {
+    const el = e.target.closest('.out__i');
+    if (!el || +el.dataset.k < 0 || +el.dataset.k > 2) return;
+    setSound(sound === el ? null : el);
+  });
+  btn.addEventListener('click', () => setSound(sound ? null : items[head]));
+
+  // вне экрана цех и ролик стоят
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      plant.classList.toggle('away', !visible);
+      if (!visible) { if (sound) setSound(null); v.pause(); }
+      else if (!reduce && started && v.getAttribute('src')) v.play().catch(() => {});
+    }, { threshold: 0.12 }).observe(plant);
   }
-  v.addEventListener('playing', () => active >= 0 && items[active].classList.add('is-playing'));
-  v.addEventListener('ended', () => { if (!dragging) go(1); });
-
-  function tick() {
-    raf = 0;
-    const d = target - pos;
-    if (!dragging) pos = Math.abs(d) < 0.002 ? target : pos + d * 0.13;
-    layout();
-    const settled = !dragging && Math.abs(target - pos) < 0.04;
-    if (!settled && active >= 0 && idx(pos) !== active) setActive(-1);
-    if (settled) setActive(idx(target));
-    if (dragging || pos !== target) raf = requestAnimationFrame(tick);
-  }
-  const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
-  function go(step) { target = Math.round(target) + step; kick(); }
-
-  // перетаскивание
-  let sx = 0, sy = 0, sp = 0, moved = false, lastX = 0, lastT = 0, vel = 0, pid = null, downItem = -1;
-  cf.addEventListener('pointerdown', (e) => {
-    if (e.button || e.target.closest('.cf__sound')) return;
-    pid = e.pointerId; sx = lastX = e.clientX; sy = e.clientY; sp = pos; moved = false; vel = 0; lastT = e.timeStamp;
-    const it = e.target.closest('.cf__item');
-    downItem = it ? items.indexOf(it) : -1;
-  });
-  cf.addEventListener('pointermove', (e) => {
-    if (e.pointerId !== pid) return;
-    const dx = e.clientX - sx, dy = e.clientY - sy;
-    if (!moved) {
-      if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)) return;
-      moved = true; dragging = true;
-      try { cf.setPointerCapture(pid); } catch (_) {}
-    }
-    const w = items[0].offsetWidth * 0.78;
-    pos = sp - dx / w;
-    const dt = e.timeStamp - lastT;
-    if (dt > 0) vel = (e.clientX - lastX) / dt;
-    lastX = e.clientX; lastT = e.timeStamp;
-    kick();
-  });
-  const up = (e) => {
-    if (e.pointerId !== pid) return;
-    pid = null;
-    if (moved) {
-      dragging = false;
-      target = Math.round(pos - clamp(vel * 0.35, -1, 1));
-      kick();
-    } else if (e.type === 'pointerup' && downItem >= 0) {
-      const d = wrap(downItem - Math.round(target));
-      if (Math.round(d) === 0) setSound(!soundOn);
-      else { target = Math.round(target) + Math.round(d); kick(); }
-    }
-  };
-  cf.addEventListener('pointerup', up);
-  cf.addEventListener('pointercancel', up);
-  cf.addEventListener('dragstart', (e) => e.preventDefault());
-  btn.addEventListener('click', () => { if (active < 0) setActive(idx(target)); setSound(!soundOn); });
-  cf.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight') { go(1); e.preventDefault(); }
-    if (e.key === 'ArrowLeft') { go(-1); e.preventDefault(); }
-  });
-
-  // вне экрана ролик стоит
-  new IntersectionObserver(([e]) => {
-    visible = e.isIntersecting;
-    if (!visible) { if (soundOn) setSound(false); v.pause(); }
-    else if (!reduce && active >= 0 && v.getAttribute('src')) v.play().catch(() => {});
-  }, { threshold: 0.25 }).observe(cf);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) v.pause();
-    else if (visible && !reduce && active >= 0 && v.getAttribute('src')) v.play().catch(() => {});
+    else if (visible && !reduce && started && v.getAttribute('src')) v.play().catch(() => {});
   });
 
-  // лёгкий наклон за мышью на большом экране
-  if (!reduce && matchMedia('(hover:hover) and (min-width:1024px)').matches) {
-    const hero = $('.hero');
-    hero.addEventListener('pointermove', (e) => {
-      const r = cf.getBoundingClientRect();
-      const nx = clamp((e.clientX - (r.left + r.width / 2)) / innerWidth, -0.5, 0.5);
-      const ny = clamp((e.clientY - (r.top + r.height / 2)) / innerHeight, -0.5, 0.5);
-      ring.style.transform = `rotateY(${(nx * 9).toFixed(2)}deg) rotateX(${(-ny * 7).toFixed(2)}deg)`;
-    });
-    hero.addEventListener('pointerleave', () => { ring.style.transform = ''; });
-    ring.addEventListener('animationend', () => { ring.style.animation = 'none'; ring.style.transition = 'transform .5s cubic-bezier(.2,.7,.2,1)'; });
-  }
-
-  layout();
-  setActive(0);
+  // видео только после первого кадра страницы
+  const begin = () => { if (started) return; started = true; if (!sound) show(items[head]); };
+  if (document.readyState === 'complete') setTimeout(begin, 300);
+  else addEventListener('load', () => setTimeout(begin, 300), { once: true });
 })();
 
 /* ---------- мини-плееры в карточках ---------- */
-$$('.vp:not([data-manual])').forEach((vp) => {
+$$('.vp').forEach((vp) => {
   const scr = $('.phone__screen', vp);
   let vid = null, snd = false, inView = false;
   const ensure = () => {
@@ -225,68 +172,334 @@ $$('.vp:not([data-manual])').forEach((vp) => {
   }, { threshold: 0.6 }).observe(vp);
 });
 
-/* ---------- появление блоков и счёт цифр ---------- */
-const fmt = (x) => String(Math.round(x)).replace(/\B(?=(\d{3})+$)/g, ' ');
-function count(el) {
-  const to = +el.dataset.count, from = +(el.dataset.from || 0), t0 = performance.now(), dur = 1500;
-  el.style.display = 'inline-block';
-  el.style.minWidth = el.offsetWidth + 'px';
-  const step = (t) => {
-    const p = clamp((t - t0) / dur, 0, 1), e = 1 - Math.pow(1 - p, 4);
-    el.textContent = fmt(from + (to - from) * e);
-    if (p < 1) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
+/* ---------- сцены: играют, пока на экране ---------- */
+function type(el) {
+  if (reduce || el._typing) return;
+  const text = el._text || (el._text = el.textContent);
+  el.style.minHeight = el.offsetHeight + 'px';
+  el._typing = true;
+  el.textContent = '';
+  el.classList.add('typing');
+  let i = 0;
+  const id = setInterval(() => {
+    i++;
+    el.textContent = text.slice(0, i);
+    if (i >= text.length) {
+      clearInterval(id);
+      el._typing = false;
+      setTimeout(() => el.classList.remove('typing'), 1400);
+    }
+  }, 32);
 }
-(function reveal() {
-  const els = $$('[data-r]');
-  if (reduce || !('IntersectionObserver' in window)) { els.forEach((el) => el.classList.add('in')); return; }
-  $$('.nums,.who,.tiers').forEach((g) => [...g.children].forEach((c, i) => { c.style.transitionDelay = i * 90 + 'ms'; }));
+(function scenes() {
+  const els = $$('[data-s]');
+  if (!('IntersectionObserver' in window)) { els.forEach((el) => el.classList.add('live')); return; }
   const io = new IntersectionObserver((list) => {
     list.forEach((e) => {
+      e.target.classList.toggle('live', e.isIntersecting);
       if (!e.isIntersecting) return;
-      io.unobserve(e.target);
-      e.target.classList.add('in');
-      $$('[data-count]', e.target).forEach(count);
-      setTimeout(() => { e.target.style.transitionDelay = ''; }, 1200);
+      const t = $('[data-type]', e.target);
+      if (t) type(t);
     });
-  }, { threshold: 0.18, rootMargin: '0px 0px -6% 0px' });
+  }, { threshold: 0.3 });
   els.forEach((el) => io.observe(el));
 })();
 
-/* ---------- блик на стекле ---------- */
-(function glare() {
-  const els = $$('.glare');
-  if (!els.length) return;
-  if (matchMedia('(hover:hover)').matches) {
-    els.forEach((el) => {
-      el.addEventListener('pointermove', (e) => {
-        const r = el.getBoundingClientRect();
-        el.style.setProperty('--mx', e.clientX - r.left + 'px');
-        el.style.setProperty('--my', e.clientY - r.top + 'px');
-        el.style.setProperty('--go', '1');
-      });
-      el.addEventListener('pointerleave', () => el.style.setProperty('--go', '.45'));
+/* ---------- «Послушать»: голос ролика и звуки завода, только по нажатию ---------- */
+(function hear() {
+  const btns = $$('.hear');
+  if (!btns.length) return;
+  const a = new Audio();
+  a.preload = 'none';
+  bus.audio = a;
+  let cur = null;
+  const scope = (b) => b.closest('.v-voice') || (b.classList.contains('hear--t') && $('#asm'));
+  const label = (b, on) => { const s = (b.classList.contains('hear--v') || b.classList.contains('hear--t')) && $('span', b); if (s) s.textContent = on ? 'Стоп' : 'Послушать'; };
+  const stop = () => {
+    if (!cur) return;
+    a.pause();
+    cur.classList.remove('is-on');
+    cur.setAttribute('aria-pressed', 'false');
+    label(cur, false);
+    const w = scope(cur);
+    if (w) w.classList.remove('is-play');
+    cur = null;
+  };
+  mutes.add(stop);
+  a.addEventListener('ended', stop);
+  btns.forEach((b) => {
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', () => {
+      if (cur === b) return stop();
+      stop();
+      muteOthers(stop);
+      cur = b;
+      a.src = b.dataset.a;
+      a.play().catch(() => {});
+      b.classList.add('is-on');
+      b.setAttribute('aria-pressed', 'true');
+      label(b, true);
+      const w = scope(b);
+      if (w) { void w.offsetWidth; w.classList.add('is-play'); }
     });
-    return;
-  }
-  if (reduce) return;
-  const seen = new Set();
-  const io = new IntersectionObserver((list) => list.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target))));
-  els.forEach((el) => io.observe(el));
-  let q = 0;
+  });
+})();
+
+/* ---------- 4. сборка ролика по слоям ----------
+   Телефон закреплён обычным sticky, страница листается как обычно: колесо не перехватывается.
+   Скрипт только смотрит, какой этап дошёл до линии, и открывает его слой шторкой.
+   Без движения и без sticky блок остаётся списком этапов с кадрами. */
+(function assembly() {
+  const asm = $('#asm');
+  if (!asm) return;
+  const sticky = window.CSS && CSS.supports && (CSS.supports('position', 'sticky') || CSS.supports('position', '-webkit-sticky'));
+  if (reduce || !sticky || !('IntersectionObserver' in window)) return;
+  asm.classList.add('asm--on');
+  const big = matchMedia('(min-width:1024px)');
+  const steps = $$('.asm__step', asm), layers = $$('.ly', asm), sheets = $$('.sheet', asm), dots = $$('.asm__rail li', asm);
+  const stage = $('.asm__stage', asm), FADE = 120;
+  const scene = $('.asm__scene', asm), ph = $('.asm__ph', asm), btn = $('.asm__snd', asm), scan = $('.asm__scan', asm);
+  const ins = layers.map((l) => +l.dataset.in);
+  const clear = layers.map((l) => l.hasAttribute('data-clear')); // прозрачный слой: под ним виден предыдущий
+  const vids = layers.map((l) => $('video', l));
+  const full = vids[vids.length - 1];
+  const LAST = steps.length;
+  let n = 0, near = false, seen = false, q = 0, snd = false, timer = 0, timer2 = 0, cur = null;
+
+  // голос: слова и волна идут по настоящему времени. Нажали «Послушать»: по звуку, иначе по своим часам
+  const words = $$('.asm__txt span', asm).map((e) => ({ e, t: +e.dataset.t })), voice = $('.ly--voice', asm);
+  const D = 5.567, LOOP = 6.7;
+  let kt0 = 0, kq = 0, kw = -2;
+  const kar = () => {
+    kq = 0;
+    if (n !== 4 || !seen) return;
+    const t = asm.classList.contains('is-play') ? bus.audio.currentTime : ((performance.now() - kt0) / 1000) % LOOP;
+    let w = -1;
+    if (t > D) w = words.length;
+    else for (let i = 0; i < words.length; i++) if (t >= words[i].t) w = i;
+    if (w !== kw) { kw = w; words.forEach((x, i) => { x.e.classList.toggle('said', i < w); x.e.classList.toggle('now', i === w); }); }
+    voice.style.setProperty('--p', Math.max(0, Math.min(1, t / D)).toFixed(3));
+    kq = requestAnimationFrame(kar);
+  };
+  const want = (v) => { if (v && !v.getAttribute('src')) { v.preload = 'auto'; v.src = v.dataset.src; } };
+
+  // какие слои видны на этапе k: верхний и всё, что просвечивает под прозрачными
+  const shown = (k) => {
+    const r = [];
+    let i = ins.length - 1;
+    while (i >= 0 && ins[i] > k) i--;
+    for (; i >= 0; i--) { r.push(i); if (!clear[i]) break; }
+    return r;
+  };
+  const vidOf = (k) => { for (const i of shown(k)) if (vids[i]) return vids[i]; return null; };
+  const start = (v, from) => {
+    if (!v) return;
+    want(v);
+    // слои одного отрезка идут кадр в кадр, а пока звучит голос, идут по нему: губы попадают в слова
+    if ('seg' in v.dataset) {
+      const t = asm.classList.contains('is-play') ? bus.audio.currentTime : from && from !== v && 'seg' in from.dataset ? from.currentTime : 0;
+      if (t) { try { v.currentTime = t; } catch (e) { /* ещё не готово: начнёт с начала */ } }
+    }
+    if (seen) v.play().catch(() => {});
+  };
+
+  const mute = () => {
+    if (!snd) return;
+    snd = false;
+    ph.classList.remove('is-sound');
+    btn.setAttribute('aria-pressed', 'false');
+    btn.setAttribute('aria-label', 'Включить звук ролика');
+    full.muted = true; full.loop = true;
+    full.src = full.dataset.src;
+    if (seen && n === LAST) full.play().catch(() => {});
+  };
+  mutes.add(mute);
+  full.addEventListener('ended', mute);
+  btn.addEventListener('click', () => {
+    if (snd) return mute();
+    muteOthers(mute);
+    snd = true;
+    ph.classList.add('is-sound');
+    btn.setAttribute('aria-pressed', 'true');
+    btn.setAttribute('aria-label', 'Выключить звук ролика');
+    full.loop = false; full.src = full.dataset.full; full.muted = false;
+    full.play().catch(() => {});
+  });
+
+  const set = (k) => {
+    if (k === n) return;
+    const was = n, up = k < n;
+    n = k;
+    asm.dataset.n = k;
+    const vis = shown(k), old = was ? shown(was) : [];
+    layers.forEach((l, i) => {
+      l.classList.toggle('on', ins[i] <= k);
+      if (vis.includes(i) || old.includes(i)) l.classList.remove('under');
+    });
+    sheets.forEach((s) => s.classList.toggle('in', k >= +s.dataset.at));
+    dots.forEach((d, i) => d.classList.toggle('on', i < k));
+    steps.forEach((s, i) => s.classList.toggle('is-cur', i === k - 1));
+    if (was) { scan.classList.remove('go', 'go-up'); void scan.offsetWidth; scan.classList.add(up ? 'go-up' : 'go'); }
+    if (snd && k !== LAST) mute();
+    btn.hidden = k !== LAST;
+    const v = vidOf(k);
+    // слой с задержкой (человек поверх графики): сначала шторка открывает графику, вторым проходом человека
+    const late = !up && vis.length > 0 && 'late' in layers[vis[0]].dataset && was < ins[vis[0]];
+    if (late) start(vids[vis[0] - 1], cur);
+    if (v !== cur) { start(v, cur); cur = v; }
+    clearTimeout(timer2);
+    if (late) timer2 = setTimeout(() => { scan.classList.remove('go', 'go-up'); void scan.offsetWidth; scan.classList.add('go'); }, 1150);
+    // следующий слой подгружаем заранее, чтобы шторка открывала уже идущее видео
+    layers.forEach((l, i) => { if (ins[i] === k + 1) want(vids[i]); });
+    if (k === 4) { kt0 = performance.now() + 700; kw = -2; if (!kq) kq = requestAnimationFrame(kar); }
+    // когда шторка прошла, всё закрытое верхним слоем гасим: не рисуется и не играет
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      const keep = shown(n);
+      layers.forEach((l, i) => l.classList.toggle('under', ins[i] <= n && !keep.includes(i)));
+      vids.forEach((x) => { if (x && x !== cur) x.pause(); });
+    }, late ? 1950 : 780);
+  };
+
+  // какой этап сейчас: на большом экране по карточкам, на телефоне по дорожке под закреплённой сценой
   const run = () => {
     q = 0;
     const vh = innerHeight;
-    seen.forEach((el) => {
-      const r = el.getBoundingClientRect();
-      const t = clamp((vh - r.top) / (vh + r.height), 0, 1);
-      el.style.setProperty('--mx', (10 + t * 80).toFixed(1) + '%');
-      el.style.setProperty('--my', (t * 100).toFixed(1) + '%');
-    });
+    let k = 1;
+    if (big.matches) {
+      // карточка, чья середина дошла до линии; у краёв экрана её строки плавно гаснут, а не режутся
+      steps.forEach((s, i) => {
+        const r = s.getBoundingClientRect();
+        if (r.top + r.height / 2 <= vh * 0.68) k = i + 1;
+        const edge = r.bottom > 0 && r.top < vh && (r.top < FADE || r.bottom > vh - FADE);
+        if (edge) { s.style.setProperty('--a', Math.round(-r.top) + 'px'); s.style.setProperty('--c', Math.round(vh - r.top) + 'px'); }
+        s.classList.toggle('edge', edge);
+      });
+    } else {
+      // телефон: сцена закреплена на весь экран, этап считается по пройденной части дорожки
+      const r = stage.getBoundingClientRect(), trk = r.height - scene.offsetHeight;
+      if (trk > 0) k = clamp(Math.round((-r.top / trk) * (LAST - 1)) + 1, 1, LAST);
+      // пока сцена не встала на место, подпись этапа не показываем: иначе она лежит под нижней плашкой
+      asm.classList.toggle('asm--pin', r.top < 48);
+    }
+    set(k);
   };
-  addEventListener('scroll', () => { if (!q) q = requestAnimationFrame(run); }, { passive: true });
+  const kick = () => { if (near && !q) q = requestAnimationFrame(run); };
+  new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near) asm.classList.add('asm--near'); kick(); }, { rootMargin: '30% 0px' }).observe(asm);
+  new IntersectionObserver(([e]) => {
+    seen = e.isIntersecting;
+    if (!seen) { if (snd) mute(); vids.forEach((x) => x && x.pause()); }
+    else { if (cur) cur.play().catch(() => {}); if (n === 4 && !kq) kq = requestAnimationFrame(kar); }
+  }, { threshold: 0.05 }).observe(scene);
+  addEventListener('scroll', kick, { passive: true });
+  addEventListener('resize', kick, { passive: true });
+  set(1);
 })();
+
+/* ---------- строка «для …» в заголовке: меняется раз в две секунды ---------- */
+(function rot() {
+  const box = $('#rot'), el = box && box.firstElementChild;
+  if (!el || reduce || !el.animate) return;
+  const words = ['для риелтора', 'для косметолога', 'для врача', 'для юриста', 'для кондитера', 'для твоего дела'];
+  let i = words.length - 1, on = true;
+  const next = () => {
+    if (!on || document.hidden) { setTimeout(next, 1000); return; }
+    el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-.3em)' }], { duration: 200, easing: 'ease-in' }).onfinish = () => {
+      i = (i + 1) % words.length;
+      el.textContent = words[i];
+      el.animate([{ opacity: 0, transform: 'translateY(.3em)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
+      setTimeout(next, i === words.length - 1 ? 4200 : 2000);
+    };
+  };
+  if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { on = e.isIntersecting; }).observe(box);
+  setTimeout(next, 3200);
+})();
+
+/* ---------- цифры ниши: фишка меняет карточку и плитки ---------- */
+(function niches() {
+  const box = $('#nz'), src = $('#nz-data');
+  if (!box || !src) return;
+  let data;
+  try { data = JSON.parse(src.textContent); } catch (e) { return; }
+  const chips = $('.nz__chips', box), name = $('.nz__name', box), nb = $$('.nz__nums b', box), ns = $$('.nz__nums span', box), tiles = $$('.nz__tiles i', box);
+  const sp = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, ' ');
+  const pl = (n, a, b, c) => { const m = n % 100, k = n % 10; return m > 10 && m < 20 ? c : k === 1 ? a : k > 1 && k < 5 ? b : c; };
+  const short = (v) => (v >= 1e6 ? [(v / 1e6).toFixed(1).replace('.', ',').replace(/,0$/, ''), 'млн'] : v >= 1e3 ? [String(Math.round(v / 1e3)), 'тыс.'] : [String(v), '']);
+  chips.hidden = false;
+  chips.addEventListener('click', (e) => {
+    const b = e.target.closest('.nz__c');
+    if (!b || b.classList.contains('is-on')) return;
+    const d = data[+b.dataset.k];
+    if (!d) return;
+    $$('.nz__c', chips).forEach((c) => { const on = c === b; c.classList.toggle('is-on', on); c.setAttribute('aria-pressed', String(on)); });
+    name.textContent = d[1];
+    nb[0].textContent = d[2]; ns[0].textContent = pl(d[2], 'ролик нашёл', 'ролика нашёл', 'роликов нашёл');
+    nb[1].textContent = d[3]; ns[1].textContent = pl(d[3], 'набрал', 'набрали', 'набрали') + ' от 100\u00a0000';
+    nb[2].textContent = d[4]; ns[2].textContent = pl(d[4], 'набрал', 'набрали', 'набрали') + ' больше миллиона';
+    nb[3].textContent = sp(d[5]);
+    tiles.forEach((t, i) => {
+      const p = d[6][i];
+      t.hidden = !p;
+      if (!p) return;
+      const s = short(p[0]);
+      t.className = p[1] ? 'hit' : '';
+      t.firstChild.textContent = s[0];
+      t.lastChild.textContent = s[1];
+    });
+    box.classList.remove('nz--sw'); void box.offsetWidth; box.classList.add('nz--sw');
+    if (chips.scrollWidth > chips.clientWidth) chips.scrollTo({ left: b.offsetLeft - (chips.clientWidth - b.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
+  });
+})();
+
+/* ---------- «завод ставит себя сам»: сцена идёт сама, пока на экране ---------- */
+(function setup() {
+  const box = $('#setup');
+  if (!box || reduce || !('IntersectionObserver' in window)) return;
+  const st = $$('.su__st li', box), gl = $$('.guide li', box), qn = $('#su-q'), cn = $('#su-n');
+  const dur = [0, 3700, 2500, 2700, 2500, 2300];
+  let t = 0, raf = 0, on = false;
+  const count = (el, from, to, ms, delay) => {
+    const t0 = performance.now() + delay;
+    const f = (now) => {
+      const p = clamp((now - t0) / ms, 0, 1);
+      el.textContent = Math.round(from + (to - from) * p);
+      if (p < 1 && on) raf = requestAnimationFrame(f);
+    };
+    raf = requestAnimationFrame(f);
+  };
+  const show = (n) => {
+    box.dataset.k = n;
+    st.forEach((s, i) => { s.classList.toggle('ok', i < n - 1); s.classList.toggle('now', i === n - 1); });
+    gl.forEach((g, i) => g.classList.toggle('now', i === n - 1));
+    if (n === 1) { qn.textContent = '1'; count(qn, 1, 7, 800, 2600); }
+    if (n === 3) { cn.textContent = '0'; count(cn, 0, 42, 1900, 200); }
+    t = setTimeout(() => {
+      if (n < 5) { show(n + 1); return; }
+      st[4].classList.remove('now'); st[4].classList.add('ok');
+      t = setTimeout(() => show(1), 2000);
+    }, dur[n]);
+  };
+  const stop = () => {
+    clearTimeout(t); cancelAnimationFrame(raf);
+    delete box.dataset.k;
+    st.forEach((s) => { s.classList.add('ok'); s.classList.remove('now'); });
+    gl.forEach((g) => g.classList.remove('now'));
+    qn.textContent = '1'; cn.textContent = '42';
+  };
+  new IntersectionObserver(([e]) => {
+    if (e.isIntersecting === on) return;
+    on = e.isIntersecting;
+    if (on) show(1); else stop();
+  }, { threshold: 0.4 }).observe($('.su', box));
+})();
+
+/* ---------- умения: на телефоне шесть и кнопка «Ещё 8» ---------- */
+[['#skills-more', '#skills'], ['#faq-more', '#faq']].forEach(([bs, ls]) => {
+  const b = $(bs), l = $(ls);
+  if (!b || !l) return;
+  b.hidden = false;
+  b.addEventListener('click', () => { l.classList.add('open'); b.hidden = true; });
+});
 
 /* ---------- вопросы ---------- */
 $$('.q button').forEach((b) => {
@@ -314,23 +527,4 @@ $$('.q button').forEach((b) => {
   const io = new IntersectionObserver((list) => { list.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target))); upd(); }, { threshold: 0.6 });
   $$('.btn--main').filter((b) => !bar.contains(b) && !a.contains(b) && !z.contains(b)).forEach((b) => io.observe(b));
   upd();
-})();
-
-/* ---------- 3. сцена по прокрутке ---------- */
-(function how() {
-  const how = $('#how');
-  if (!how) return;
-  const vp = $('.vp[data-manual]', how);
-  if (reduce || !CSS.supports('position', 'sticky')) {
-    return;
-  }
-  how.classList.add('how--live');
-  let loaded = false;
-  const load = () => {
-    if (loaded) return;
-    loaded = true;
-    import('./steps.js').then((m) => m.default(how, vp)).catch(() => how.classList.remove('how--live'));
-  };
-  new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); load(); } }, { rootMargin: '150% 0px' }).observe(how);
-  addEventListener('load', () => setTimeout(load, 2500), { once: true });
 })();
