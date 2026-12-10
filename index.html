@@ -24,11 +24,13 @@
 (function(d){d.className='js';try{var k='rz_gift',n=Date.now(),t=+localStorage.getItem(k);if(!t){localStorage.setItem(k,n);t=+localStorage.getItem(k)}if(t&&n>=t&&n-t<432e5)d.className='js gift-on'}catch(e){}})(document.documentElement)</script>
 <link rel="stylesheet" href="/src/styles.css">
 
-<!-- СЧЁТЧИКИ И ПИКСЕЛИ: вставлять сюда (Яндекс Метрика, пиксель Meta). Стоит счётчик Cloudflare Web Analytics; та же строка в usloviya/index.html. -->
+<!-- СЧЁТЧИКИ И ПИКСЕЛИ: вставлять сюда (Яндекс Метрика, пиксель Meta). Стоят счётчик Cloudflare Web Analytics и пиксель Meta (номер в src/piksel.js); те же строки в usloviya/index.html. -->
 <!-- Cloudflare Web Analytics: счётчик посещений, без куки --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "4c42cb4c39384751ba1ef87d2b5a64ed"}'></script><!-- End Cloudflare Web Analytics -->
+<!-- Пиксель Meta: номер в src/piksel.js; грузится после готовности страницы, события на кнопках покупки и заявки --><script type="module" src="/src/piksel.js"></script>
 
 </head>
 <body>
+<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1496725679311923&amp;ev=PageView&amp;noscript=1"></noscript>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-check" viewBox="0 0 20 20"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
