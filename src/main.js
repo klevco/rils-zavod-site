@@ -87,25 +87,66 @@ const bus = {}; // общий плеер кнопок «Послушать»: п
   v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1;
   v.disablePictureInPicture = true;
   scr.appendChild(v);
-  v.addEventListener('playing', () => ph.classList.add('is-playing'));
+  // снимок последнего кадра: держит экран, пока новый ролик грузится, потом растворяется
+  const fr = document.createElement('canvas');
+  fr.className = 'show-fr'; fr.setAttribute('aria-hidden', 'true');
+  scr.appendChild(fr);
+  let pend = false, fallT = 0;
+  const warm = new Set();
+  const settle = () => {
+    if (!pend) return;
+    pend = false; clearTimeout(fallT);
+    text(cur);
+    ph.classList.add('is-playing');
+    fr.classList.remove('on');
+    if (!reduce) { ph.classList.remove('is-drop'); void ph.offsetWidth; ph.classList.add('is-drop'); }
+    // следующий немой отрывок подтягиваем заранее, чтобы смена шла без ожидания
+    const nx = cards[(cur + 1) % n].dataset.p;
+    if (!user && !warm.has(nx) && window.fetch) { warm.add(nx); fetch(nx).catch(() => {}); }
+  };
+  v.addEventListener('playing', () => {
+    if (!pend) { ph.classList.add('is-playing'); return; }
+    if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(() => settle());
+    else setTimeout(settle, 60);
+  });
+  const text = (i) => {
+    const c = cards[i];
+    tag.firstElementChild.textContent = c.dataset.who;
+    tag.lastElementChild.textContent = c.dataset.num ? c.dataset.num + ' просмотров' : '«' + c.dataset.ttl + '»';
+    if (!reduce && tag.animate) tag.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: 'ease-out' });
+  };
+  // застывший кадр: есть только у ролика, который уже шёл
+  const freeze = () => {
+    if (fr.classList.contains('on')) return true; // прошлая смена ещё не закончилась: снимок уже на экране
+    if (!ph.classList.contains('is-playing') || v.readyState < 2 || !v.videoWidth) return false;
+    try {
+      fr.width = v.videoWidth; fr.height = v.videoHeight;
+      fr.getContext('2d').drawImage(v, 0, 0, fr.width, fr.height);
+    } catch (e) { return false; }
+    fr.classList.add('on');
+    return true;
+  };
 
   const center = (c) => {
     if (touched && !user) return; // человек листает ленту сам: не выдёргиваем её из-под пальца
     if (strip.scrollWidth <= strip.clientWidth) return;
     strip.scrollTo({ left: c.offsetLeft - (strip.clientWidth - c.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
   };
-  function load(i, drop) {
+  function load(i) {
     cur = i;
     const c = cards[i];
     cards.forEach((x, k) => { x.classList.toggle('is-on', k === i); x.setAttribute('aria-pressed', String(k === i)); });
-    tag.firstElementChild.textContent = c.dataset.who;
-    tag.lastElementChild.textContent = c.dataset.num ? c.dataset.num + ' просмотров' : '«' + c.dataset.ttl + '»';
-    ph.classList.remove('is-playing');
+    center(c);
+    const go = started && !(reduce && !user);
+    const held = go && freeze();
     img.src = c.dataset.img;
     img.alt = 'Ролик «' + c.dataset.ttl + '»';
-    if (drop && !reduce) { ph.classList.remove('is-drop'); void ph.offsetWidth; ph.classList.add('is-drop'); }
-    center(c);
-    if (!started || (reduce && !user)) return;
+    if (!held) { ph.classList.remove('is-playing'); text(i); }
+    if (!go) return;
+    pend = held;
+    clearTimeout(fallT);
+    // сеть не дала ролик за 5 секунд: снимок уходит, под ним обложка нового ролика
+    if (held) fallT = setTimeout(() => { if (!pend) return; pend = false; ph.classList.remove('is-playing'); fr.classList.remove('on'); text(cur); }, 5000);
     v.loop = !user; v.muted = !sound;
     v.src = user ? c.dataset.full : c.dataset.p;
     if (visible && !document.hidden) play();
@@ -130,16 +171,16 @@ const bus = {}; // общий плеер кнопок «Послушать»: п
   const takeOver = () => { user = true; started = true; box.classList.add('demo--user'); };
 
   belt.addEventListener('animationiteration', (e) => {
-    if (e.animationName === 'cvy-run' && !user && started && visible && !document.hidden) load((cur + 1) % n, true);
+    if (e.animationName === 'cvy-run' && !user && started && visible && !document.hidden) load((cur + 1) % n);
   });
-  v.addEventListener('ended', () => { if (user) load((cur + 1) % n, true); });
+  v.addEventListener('ended', () => { if (user) load((cur + 1) % n); });
 
   strip.addEventListener('click', (e) => {
     const c = e.target.closest('.strip__c');
     if (!c) return;
     takeOver();
     if (sound) muteOthers(muteMe);
-    load(cards.indexOf(c), true);
+    load(cards.indexOf(c));
     reveal();
   });
   ['pointerdown', 'wheel', 'touchstart'].forEach((t) => strip.addEventListener(t, () => { touched = true; }, { passive: true }));
@@ -148,7 +189,7 @@ const bus = {}; // общий плеер кнопок «Послушать»: п
     ui(on);
     if (on) {
       muteOthers(muteMe);
-      if (!user) { takeOver(); load(cur, false); return; } // первый раз: тот же ролик с начала и целиком
+      if (!user) { takeOver(); load(cur); return; } // первый раз: тот же ролик с начала и целиком
       v.muted = false;
       if (v.paused && visible) play();
     } else v.muted = true;
@@ -173,7 +214,7 @@ const bus = {}; // общий плеер кнопок «Послушать»: п
   });
 
   // видео только после первого кадра страницы
-  const begin = () => { if (started) return; started = true; load(cur, false); };
+  const begin = () => { if (started) return; started = true; load(cur); };
   if (document.readyState === 'complete') setTimeout(begin, 300);
   else addEventListener('load', () => setTimeout(begin, 300), { once: true });
 })();
@@ -303,6 +344,10 @@ function type(el) {
    считается из положения его карточки и сглаживается по кадрам, поэтому колесо с шагом, тачпад и палец
    дают одинаково ровный ход. Слои телефона лежат стопкой и проявляются поверх друг друга: экран между
    шагами не темнеет. Ролик следующего шага подгружается заранее. Меняются только opacity и transform.
+   Аватар, стена, графика и титры это слои одного и того же отрезка ролика, собранные в один ролик-сетку:
+   каждый слой рисуется из своей трети кадра, поэтому слои совпадают кадр в кадр и человек не прыгает.
+   Стена берётся из готового кадра (его нижняя часть), поэтому она сразу во всю ширину.
+   Графика прорисовывается сверху вниз, титры проявляются следом: оба по прокрутке внутри пятого шага.
    Без скрипта блок остаётся списком шагов. */
 (function make() {
   const mk = $('#mk');
@@ -311,16 +356,22 @@ function type(el) {
   if (!sticky) return;
   mk.classList.add('mk--on');
   const big = matchMedia('(min-width:1024px)');
-  const steps = $$('.mk__step', mk), wins = $$('.mk__wins li', mk), vids = $$('video', mk);
-  const lays = $$('.ml', mk).map((el) => [el, +el.dataset.in]);
-  const txt = $('.ml__txt', mk), wave = $('.ml__wave', mk), tag = $('.mk__tag', mk);
+  const steps = $$('.mk__step', mk), wins = $$('.mk__wins li', mk);
+  // слой: шаг входа k, доля пятого шага r (для графики и титров), прозрачный ли он (clear), прорисовка сверху (wipe)
+  const lays = $$('.ml', mk).map((el) => {
+    const r = el.dataset.part ? el.dataset.part.split(',').map(Number) : null;
+    const c = $('canvas', el);
+    return { el, k: +el.dataset.in, r, c, x: c && c.getContext('2d'), q: +el.dataset.q || 0, clear: 'clear' in el.dataset || el.classList.contains('ml--wall'), wipe: el.classList.contains('ml--gfx'), p: 0, cov: false, soon: false, vis: false, ok: false };
+  });
+  const src = $('.mk__src', mk);
+  const txt = $('.ml__txt', mk), wave = $('.ml__wave', mk), tag = $('.mk__tag', mk), cnt = $('.ml__cnt b', mk);
   const N = steps.length;
   // A и F: куда прокрутка привела сейчас; a и f: что показано (догоняет по кадрам). Счёт шагов с единицы.
   const A = new Array(N + 2).fill(0), a = new Array(N + 2).fill(0), F = new Array(N + 2).fill(0), f = new Array(N + 2).fill(0);
   A[1] = a[1] = 1;
   let n = 0, seen = false, raf = 0, last = 0, dirty = true;
   const lim = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
-  vids.forEach((v) => v.addEventListener('playing', () => v.parentNode.classList.add('is-playing')));
+  const ramp = (x, r) => lim((x - r[0]) / (r[1] - r[0]));
 
   const measure = () => {
     const vh = innerHeight, line = vh * (big.matches ? 0.56 : 0.62), w = vh * 0.16;
@@ -339,30 +390,71 @@ function type(el) {
       w.opacity = v.toFixed(3);
       if (!reduce) w.transform = 'translate3d(' + ((v - 1) * 10).toFixed(2) + 'px,0,0)';
     }
-    lays.forEach(([el, k], j) => {
-      const up = j + 1 < lays.length ? a[lays[j + 1][1]] : 0;
-      el.style.opacity = a[k].toFixed(3);
-      el.style.visibility = a[k] < 0.004 || up > 0.996 ? 'hidden' : 'visible';
+    lays.forEach((l) => { l.p = l.r ? Math.min(a[l.k], ramp(f[l.k], l.r)) : a[l.k]; });
+    lays.forEach((l, j) => {
+      // слой закрыт, если выше лежит непрозрачный слой целиком (у ролика: только когда он уже идёт)
+      l.cov = lays.slice(j + 1).some((u) => !u.clear && u.p > 0.996 && (!u.c || u.ok));
+      const pr = lays[j - 1];
+      l.soon = !!(l.c && pr && pr.p > 0.004 && !pr.cov);
+      const st = l.el.style;
+      if (l.wipe) { st.opacity = l.p > 0.004 ? '1' : '0'; st.setProperty('--r', l.p.toFixed(3)); }
+      else st.opacity = l.p.toFixed(3);
+      const vis = !((l.p < 0.004 && !l.soon) || l.cov);
+      if (vis && !l.vis) fresh = true;
+      l.vis = vis;
+      st.visibility = vis ? 'visible' : 'hidden';
     });
     txt.style.opacity = (1 - 0.45 * a[3]).toFixed(3);
     wave.style.opacity = a[3].toFixed(3);
     tag.style.opacity = a[N].toFixed(3);
   };
-  const media = () => vids.forEach((v) => {
-    const k = +v.dataset.in, nx = k < N ? a[k + 1] : 0;
-    const vis = seen && !reduce && a[k] > 0.02 && nx < 0.98;
-    // предыдущий шаг уже входит: ролик пора подгрузить, чтобы он не вскакивал с задержкой
-    if (!reduce && seen && (vis || A[k - 1] > 0.01) && !v.getAttribute('src')) { v.preload = 'auto'; v.src = v.dataset.src; }
-    if (vis === v._on) return;
-    v._on = vis;
-    if (vis) v.play().catch(() => {}); else v.pause();
-  });
+  // ролик-сетка: пока виден хоть один слой, он идёт, и на каждом его кадре слои перерисовываются из своих третей
+  let on = false, cb = 0, fresh = false;
+  const draw = () => {
+    fresh = false;
+    if (src.readyState < 2) return;
+    lays.forEach((l) => {
+      if (!l.x || !l.vis) return;
+      l.x.drawImage(src, l.q * 540, 0, 540, 960, 0, 0, 540, 960);
+      if (!l.ok) { l.ok = true; l.el.classList.add('is-playing'); }
+    });
+  };
+  const vfc = !!src.requestVideoFrameCallback;
+  const tick = () => { cb = 0; draw(); if (on) loop(); };
+  const loop = () => { if (!cb) cb = vfc ? src.requestVideoFrameCallback(tick) : requestAnimationFrame(tick); };
+  ['loadeddata', 'seeked', 'playing'].forEach((e) => src.addEventListener(e, draw));
+  const media = () => {
+    const want = seen && !reduce && lays.some((l) => l.c && l.vis);
+    // шаг 3 уже входит: ролик пора подгрузить, чтобы аватар не вскакивал с задержкой
+    if (!reduce && seen && !src.getAttribute('src') && (want || A[3] > 0.01)) { src.preload = 'auto'; src.src = src.dataset.src; }
+    if (want !== on) {
+      on = want;
+      if (on) { src.play().catch(() => {}); loop(); } else src.pause();
+    }
+    if (fresh) draw();
+  };
+  // шаг 6: счёт проверок от нуля, пока по ролику идёт полоса
+  let ct = 0;
+  const count = (go) => {
+    cancelAnimationFrame(ct);
+    if (!cnt) return;
+    if (!go || reduce) { cnt.textContent = '260'; return; }
+    const t0 = performance.now();
+    const step = (t) => {
+      const x = lim((t - t0) / 1500);
+      cnt.textContent = String(Math.round(260 * (1 - Math.pow(1 - x, 3))));
+      if (x < 1) ct = requestAnimationFrame(step);
+    };
+    cnt.textContent = '0';
+    ct = requestAnimationFrame(step);
+  };
   const mark = () => {
     let k = 1;
     for (let i = 2; i <= N; i++) if (A[i] >= 0.5) k = i;
     if (k === n) return;
     n = k;
     mk.dataset.n = k;
+    count(k === N && seen);
     steps.forEach((s, i) => { s.classList.toggle('is-now', i + 1 === k); s.classList.toggle('is-done', i + 1 < k); });
   };
   const frame = (t) => {
@@ -536,12 +628,12 @@ function type(el) {
 (function styles() {
   const box = $('#sty');
   if (!box) return;
-  const tabs = $$('.sty__t', box), imgs = $$('.sty__f img', box), caps = $$('.sty__f figcaption', box), view = $('#sty-view');
+  const tabs = $$('.sty__t', box), imgs = $$('.sty__f>img', box), caps = $$('.sty__f figcaption', box), view = $('#sty-view');
   const ids = tabs.map((t) => t.dataset.st);
   const url = (st, k) => imgs[k].getAttribute('src').replace(/sx-[a-z]+-(\d)\.webp/, 'sx-' + st + '-$1.webp');
   const ready = {};
   const warm = (st) => ready[st] || (ready[st] = Promise.all(imgs.map((_, k) => new Promise((ok) => { const im = new Image(); im.onload = im.onerror = ok; im.src = url(st, k); }))));
-  let cur = 0, auto = !reduce, seen = false, timer = 0, token = 0;
+  let cur = 0, auto = !reduce, seen = false, timer = 0, token = 0, glowed = false;
   const pick = (i) => {
     const st = ids[i], my = ++token;
     cur = i;
@@ -550,11 +642,12 @@ function type(el) {
       if (my !== token) return;
       const cp = (tabs[i].dataset.cap || '').split('|'), nm = $('b', tabs[i]).textContent;
       imgs.forEach((im, k) => { im.src = url(st, k); im.alt = 'Экран в стиле «' + nm + '»: ' + (cp[k] || '').toLowerCase(); if (cp[k]) caps[k].textContent = cp[k]; });
-      box.classList.remove('sw'); void box.offsetWidth; box.classList.add('sw');
+      box.classList.remove('sw', 'sty--glow'); void box.offsetWidth; box.classList.add('sw');
+      if (st === 'baza' && !reduce) box.classList.add('sty--glow');
       if (auto) warm(ids[(i + 1) % ids.length]);
     });
   };
-  const tick = () => { clearTimeout(timer); if (auto && seen && !document.hidden) timer = setTimeout(() => { pick((cur + 1) % ids.length); tick(); }, 3000); };
+  const tick = () => { clearTimeout(timer); if (auto && seen && !document.hidden) timer = setTimeout(() => { pick((cur + 1) % ids.length); tick(); }, ids[cur] === 'baza' ? 15000 : 3000); };
   const stop = () => { auto = false; clearTimeout(timer); };
   $('.sty__tabs', box).addEventListener('click', (e) => {
     const t = e.target.closest('.sty__t');
@@ -564,7 +657,14 @@ function type(el) {
   });
   ['pointerdown', 'touchstart', 'wheel'].forEach((t) => view.addEventListener(t, stop, { passive: true }));
   if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && auto) warm(ids[(cur + 1) % ids.length]); tick(); }, { threshold: 0.35 }).observe(view);
+    new IntersectionObserver(([e]) => {
+      seen = e.isIntersecting;
+      box.classList.toggle('sty--off', !seen);
+      // первый показ блока: переливы «Стекла» начинаются с синего, когда блок уже на экране
+      if (seen && !glowed && ids[cur] === 'baza' && !reduce) { glowed = true; box.classList.add('sty--glow'); }
+      if (seen && auto) warm(ids[(cur + 1) % ids.length]);
+      tick();
+    }, { threshold: 0.35 }).observe(view);
   }
   document.addEventListener('visibilitychange', tick);
 })();
