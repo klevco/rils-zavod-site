@@ -261,8 +261,11 @@ function type(el) {
 
 /* ---------- сборка ролика: шесть шагов ----------
    Телефон закреплён обычным sticky, страница листается как обычно: прокрутка не перехватывается.
-   Скрипт смотрит, карточка какого шага дошла до линии, и показывает его слой в телефоне.
-   Плашки выгод копятся у телефона. Без скрипта блок остаётся списком шагов. */
+   Состояние идёт за прокруткой: у каждого шага есть доля от 0 до 1 (насколько он уже вошёл), она
+   считается из положения его карточки и сглаживается по кадрам, поэтому колесо с шагом, тачпад и палец
+   дают одинаково ровный ход. Слои телефона лежат стопкой и проявляются поверх друг друга: экран между
+   шагами не темнеет. Ролик следующего шага подгружается заранее. Меняются только opacity и transform.
+   Без скрипта блок остаётся списком шагов. */
 (function make() {
   const mk = $('#mk');
   if (!mk || !('IntersectionObserver' in window)) return;
@@ -271,38 +274,82 @@ function type(el) {
   mk.classList.add('mk--on');
   const big = matchMedia('(min-width:1024px)');
   const steps = $$('.mk__step', mk), wins = $$('.mk__wins li', mk), vids = $$('video', mk);
-  let n = 0, seen = false, q = 0;
+  const lays = $$('.ml', mk).map((el) => [el, +el.dataset.in]);
+  const txt = $('.ml__txt', mk), wave = $('.ml__wave', mk), tag = $('.mk__tag', mk);
+  const N = steps.length;
+  // A и F: куда прокрутка привела сейчас; a и f: что показано (догоняет по кадрам). Счёт шагов с единицы.
+  const A = new Array(N + 2).fill(0), a = new Array(N + 2).fill(0), F = new Array(N + 2).fill(0), f = new Array(N + 2).fill(0);
+  A[1] = a[1] = 1;
+  let n = 0, seen = false, raf = 0, last = 0, dirty = true;
+  const lim = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
   vids.forEach((v) => v.addEventListener('playing', () => v.parentNode.classList.add('is-playing')));
-  const play = () => vids.forEach((v) => {
-    if (seen && !reduce && +v.dataset.in === n) {
-      if (!v.getAttribute('src')) v.src = v.dataset.src;
-      v.play().catch(() => {});
-    } else v.pause();
+
+  const measure = () => {
+    const vh = innerHeight, line = vh * (big.matches ? 0.56 : 0.62), w = vh * 0.16;
+    const top = steps.map((s) => s.getBoundingClientRect().top);
+    for (let i = 2; i <= N; i++) {
+      const x = lim((line + w / 2 - top[i - 1]) / w);
+      A[i] = reduce ? Math.round(x) : x;
+    }
+    for (let i = 1; i < N; i++) F[i] = lim((line - top[i - 1] - 34) / Math.max(1, top[i] - top[i - 1] - 34));
+  };
+  const paint = () => {
+    for (let i = 1; i <= N; i++) {
+      const v = a[i], nx = i < N ? a[i + 1] : 0, s = steps[i - 1].style, w = wins[i - 1].style;
+      s.opacity = (0.4 + 0.6 * v - 0.38 * nx).toFixed(3);
+      if (i < N) s.setProperty('--f', f[i].toFixed(3));
+      w.opacity = v.toFixed(3);
+      if (!reduce) w.transform = 'translate3d(' + ((v - 1) * 10).toFixed(2) + 'px,0,0)';
+    }
+    lays.forEach(([el, k], j) => {
+      const up = j + 1 < lays.length ? a[lays[j + 1][1]] : 0;
+      el.style.opacity = a[k].toFixed(3);
+      el.style.visibility = a[k] < 0.004 || up > 0.996 ? 'hidden' : 'visible';
+    });
+    txt.style.opacity = (1 - 0.45 * a[3]).toFixed(3);
+    wave.style.opacity = a[3].toFixed(3);
+    tag.style.opacity = a[N].toFixed(3);
+  };
+  const media = () => vids.forEach((v) => {
+    const k = +v.dataset.in, nx = k < N ? a[k + 1] : 0;
+    const vis = seen && !reduce && a[k] > 0.02 && nx < 0.98;
+    // предыдущий шаг уже входит: ролик пора подгрузить, чтобы он не вскакивал с задержкой
+    if (!reduce && seen && (vis || A[k - 1] > 0.01) && !v.getAttribute('src')) { v.preload = 'auto'; v.src = v.dataset.src; }
+    if (vis === v._on) return;
+    v._on = vis;
+    if (vis) v.play().catch(() => {}); else v.pause();
   });
-  const set = (k) => {
+  const mark = () => {
+    let k = 1;
+    for (let i = 2; i <= N; i++) if (A[i] >= 0.5) k = i;
     if (k === n) return;
     n = k;
     mk.dataset.n = k;
     steps.forEach((s, i) => { s.classList.toggle('is-now', i + 1 === k); s.classList.toggle('is-done', i + 1 < k); });
-    wins.forEach((w, i) => w.classList.toggle('is-on', i < k));
-    play();
   };
-  const calc = () => {
-    q = 0;
-    const line = innerHeight * (big.matches ? 0.56 : 0.62);
-    let k = 1;
-    steps.forEach((s, i) => { if (s.getBoundingClientRect().top < line) k = i + 1; });
-    set(k);
+  const frame = (t) => {
+    raf = 0;
+    if (dirty) { measure(); dirty = false; }
+    const dt = last ? Math.min(64, t - last) : 16.7, k = reduce ? 1 : 1 - Math.exp(-dt / 110);
+    let moving = false;
+    for (let i = 1; i <= N; i++) {
+      let d = A[i] - a[i];
+      if (Math.abs(d) > 0.002) { a[i] += d * k; moving = true; } else a[i] = A[i];
+      d = F[i] - f[i];
+      if (Math.abs(d) > 0.002) { f[i] += d * k; moving = true; } else f[i] = F[i];
+    }
+    paint(); media(); mark();
+    if (moving && seen) { last = t; raf = requestAnimationFrame(frame); } else last = 0;
   };
-  const onScroll = () => { if (!q) q = requestAnimationFrame(calc); };
+  const kick = () => { dirty = true; if (!raf) raf = requestAnimationFrame(frame); };
   new IntersectionObserver(([e]) => {
     seen = e.isIntersecting;
     mk.classList.toggle('mk--live', seen);
-    if (seen) { addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); calc(); }
-    else { removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); }
-    play();
+    if (seen) { addEventListener('scroll', kick, { passive: true }); addEventListener('resize', kick); }
+    else { removeEventListener('scroll', kick); removeEventListener('resize', kick); }
+    kick();
   }, { rootMargin: '160px 0px' }).observe(mk);
-  set(1);
+  paint(); mark();
 })();
 
 /* ---------- строка «для …» в заголовке: барабан, старое слово уезжает вверх, новое приезжает снизу ---------- */
