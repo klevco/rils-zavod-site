@@ -909,6 +909,7 @@ html:not(.js) .a{grid-template-rows:1fr}
   .asm__fin p{display:grid}
   .asm__fin b{font-size:clamp(44px,4.4vw,60px);letter-spacing:-.035em}
   .asm__fin span{margin-top:2px;font-size:20px;font-weight:600;color:var(--mut)}
+  .asm__fin small{margin-bottom:4px;font-size:20px;line-height:1.1;font-weight:700;color:#fff}
 }
 @media (min-width:1280px){
   .asm{--phh:min(72vh,600px);--sp:34px;--sy:32px}
