@@ -35,7 +35,12 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
   const root = document.documentElement, outs = $$('.gift__t'), H12 = 432e5;
   let t0 = 0;
-  try { t0 = +localStorage.getItem('rz_gift') || 0; } catch (e) { /* память закрыта: отсчёта нет */ }
+  try {
+    t0 = +localStorage.getItem('rz_gift') || 0;
+    // первый заход: момент поставила строка в <head> на этой же загрузке. На медленной связи до этого места проходит
+    // секунда-две, и отсчёт начинался бы с 11:59:58. Ставим момент заново, когда строку видно: она начинается с 12:00:00.
+    if (t0 && t0 > performance.timeOrigin - 100 && root.classList.contains('gift-on')) { t0 = Date.now(); localStorage.setItem('rz_gift', t0); }
+  } catch (e) { /* память закрыта: отсчёта нет */ }
   const left = () => t0 + H12 - Date.now();
   if (!root.classList.contains('gift-on') || !t0 || left() <= 0 || left() > H12 || !outs.length) {
     root.classList.remove('gift-on');
@@ -52,7 +57,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
       mark(false);
       return;
     }
-    const n = Math.floor(ms / 1000), txt = two(Math.floor(n / 3600)) + ':' + two(Math.floor(n / 60) % 60) + ':' + two(n % 60);
+    const n = Math.ceil(ms / 1000), txt = two(Math.floor(n / 3600)) + ':' + two(Math.floor(n / 60) % 60) + ':' + two(n % 60);
     if (txt === was) return;
     was = txt;
     outs.forEach((el) => { el.textContent = txt; });
@@ -179,7 +184,9 @@ const bus = {}; // общий плеер кнопок «Послушать»: п
     const c = e.target.closest('.strip__c');
     if (!c) return;
     takeOver();
-    if (sound) muteOthers(muteMe);
+    // ролик выбрали нажатием: он идёт целиком и со звуком, остальные плееры молчат
+    if (!sound) ui(true);
+    muteOthers(muteMe);
     load(cards.indexOf(c));
     reveal();
   });
