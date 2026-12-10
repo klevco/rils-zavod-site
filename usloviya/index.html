@@ -67,14 +67,14 @@
 
   <h2>Как платишь</h2>
   <ul>
-    <li>Оплата в Telegram-боте @agents_7bot, одним платежом.</li>
+    <li>Оплата на сайте или в Telegram-боте @agents_7bot, одним платежом.</li>
     <li>Это не подписка. За сам завод каждый месяц ты не платишь.</li>
     <li>Взял «Сам» и захотел «С нами»: доплачиваешь только разницу.</li>
   </ul>
 
   <h2>Как получаешь</h2>
   <ul>
-    <li><b>Сам:</b> архив завода, видео-инструкция и вход в клуб приходят в бот сразу после оплаты.</li>
+    <li><b>Сам:</b> после оплаты на сайте жмёшь «Забрать завод в Telegram», и бот сразу присылает архив, видео-инструкцию и вход в клуб. Оплатил в боте: всё приходит туда же сразу.</li>
     <li><b>С нами:</b> после оплаты договариваемся о созвоне, ставим и настраиваем завод вместе.</li>
     <li><b>Под ключ:</b> порядок работы согласуем после заявки.</li>
   </ul>
@@ -95,7 +95,7 @@
   <p>Индивидуальный предприниматель Клевцов Богдан Андреевич. ИНН&nbsp;504709228944, ОГРНИП&nbsp;323508100059931.</p>
   <p>Почта: <a href="mailto:info@klevc.com">info@klevc.com</a>. Вопросы по оплате и возврату: бот @agents_7bot.</p>
 
-  <div class="usl__cta"><a class="btn btn--main btn--xl" id="buy" href="https://t.me/agents_7bot?start=rz__sajt-sam">Забрать завод за 4&nbsp;900&nbsp;₽</a></div>
+  <div class="usl__cta"><a class="btn btn--main btn--xl" id="buy" href="https://pay.klevc.com/z/sam?s=sajt">Забрать завод за 4&nbsp;900&nbsp;₽</a></div>
 </main>
 
 <footer class="foot wrap usl__foot">
@@ -103,7 +103,7 @@
 </footer>
 
 <script>
-/* Источник: пришли как /usloviya/?s=kanal (или метка помнится с главной): кнопка ведёт в бота с rz__kanal-sam. Без метки остаётся sajt. */
+/* Источник: пришли как /usloviya/?s=kanal (или метка помнится с главной): кнопка ведёт на страницу оплаты с ?s=kanal. Без метки остаётся sajt. */
 (function () {
   var ok = function (v) { return /^[A-Za-z0-9]{1,16}$/.test(v); }, s = '';
   try {
@@ -113,7 +113,7 @@
   } catch (e) { /* хранилище закрыто: работаем без памяти */ }
   if (!ok(s) || s === 'sajt') return;
   var b = document.getElementById('buy'), h = document.getElementById('home');
-  b.href = b.href.replace('rz__sajt-', 'rz__' + s + '-');
+  b.href = b.href.replace(/([?&]s=)sajt$/, '$1' + s);
   h.href = '../?s=' + s;
 })();
 </script>

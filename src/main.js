@@ -7,7 +7,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /* ---------- источник в ссылках на бота ----------
-   Открыли страницу как /?s=kanal: во всех кнопках на бота слово sajt в метке меняется на kanal
+   Открыли страницу как /?s=kanal: во всех кнопках на бота и на страницу оплаты слово sajt в метке меняется на kanal
    (rz__sajt-sam -> rz__kanal-sam, v__scenarij__sajt -> v__scenarij__kanal). Только латиница и цифры,
    до 16 знаков; иначе остаётся sajt. Источник помнится на время визита. */
 (function source() {
@@ -22,6 +22,8 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   $$('a[href*="t.me/agents_7bot?start="]').forEach((a) => {
     a.href = a.href.replace('rz__sajt-', 'rz__' + s + '-').replace('v__scenarij__sajt', 'v__scenarij__' + s);
   });
+  // кнопки покупки ведут на страницу оплаты с той же меткой: pay.klevc.com/z/sam?s=kanal
+  $$('a[href*="pay.klevc.com/z/"]').forEach((a) => { a.href = a.href.replace(/([?&]s=)sajt$/, '$1' + s); });
   // страница условий получает ту же метку: её кнопка ведёт в бота с тем же источником
   $$('a[href$="usloviya/"]').forEach((a) => { a.href = a.getAttribute('href') + '?s=' + s; });
 })();
