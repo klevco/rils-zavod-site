@@ -22,6 +22,8 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   $$('a[href*="t.me/agents_7bot?start="]').forEach((a) => {
     a.href = a.href.replace('rz__sajt-', 'rz__' + s + '-').replace('v__scenarij__sajt', 'v__scenarij__' + s);
   });
+  // страница условий получает ту же метку: её кнопка ведёт в бота с тем же источником
+  $$('a[href$="usloviya/"]').forEach((a) => { a.href = a.getAttribute('href') + '?s=' + s; });
 })();
 
 /* ---------- один звучащий ролик на странице ---------- */

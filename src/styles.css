@@ -343,6 +343,10 @@ html:not(.js) [data-s] *,html:not(.js) [data-s] *::before,html:not(.js) [data-s]
 .ask__t::after{content:"";display:inline-block;width:2px;height:1.05em;margin-left:2px;vertical-align:-.15em;background:var(--y);animation:blink 1s steps(1) infinite}
 .ask__s{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--y);color:var(--dark);box-shadow:0 6px 14px -6px rgba(255,214,10,.7)}
 .who p{margin-top:7px;font-size:15.5px;line-height:1.45;color:var(--mut)}
+.who__reel{display:grid;justify-items:center;gap:10px;padding:6px 0 8px;text-align:center}
+.who .who__cap{margin:0;font-size:16px;line-height:1.25;font-weight:700;color:#fff}
+.who .who__sub{margin:0}
+.who__reel .vp{width:min(42vw,168px,18.5vh)}
 
 /* ---------- 8. сравнение ---------- */
 .cmp{display:grid;gap:12px}
@@ -376,6 +380,8 @@ html:not(.js) [data-s] *,html:not(.js) [data-s] *::before,html:not(.js) [data-s]
 .tier--top::before{display:none}
 .tier--top .tier__tag{color:var(--dark);background:var(--y);box-shadow:none;font-weight:700}
 .need{margin-top:22px;font-size:16px;line-height:1.45;color:#fff}
+.need__l{margin-top:4px;font-size:16px}
+.need__l a{display:inline-block;padding:9px 0;font-weight:600;text-underline-offset:4px;text-decoration-color:rgba(255,255,255,.5)}
 .tier__add{margin:-6px 0 18px;padding:11px 14px;border-radius:14px;font-size:15.5px;line-height:1.3;font-weight:600;color:#fff;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.24)}
 .tier__add b{margin-right:4px;font-weight:800;color:var(--y)}
 
@@ -413,7 +419,7 @@ html:not(.js) .a{grid-template-rows:1fr}
 .cta--c .btn{width:100%;max-width:420px}
 
 /* ---------- подвал ---------- */
-.foot{padding-block:26px calc(96px + env(safe-area-inset-bottom));font-size:13.5px;line-height:1.6;color:var(--low);text-align:center}
+.foot{padding-block:26px calc(96px + env(safe-area-inset-bottom));font-size:15px;line-height:1.6;color:var(--low);text-align:center}
 .foot a{white-space:nowrap;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.3)}
 
 /* ---------- липкая полоса ---------- */
@@ -576,7 +582,11 @@ html:not(.js) .a{grid-template-rows:1fr}
   .guide p{font-size:17px}
   .trusts{grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
   .trusts li{font-size:17px;padding:16px 18px}
-  .who{grid-template-columns:repeat(3,1fr);gap:16px}
+  .who{grid-template-columns:minmax(0,1fr) 290px;gap:16px 28px;align-items:center}
+  .who .card{grid-column:1}
+  .who__reel{grid-column:2;grid-row:1/span 3;padding:0;gap:14px}
+  .who__reel .vp{width:220px}
+  .who .who__cap{white-space:nowrap}
   .hint{margin:-22px 0 34px;display:inline-block;font-size:17px;padding:14px 18px}
   .tiers{gap:16px}
   .tier ul{grid-template-columns:1fr 1fr;column-gap:26px}
@@ -664,12 +674,12 @@ html:not(.js) .a{grid-template-rows:1fr}
   .tier ul{gap:12px;grid-template-columns:1fr}
   .faq{grid-template-columns:1fr 1fr;gap:10px 16px;align-items:start}
   .need{font-size:17px}
+  .need__l{font-size:17px}
   .q h3{font-size:19px}
   .q button{padding:21px 20px 21px 24px}
   .a p{padding:0 24px 22px;font-size:17px}
   .cmp__c{font-size:17.5px}
   .cmp__col--rz .cmp__c{font-size:18.5px}
-  .foot{font-size:14.5px}
   .fin h2{font-size:68px}
 }
 
