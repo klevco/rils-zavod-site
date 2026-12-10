@@ -10,6 +10,18 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 R = "/Users/bogdan/Claude_projects/bogdan_ai_reels"
 RW = R + "/.claude/worktrees/rilsy"
+# Только часть: ONLY=avtor,stat python3 tools/images.py   (части: covers, avtor, logos, stat, og)
+# Только одна обложка: ONLY=covers COVER=sharf python3 tools/images.py
+ONLY = set(filter(None, os.environ.get("ONLY", "").split(",")))
+COVER = os.environ.get("COVER", "")
+SRC = os.environ.get("SRC", "/private/tmp/claude-501/s/153933209741/scratchpad/rz-src")  # та же папка, что у media.sh
+P4 = R + "/.lab/2026-12-10-sajt-3"  # фото автора и скрины статистики от владельца (10.12)
+
+
+def want(part):
+    return not ONLY or part in ONLY
+
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "public", "img")
 os.makedirs(OUT, exist_ok=True)
@@ -26,10 +38,21 @@ COVERS = {
     "rieltor": R + "/.lab/2026-12-09-noch/pokaz/rolik-rieltora/cover.png",
     "nasmork": S3 + "/2026-09-18/14-58-02-cover.png",
     "domashka": S3 + "/2026-09-05/07-49-19-cover.png",
+    "sharf": "video:" + SRC + "/sharf.mp4@6.6",  # кадр из ролика: Серафим на кухне
 }
 
 
 def load(src):
+    if src.startswith("video:"):
+        import subprocess
+        import tempfile
+
+        import imageio_ffmpeg
+
+        path, t = src[6:].rsplit("@", 1)
+        tmp = os.path.join(tempfile.mkdtemp(), "kadr.png")
+        subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-nostdin", "-y", "-v", "error", "-ss", t, "-i", path, "-frames:v", "1", tmp], check=True)
+        return Image.open(tmp).convert("RGB")
     if src.startswith("http"):
         with urllib.request.urlopen(src) as r:
             return Image.open(io.BytesIO(r.read())).convert("RGB")
@@ -49,26 +72,45 @@ def fit(im, w, h):
 
 
 covers = {}
-for name, src in COVERS.items():
-    im = fit(load(src), 1080, 1920)
-    covers[name] = im
-    im.resize((480, 854), Image.LANCZOS).save(os.path.join(OUT, f"c-{name}.webp"), "WEBP", quality=78, method=6)
-    im.resize((240, 427), Image.LANCZOS).save(os.path.join(OUT, f"c-{name}-s.webp"), "WEBP", quality=74, method=6)
-    print("обложка", name)
+if want("covers") or want("og"):
+    for name, src in COVERS.items():
+        if COVER and name != COVER:
+            continue
+        im = fit(load(src), 1080, 1920)
+        covers[name] = im
+        if want("covers"):
+            im.resize((480, 854), Image.LANCZOS).save(os.path.join(OUT, f"c-{name}.webp"), "WEBP", quality=78, method=6)
+            im.resize((240, 427), Image.LANCZOS).save(os.path.join(OUT, f"c-{name}-s.webp"), "WEBP", quality=74, method=6)
+            print("обложка", name)
 
-# фото автора: неподвижный исходник облика, голова и плечи
-src = Image.open(R + "/.lab/2026-11-12-avatarka/work/look-source.png").convert("RGB")
-w, h = src.size  # 1536x2752
-side = int(w * 0.56)
-cx, cy = int(w * 0.5), int(h * 0.30)
-face = src.crop((cx - side // 2, cy - side // 2, cx + side // 2, cy + side // 2))
-face.resize((320, 320), Image.LANCZOS).save(os.path.join(OUT, "bogdan.webp"), "WEBP", quality=80, method=6)
-face.resize((160, 160), Image.LANCZOS).save(os.path.join(OUT, "bogdan-s.webp"), "WEBP", quality=80, method=6)
-print("фото автора")
+# фото автора: настоящие снимки от владельца (аватарка и портрет для блока «два блога»)
+if want("avtor"):
+    face = Image.open(P4 + "/foto/bogdan-kvadrat-640.jpg").convert("RGB")
+    face.resize((320, 320), Image.LANCZOS).save(os.path.join(OUT, "bogdan.webp"), "WEBP", quality=82, method=6)
+    face.resize((160, 160), Image.LANCZOS).save(os.path.join(OUT, "bogdan-s.webp"), "WEBP", quality=82, method=6)
+    port = Image.open(P4 + "/foto/bogdan-portret-1200x1500.jpg").convert("RGB")
+    port.resize((960, 1200), Image.LANCZOS).save(os.path.join(OUT, "bogdan-p.webp"), "WEBP", quality=80, method=6)
+    port.resize((480, 600), Image.LANCZOS).save(os.path.join(OUT, "bogdan-p-s.webp"), "WEBP", quality=80, method=6)
+    print("фото автора")
+
+# скрины статистики Instagram от владельца: карточка для страницы и крупная версия для просмотра
+if want("stat"):
+    k = Image.open(P4 + "/skriny/skrin-03.png").convert("RGB").crop((30, 494, 1290, 1146))  # сводка без шапки «Ваша панель»
+    s6 = Image.open(P4 + "/skriny/skrin-06.jpg").convert("RGB")
+    ImageDraw.Draw(s6).rectangle((1008, 0, 1320, 345), fill=s6.getpixel((1160, 400)))  # обрезанная третья плитка
+    s6 = s6.crop((0, 0, 1240, 895))
+    for name, im in (("klevopus", k), ("serafim", s6)):
+        im.save(os.path.join(OUT, f"st-{name}.webp"), "WEBP", quality=88, method=6)
+        im.resize((im.width // 2, im.height // 2), Image.LANCZOS).save(os.path.join(OUT, f"st-{name}-s.webp"), "WEBP", quality=86, method=6)
+        print("статистика", name, im.size)
 
 # значки нейросетей (из набора проекта)
-for n in ["chatgpt.png", "claude.svg", "gemini.svg"]:
-    shutil.copy(os.path.join(R, "public", "logos", n), os.path.join(OUT, n))
+if want("logos"):
+    for n in ["chatgpt.png", "claude.svg", "gemini.svg"]:
+        shutil.copy(os.path.join(R, "public", "logos", n), os.path.join(OUT, n))
+
+if not want("og"):
+    raise SystemExit
 
 # картинка для ссылки 1200x630: тёмный фон, свет, три телефона с обложками, заголовок
 FONT = R + "/public/frost/SFNS.ttf"

@@ -11,6 +11,7 @@ OUT=$(cd "$(dirname "$0")/.." && pwd)/public/media
 mkdir -p "$OUT" "$SRC"
 S3=https://remotionlambda-eucentral1-ivtm1yiu7y.s3.eu-central-1.amazonaws.com/serafim
 [ -f "$SRC/nasmork.mp4" ] || curl -s -o "$SRC/nasmork.mp4" "$S3/2026-09-18/14-57-47-out.mp4"
+# sharf.mp4: ролик Серафима «Шарф» (27.11), копия готового файла из папки проекта Серафима, кладётся в $SRC руками
 [ -f "$SRC/domashka.mp4" ] || curl -s -o "$SRC/domashka.mp4" "$S3/2026-09-05/07-49-00-out.mp4"
 LIST="
 wifi|$R/.lab/2026-11-17-wifi/wifi-v4.mp4|2.5
@@ -23,6 +24,7 @@ pamyat|$R/.lab/2026-12-09-noch/rilsy/pamyat.mp4|2.5
 nasmork|$SRC/nasmork.mp4|2.5
 domashka|$SRC/domashka.mp4|2.5
 rieltor|$R/.lab/2026-12-09-noch/pokaz/rolik-rieltora/final.mp4|2.5
+sharf|$SRC/sharf.mp4|2.5
 "
 TARGET_KB=${TARGET_KB:-2350}
 echo "$LIST" | while IFS='|' read -r name src poster_t; do

@@ -398,23 +398,42 @@ function type(el) {
   set(1);
 })();
 
-/* ---------- строка «для …» в заголовке: меняется раз в две секунды ---------- */
+/* ---------- строка «для …» в заголовке: барабан, старое слово уезжает вверх, новое приезжает снизу ---------- */
 (function rot() {
-  const box = $('#rot'), el = box && box.firstElementChild;
+  const box = $('#rot'), el = box && $('.rot__w', box), bar = box && $('.rot__b', box);
   if (!el || reduce || !el.animate) return;
-  const words = ['для риелтора', 'для косметолога', 'для врача', 'для юриста', 'для кондитера', 'для твоего дела'];
-  let i = words.length - 1, on = true;
+  const words = (box.dataset.w || '').split('|').filter(Boolean).map((w) => 'для ' + w).concat(el.textContent);
+  const E = 'cubic-bezier(.2,.8,.2,1)';
+  let i = -1, on = true;
   const next = () => {
-    if (!on || document.hidden) { setTimeout(next, 1000); return; }
-    el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-.3em)' }], { duration: 200, easing: 'ease-in' }).onfinish = () => {
-      i = (i + 1) % words.length;
-      el.textContent = words[i];
-      el.animate([{ opacity: 0, transform: 'translateY(.3em)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
-      setTimeout(next, i === words.length - 1 ? 4200 : 2000);
-    };
+    if (!on || document.hidden) { setTimeout(next, 600); return; }
+    i = (i + 1) % words.length;
+    const old = el.cloneNode(true);
+    old.classList.add('rot__w--out');
+    el.parentNode.insertBefore(old, el);
+    el.textContent = words[i];
+    old.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-110%)', opacity: 0 }], { duration: 340, easing: E }).onfinish = () => old.remove();
+    el.animate([{ transform: 'translateY(110%)', opacity: 0.3 }, { transform: 'none', opacity: 1 }], { duration: 400, easing: E });
+    if (bar) bar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 560, easing: E });
+    setTimeout(next, i === words.length - 1 ? 4000 : 1800);
   };
   if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { on = e.isIntersecting; }).observe(box);
-  setTimeout(next, 3200);
+  setTimeout(next, 800);
+})();
+
+/* ---------- скрин статистики крупно ---------- */
+(function zoom() {
+  const d = $('#zoom');
+  if (!d || !d.showModal) return;
+  const img = $('img', d);
+  $$('[data-zoom]').forEach((b) => b.addEventListener('click', () => {
+    img.src = b.dataset.zoom;
+    img.width = b.dataset.w;
+    img.height = b.dataset.h;
+    img.alt = ($('img', b) || {}).alt || '';
+    d.showModal();
+  }));
+  d.addEventListener('click', (e) => { if (!e.target.closest('.zoom__in')) d.close(); });
 })();
 
 /* ---------- цифры ниши: фишка меняет карточку и плитки ---------- */
@@ -474,7 +493,7 @@ function type(el) {
     st.forEach((s, i) => { s.classList.toggle('ok', i < n - 1); s.classList.toggle('now', i === n - 1); });
     gl.forEach((g, i) => g.classList.toggle('now', i === n - 1));
     if (n === 1) { qn.textContent = '1'; count(qn, 1, 7, 800, 2600); }
-    if (n === 3) { cn.textContent = '0'; count(cn, 0, 42, 1900, 200); }
+    if (n === 3) { cn.textContent = '0'; count(cn, 0, 20, 1900, 200); }
     t = setTimeout(() => {
       if (n < 5) { show(n + 1); return; }
       st[4].classList.remove('now'); st[4].classList.add('ok');
@@ -486,7 +505,7 @@ function type(el) {
     delete box.dataset.k;
     st.forEach((s) => { s.classList.add('ok'); s.classList.remove('now'); });
     gl.forEach((g) => g.classList.remove('now'));
-    qn.textContent = '1'; cn.textContent = '42';
+    qn.textContent = '1'; cn.textContent = '20';
   };
   new IntersectionObserver(([e]) => {
     if (e.isIntersecting === on) return;
