@@ -1749,3 +1749,7 @@ html.js .tg.live .tg__m{opacity:1;transform:none}
   .fin__me::before{content:"";position:absolute;inset:-12% -22% 4%;background:radial-gradient(closest-side,rgba(255,186,40,.3),rgba(255,150,30,.1) 58%,transparent);pointer-events:none}
   .fin__me img{position:relative;display:block;width:100%;max-width:none;height:auto;-webkit-mask-image:linear-gradient(#000 74%,transparent 96%);mask-image:linear-gradient(#000 74%,transparent 96%)}
 }
+
+/* ПРАВКИ ПО ВЫКЛАДКЕ 2 (10.12): заголовок на узком телефоне и «чужой хит» в шаге «Тема» */
+@media (max-width:374px){h1{font-size:8.4vw}}
+.ml__hits .hit small{font-size:15px;font-size:max(15px,6.2cqw);line-height:1.1;font-weight:800;letter-spacing:.01em}
