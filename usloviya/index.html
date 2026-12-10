@@ -64,6 +64,7 @@
     <li><b>Под ключ, от 39&nbsp;900&nbsp;₽.</b> Завод под твоё дело настроен нами, твой аватар, первые ролики получаешь готовыми. Цену и состав согласуем после заявки, до оплаты.</li>
     <li>Аватар под ключ к ступени «С нами»: +&nbsp;9&nbsp;900&nbsp;₽. В «Под ключ» входит.</li>
   </ul>
+  <p>Подарок получает тот, кто оплатил в течение 12 часов после первого захода на сайт.</p>
 
   <h2>Как платишь</h2>
   <ul>
@@ -103,18 +104,21 @@
 </footer>
 
 <script>
-/* Источник: пришли как /usloviya/?s=kanal (или метка помнится с главной): кнопка ведёт в бота с rz__kanal-sam. Без метки остаётся sajt. */
+/* Источник: пришли как /usloviya/?s=kanal (или метка помнится с главной): кнопка покупки получает ту же метку. Без метки остаётся sajt.
+   Подарок: пока идут 12 часов с первого захода на сайт (момент лежит в памяти браузера, rz_gift, его ставит главная),
+   к метке добавляется буква p (sajt -> sajtp). Срок вышел или память закрыта: метка без буквы. */
 (function () {
-  var ok = function (v) { return /^[A-Za-z0-9]{1,16}$/.test(v); }, s = '';
+  var ok = function (v) { return /^[A-Za-z0-9]{1,16}$/.test(v); }, s = '', g = false;
   try {
     var q = new URLSearchParams(location.search).get('s') || '';
     if (ok(q)) { s = q; sessionStorage.setItem('rz_s', s); }
     else s = sessionStorage.getItem('rz_s') || '';
   } catch (e) { /* хранилище закрыто: работаем без памяти */ }
-  if (!ok(s) || s === 'sajt') return;
-  var b = document.getElementById('buy'), h = document.getElementById('home');
-  b.href = b.href.replace('rz__sajt-', 'rz__' + s + '-');
-  h.href = '../?s=' + s;
+  try { var t = +localStorage.getItem('rz_gift'), n = Date.now(); g = t > 0 && n >= t && n - t < 432e5; } catch (e) { /* память закрыта: подарка нет */ }
+  if (!ok(s)) s = 'sajt';
+  var b = document.getElementById('buy'), h = document.getElementById('home'), m = s + (g && s.length < 16 ? 'p' : '');
+  b.href = b.getAttribute('href').replace('rz__sajt-', 'rz__' + m + '-').replace(/([?&]s=)sajt$/, '$1' + m);
+  if (s !== 'sajt') h.href = '../?s=' + s;
 })();
 </script>
 </body>

@@ -6,10 +6,14 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-/* ---------- источник в ссылках на бота ----------
-   Открыли страницу как /?s=kanal: во всех кнопках на бота слово sajt в метке меняется на kanal
-   (rz__sajt-sam -> rz__kanal-sam, v__scenarij__sajt -> v__scenarij__kanal). Только латиница и цифры,
-   до 16 знаков; иначе остаётся sajt. Источник помнится на время визита. */
+/* ---------- источник в ссылках покупки и отсчёт с подарком ----------
+   Открыли страницу как /?s=kanal: во всех кнопках на бота и на страницу оплаты слово sajt в метке меняется на kanal
+   (rz__sajt-sam -> rz__kanal-sam, v__scenarij__sajt -> v__scenarij__kanal, ?s=sajt -> ?s=kanal). Только латиница и цифры,
+   до 16 знаков; иначе остаётся sajt. Источник помнится на время визита.
+   Отсчёт с подарком: 12 часов с первого захода. Момент первого захода лежит в памяти браузера (rz_gift), ставит его
+   строка в <head>; заново он не ставится. Пока отсчёт идёт, к источнику в кнопках покупки добавляется буква p
+   (sajt -> sajtp, kanal -> kanalp): по ней потом находим тех, кому обещан подарок. Ссылка на бесплатный сценарий
+   букву не получает. Срок вышел: строка пропадает, ссылки прежние. Память браузера закрыта: отсчёта нет вовсе. */
 (function source() {
   const ok = (v) => /^[A-Za-z0-9]{1,16}$/.test(v);
   let s = '';
@@ -18,12 +22,46 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
     if (ok(q)) { s = q; sessionStorage.setItem('rz_s', s); }
     else s = sessionStorage.getItem('rz_s') || '';
   } catch (e) { /* хранилище закрыто: работаем без памяти */ }
-  if (!ok(s) || s === 'sajt') return;
-  $$('a[href*="t.me/agents_7bot?start="]').forEach((a) => {
-    a.href = a.href.replace('rz__sajt-', 'rz__' + s + '-').replace('v__scenarij__sajt', 'v__scenarij__' + s);
-  });
-  // страница условий получает ту же метку: её кнопка ведёт в бота с тем же источником
-  $$('a[href$="usloviya/"]').forEach((a) => { a.href = a.getAttribute('href') + '?s=' + s; });
+  if (!ok(s)) s = 'sajt';
+  const bot = $$('a[href*="t.me/agents_7bot?start="]'), pay = $$('a[href*="pay.klevc.com/z/"]');
+  const raw = new Map([...bot, ...pay].map((a) => [a, a.getAttribute('href')]));
+  const mark = (gift) => {
+    const m = s + (gift && s.length < 16 ? 'p' : ''); // метка длиннее 16 знаков ботом не читается
+    bot.forEach((a) => { a.href = raw.get(a).replace('rz__sajt-', 'rz__' + m + '-').replace('v__scenarij__sajt', 'v__scenarij__' + s); });
+    pay.forEach((a) => { a.href = raw.get(a).replace(/([?&]s=)sajt$/, '$1' + m); });
+  };
+  // страница условий получает ту же метку: её кнопка ведёт туда же с тем же источником
+  if (s !== 'sajt') $$('a[href$="usloviya/"]').forEach((a) => { a.href = a.getAttribute('href') + '?s=' + s; });
+
+  const root = document.documentElement, outs = $$('.gift__t'), H12 = 432e5;
+  let t0 = 0;
+  try { t0 = +localStorage.getItem('rz_gift') || 0; } catch (e) { /* память закрыта: отсчёта нет */ }
+  const left = () => t0 + H12 - Date.now();
+  if (!root.classList.contains('gift-on') || !t0 || left() <= 0 || left() > H12 || !outs.length) {
+    root.classList.remove('gift-on');
+    mark(false);
+    return;
+  }
+  const two = (n) => String(n).padStart(2, '0');
+  let was = '', id = 0;
+  const tick = () => {
+    const ms = left();
+    if (ms <= 0) { // срок вышел при открытой странице: строка гаснет, место остаётся до перезагрузки
+      clearInterval(id);
+      root.classList.remove('gift-run');
+      mark(false);
+      return;
+    }
+    const n = Math.floor(ms / 1000), txt = two(Math.floor(n / 3600)) + ':' + two(Math.floor(n / 60) % 60) + ':' + two(n % 60);
+    if (txt === was) return;
+    was = txt;
+    outs.forEach((el) => { el.textContent = txt; });
+  };
+  mark(true);
+  tick();
+  root.classList.add('gift-run');
+  id = setInterval(tick, 250);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 })();
 
 /* ---------- один звучащий ролик на странице ---------- */

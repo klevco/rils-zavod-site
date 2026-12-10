@@ -20,7 +20,8 @@
 <meta name="twitter:image" content="__SITE_URL__/img/og.jpg">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" as="image" href="/img/c-wifi.webp" type="image/webp" fetchpriority="high">
-<script>document.documentElement.className='js'</script>
+<script>/* до отрисовки: класс js и отсчёт с подарком. 12 часов с первого захода, момент лежит в памяти браузера (rz_gift) и заново не ставится. Память закрыта: отсчёта нет. */
+(function(d){d.className='js';try{var k='rz_gift',n=Date.now(),t=+localStorage.getItem(k);if(!t){localStorage.setItem(k,n);t=+localStorage.getItem(k)}if(t&&n>=t&&n-t<432e5)d.className='js gift-on'}catch(e){}})(document.documentElement)</script>
 <link rel="stylesheet" href="/src/styles.css">
 
 <!-- СЧЁТЧИКИ И ПИКСЕЛИ: вставлять сюда (Яндекс Метрика, пиксель Meta). Стоит счётчик Cloudflare Web Analytics; та же строка в usloviya/index.html. -->
@@ -38,6 +39,7 @@
   <symbol id="i-plus" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
   <symbol id="i-send" viewBox="0 0 20 20"><path d="M10 15.5v-11m-4.5 4.5L10 4.5 14.5 9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-file" viewBox="0 0 20 20"><path d="M5 2.8h6.2L15.5 7v9.4a.8.8 0 01-.8.8H5a.8.8 0 01-.8-.8V3.6a.8.8 0 01.8-.8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M11 3v4.2h4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.6" y="6.6" width="14.8" height="3.6" rx="1"/><path d="M4.1 10.2v6.1a1.1 1.1 0 0 0 1.1 1.1h9.6a1.1 1.1 0 0 0 1.1-1.1v-6.1M10 6.6v10.8"/><path d="M10 6.6C8.9 3 5.2 2.6 5.3 4.7c.1 1.5 2.5 1.9 4.7 1.9zm0 0c1.1-3.6 4.8-4 4.7-1.9-.1 1.5-2.5 1.9-4.7 1.9z"/></g></symbol>
   <symbol id="i-search" viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M13 13l4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
   <symbol id="i-x" viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
 </svg>
@@ -55,7 +57,7 @@
   </div>
   <div class="cta hero__cta" id="hero-cta">
     <a class="btn btn--main" href="https://t.me/agents_7bot?start=rz__sajt-sam">Забрать завод за 4&nbsp;900&nbsp;₽</a>
-    <div class="pr"><p class="pr__n"><s>6&nbsp;900&nbsp;₽</s><b>4&nbsp;900&nbsp;₽</b><i class="pr__off">−2&nbsp;000&nbsp;₽</i></p><p class="pr__t">Цена запуска<span class="pr__till" hidden></span></p></div>
+    <div class="pr"><p class="pr__n"><s>6&nbsp;900&nbsp;₽</s><b>4&nbsp;900&nbsp;₽</b><i class="pr__off">−2&nbsp;000&nbsp;₽</i></p><p class="pr__t">Цена запуска</p><p class="gift"><svg class="gift__i" width="18" height="18" aria-hidden="true"><use href="#i-gift"/></svg><span>Оплати за <b class="gift__t">00:00:00</b> и&nbsp;получи подарок</span></p></div>
     <p class="tel">Завод работает на компьютере: Mac или Windows. Есть только телефон? <a href="https://t.me/klevopus">Подпишись на мой канал</a>: версию для телефона готовлю.</p>
   </div>
 
@@ -549,7 +551,8 @@
         <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Обновления завода</li>
       </ul>
       <a class="btn btn--main" href="https://t.me/agents_7bot?start=rz__sajt-sam">Забрать завод за 4&nbsp;900&nbsp;₽</a>
-      <p class="tier__note">Цена запуска<span class="pr__till" hidden></span></p>
+      <p class="gift"><svg class="gift__i" width="18" height="18" aria-hidden="true"><use href="#i-gift"/></svg><span>Оплати за <b class="gift__t">00:00:00</b> и&nbsp;получи подарок</span></p>
+      <p class="tier__note">Цена запуска</p>
       <!-- ВЫКЛАДКА 3: кнопка станет оплатой на сайте, сюда встанет вторая строка: <a class="tier__ask" href="…">Сначала спросить бота</a> -->
       <p class="tier__fine">Захочешь помощь: доплатишь разницу до «С нами».</p>
     </article>
@@ -567,6 +570,7 @@
         <li class="tier__plus"><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg><small>По желанию</small>Аватар под ключ, <span class="nb">+ 9&nbsp;900&nbsp;₽</span>: делаем твоего двойника вместе на втором созвоне</li>
       </ul>
       <a class="btn btn--main" href="https://t.me/agents_7bot?start=rz__sajt-snami">Взять с созвоном за 14&nbsp;900&nbsp;₽</a>
+      <p class="gift"><svg class="gift__i" width="18" height="18" aria-hidden="true"><use href="#i-gift"/></svg><span>Оплати за <b class="gift__t">00:00:00</b> и&nbsp;получи подарок</span></p>
       <!-- ВЫКЛАДКА 3: кнопка станет оплатой на сайте, сюда встанет вторая строка: <a class="tier__ask" href="…">Сначала спросить бота</a> -->
     </article>
 
@@ -629,7 +633,7 @@
     <p class="fin__sub">Первый сценарий в первый вечер.</p>
     <div class="cta cta--c" id="final-cta">
       <a class="btn btn--main btn--xl" href="https://t.me/agents_7bot?start=rz__sajt-sam">Забрать завод за 4&nbsp;900&nbsp;₽</a>
-      <div class="pr"><p class="pr__n"><s>6&nbsp;900&nbsp;₽</s><b>4&nbsp;900&nbsp;₽</b><i class="pr__off">−2&nbsp;000&nbsp;₽</i></p><p class="pr__t">Цена запуска<span class="pr__till" hidden></span></p></div>
+      <div class="pr"><p class="pr__n"><s>6&nbsp;900&nbsp;₽</s><b>4&nbsp;900&nbsp;₽</b><i class="pr__off">−2&nbsp;000&nbsp;₽</i></p><p class="pr__t">Цена запуска</p><p class="gift"><svg class="gift__i" width="18" height="18" aria-hidden="true"><use href="#i-gift"/></svg><span>Оплати за <b class="gift__t">00:00:00</b> и&nbsp;получи подарок</span></p></div>
       <p class="fin__alt">Хочешь, чтобы ролики делали за тебя? <a href="https://t.me/agents_7bot?start=rz__sajt-klyuch">Обсудить проект</a></p>
       <a class="lnk" href="https://t.me/agents_7bot?start=v__scenarij__sajt">Сначала бесплатный сценарий под мою нишу</a>
       <span class="fin__me" aria-hidden="true"><img src="/img/bogdan-f.webp" width="760" height="1032" alt="" loading="lazy" decoding="async"></span>
