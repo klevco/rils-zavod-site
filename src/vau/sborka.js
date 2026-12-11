@@ -9,7 +9,8 @@ const out3 = (x) => 1 - Math.pow(1 - x, 3);
 const io3 = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 const bump = (x) => { const c = 2.1; return x <= 0 ? 0 : 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
 const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-const STEPS = 6, HOLD = 0.82; // каждый шаг доигрывает за 82 % своего отрезка, остаток держит кадр
+const STEPS = 6, HOLD = 0.82;
+const SH = 0.76, BADGE = 0.4, WAIT = 1000, FLY = 520; // лист на шаге 4; значок «Готово»: размер, сколько штамп стоит, сколько летит // каждый шаг доигрывает за 82 % своего отрезка, остаток держит кадр
 
 export function init(el) {
   const $ = (s) => el.querySelector(s), $$ = (s) => [...el.querySelectorAll(s)];
@@ -53,6 +54,20 @@ export function init(el) {
   const NUM = 312000;
   let lastNum = '', lastCnt = '', lastK = -1;
 
+  // размеры экрана телефона: где лист стоит по центру и где наверху, куда улетает штамп
+  const scr = $('.vsb__scr');
+  const G = { y0: 0, y1: 0, sh: 0, dx: 0, dy: 0 };
+  const geo = () => {
+    const H = scr.clientHeight, W = scr.clientWidth;
+    G.sh = sheet.offsetHeight;
+    G.y0 = Math.max(H * 0.05, (H - G.sh) / 2 - H * 0.02);
+    G.y1 = H * 0.06;
+    const sw = stamp.offsetWidth * BADGE, sth = stamp.offsetHeight * BADGE, m = W * 0.05;
+    G.dx = (W - m - sw / 2) - W * 0.5;
+    G.dy = (H * 0.075 + sth / 2) - H * 0.83;
+  };
+  let landed = false, fl = 0, landT = 0;
+
   const set = (e, o, t) => { const s = e.style; s.opacity = o < 0.002 ? '0' : o > 0.998 ? '1' : o.toFixed(3); s.visibility = o < 0.002 ? 'hidden' : 'visible'; if (t !== undefined) s.transform = t; };
 
   const paint = (p) => {
@@ -72,9 +87,11 @@ export function init(el) {
     set(pick, kp, 'translate3d(0,' + ((1 - kp) * 40).toFixed(2) + '%,0)');
 
     // 2. Сценарий: лист проявляется, текст печатается
+    // на шагах 2–3 лист крупно по центру экрана, на шаге 4 уезжает вверх и сжимается, освобождая место аватару
     const kd = out3(seg(e[1], 0.04, 0.3)), k4 = out3(seg(e[3], 0, 0.6));
     set(doc, kd);
-    sheet.style.transform = 'translate3d(0,' + ((1 - kd) * 6 - 3 * k4).toFixed(2) + '%,0) scale(' + (1 - 0.07 * k4).toFixed(4) + ')';
+    const sy = G.y0 + (G.y1 - G.y0) * k4 + (1 - kd) * G.sh * 0.06;
+    sheet.style.transform = 'translate3d(0,' + sy.toFixed(1) + 'px,0) scale(' + (1 - (1 - SH) * k4).toFixed(4) + ')';
     const typed = Math.round(N * seg(e[1], 0.16, 0.96));
     // 3. Голос: волна поднимается слева направо, потом бежит курсор и подсвечивает сказанное
     const g = e[2], hd = seg(g, 0.42, 1);
@@ -116,7 +133,9 @@ export function init(el) {
     if (cv !== lastCnt) { lastCnt = cv; cntB.textContent = cv; }
     set(fin, kc);
     cover.style.transform = 'scale(' + (1.1 - 0.1 * kc).toFixed(4) + ')';
-    set(stamp, lim(ks * 4), 'translate3d(-50%,-50%,0) rotate(' + (-15 + 7 * ks).toFixed(2) + 'deg) scale(' + (2.6 - 1.6 * bump(ks)).toFixed(4) + ')');
+    landed = ks >= 1;
+    const f = io3(fl);
+    set(stamp, lim(ks * 4), 'translate3d(calc(-50% + ' + (G.dx * f).toFixed(1) + 'px),calc(-50% + ' + (G.dy * f).toFixed(1) + 'px),0) rotate(' + ((-15 + 7 * ks) * (1 - f)).toFixed(2) + 'deg) scale(' + ((2.6 - 1.6 * bump(ks)) * (1 - (1 - BADGE) * f)).toFixed(4) + ')');
 
     // подпись шага и шкала
     const k = Math.min(STEPS - 1, Math.max(0, Math.floor(p + 0.08)));
@@ -130,10 +149,10 @@ export function init(el) {
   };
 
   // настоящий ролик: подгрузка на подходе к шестому шагу, играет только в готовом кадре и на экране
-  let playing = false;
+  let playing = false, phSeen = false;
   const media = (p) => {
     if (p > 4.4 && !vid.getAttribute('src')) { vid.preload = 'auto'; vid.src = vid.dataset.src; }
-    const want = seen && p > 5 + HOLD * 0.86;
+    const want = seen && phSeen && p > 5 + HOLD * 0.86;
     if (want === playing) return;
     playing = want;
     if (want) vid.play().catch(() => {}); else { vid.pause(); vid.classList.remove('is-on'); }
@@ -152,12 +171,18 @@ export function init(el) {
     const dt = last ? Math.min(64, t - last) : 16.7, k = 1 - Math.exp(-dt / 85);
     const d = P - p;
     p = Math.abs(d) < 0.0008 ? P : p + d * k;
+    // штамп встал: секунду держится, потом улетает значком; улетевший остаётся в углу, пока шаг 6 на месте
+    if (!landed) landT = 0; else if (phSeen && !landT) landT = t;
+    const ft = landed && (fl > 0 || (landT && t - landT >= WAIT)) ? 1 : 0;
+    if (fl !== ft) fl = ft > fl ? Math.min(1, fl + dt / FLY) : Math.max(0, fl - dt / (FLY * 0.7));
     paint(p);
-    if (p !== P && seen) { last = t; raf = requestAnimationFrame(frame); } else last = 0;
+    const busy = p !== P || fl !== ft || (landed && phSeen && ft === 0);
+    if (busy && seen) { last = t; raf = requestAnimationFrame(frame); } else last = 0;
   };
   const go = () => { if (!raf && seen) raf = requestAnimationFrame(frame); };
 
   el.classList.add('vsb--on');
+  geo();
   p = P = aim();
   paint(p);
   new IntersectionObserver(([x]) => {
@@ -165,5 +190,8 @@ export function init(el) {
     if (seen) go(); else { cancelAnimationFrame(raf); raf = 0; last = 0; media(p); }
   }).observe(el);
   addEventListener('scroll', go, { passive: true });
-  addEventListener('resize', go, { passive: true });
+  addEventListener('resize', () => { geo(); go(); }, { passive: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { geo(); paint(p); });
+  // ролик играет, только пока телефон на экране хотя бы наполовину: блок проскроллен дальше конца — пауза, вернулся к шагу 6 — снова идёт
+  new IntersectionObserver(([x]) => { phSeen = x.intersectionRatio >= 0.5; media(p); go(); }, { threshold: [0, 0.5, 1] }).observe($('.vsb__ph'));
 }
