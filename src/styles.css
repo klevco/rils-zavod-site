@@ -1519,3 +1519,12 @@ h1 .l:has(.plate--hero){margin-block:.06em .12em}
 .fin__alt .fin__sc{white-space:nowrap}
 .fin__w{display:none}
 @media (min-width:1024px){.fin__w{display:inline}.fin__n{display:none}}
+/* подвал: соцсети автора одним рядом, значки из линий; над ними строка для тех, у кого только телефон */
+.foot__ph{margin:0 auto 12px;max-width:34ch;color:var(--mut)}
+@media (min-width:768px){.foot__ph{max-width:none}}
+.soc{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 10px;margin:0 0 18px;padding:0;list-style:none}
+.soc a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;color:#fff;font-weight:600;text-decoration:none;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);transition:background .2s,box-shadow .2s}
+.soc svg{flex:none;color:var(--y)}
+@media (hover:hover){.soc a:hover{background:rgba(255,255,255,.11);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}}
+.soc a:focus-visible{outline:2px solid var(--y);outline-offset:3px}
+@media (max-width:479px){.soc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:360px;margin-inline:auto}.soc a{width:100%;flex-direction:column;justify-content:center;gap:5px;min-height:64px;padding:8px 4px;border-radius:16px;font-size:13.5px}}
