@@ -9,7 +9,7 @@ import './chat.css';
 const PAY = 'https://pay.klevc.com/z/sam?s=sajt';
 const BOT = 'https://t.me/agents_7bot?start=rz__sajt-sam';
 const HELLO = 'Привет. Спроси про завод, отвечу сразу.';
-const MAIN = 6; // сколько вопросов показывать сразу
+const MAIN = 6; // сколько вопросов показывать сразу (на телефоне меньше: только те, что входят в окно целиком)
 
 // «спроси ещё» по смыслу: кусок вопроса -> куски вопросов, которые логично задать следом
 const NEXT = [
@@ -109,15 +109,33 @@ export function init(el) {
     '</div>';
   if (el.contains(src)) src.before(root); else el.appendChild(root);
   el.classList.add('vchat-on');
+  const win = root.querySelector('.vchat__win');
   const log = root.querySelector('.vchat__log');
   const st = root.querySelector('.vchat__st');
 
+  // окно растёт вместе с лентой до постоянной высоты и обратно не сжимается (кнопки-вопросы уходят, высота стоит)
+  let minH = 0;
+  const grow = () => {
+    const h = win.offsetHeight;
+    if (h > minH) { minH = h; win.style.minHeight = h + 'px'; }
+    win.classList.toggle('is-full', log.scrollHeight > log.clientHeight + 1);
+  };
+
   // ---------- лента ----------
-  let kb = null, answered = 0, ctaShown = false, busy = false;
+  let kb = null, answered = 0, ctaShown = false, busy = false, lastMe = null;
 
   // лента крутится только внутри окна: страницу не двигаем никогда
-  const scrollTo = (node) => {
-    const top = Math.max(0, Math.min(node.offsetTop - 12, log.scrollHeight - log.clientHeight));
+  // место узла внутри ленты (кнопки сидят в блоке с анимацией, у него своя точка отсчёта)
+  const oy = (n) => { let y = 0; while (n && n !== log) { y += n.offsetTop; n = n.offsetParent; } return y; };
+  const target = (node) => Math.max(0, Math.min(oy(node) - 16, log.scrollHeight - log.clientHeight));
+  // snap: нижний край окна не режет кнопку-вопрос пополам, такая кнопка уходит под край целиком
+  const scrollTo = (node, snap) => {
+    let top = target(node);
+    if (snap) {
+      const edge = top + log.clientHeight - 22;
+      const cut = [...log.querySelectorAll('.vchat__kb .vchat__c')].find((c) => oy(c) < edge && oy(c) + c.offsetHeight > edge);
+      if (cut) top = Math.max(0, top - (edge - oy(cut)) - 4);
+    }
     if (reduce) log.scrollTop = top;
     else log.scrollTo({ top, behavior: 'smooth' });
   };
@@ -127,6 +145,7 @@ export function init(el) {
     d.className = 'vchat__m vchat__m--' + who + (reduce ? '' : ' is-new');
     d.innerHTML = html;
     log.appendChild(d);
+    grow();
     return d;
   };
 
@@ -161,11 +180,11 @@ export function init(el) {
     return anchor;
   }
 
-  const dropKb = () => {
+  const dropKb = (now) => {
     if (!kb) return;
     const old = kb;
     kb = null;
-    if (reduce) { old.remove(); return; }
+    if (reduce || now) { old.remove(); return; }
     old.classList.add('is-gone');
     setTimeout(() => old.remove(), 260);
   };
@@ -182,7 +201,7 @@ export function init(el) {
 
   // клавиатура под последним ответом: mode 'start' (главные), 'next' (по смыслу), 'all' (все)
   function keyboard(mode, last, focus) {
-    dropKb();
+    dropKb(true);
     const box = document.createElement('div');
     box.className = 'vchat__kb' + (reduce ? '' : ' is-new');
     box.setAttribute('role', 'group');
@@ -204,18 +223,34 @@ export function init(el) {
       list = open.concat(shut); // заданные с галочкой уходят в конец
     }
     list.forEach((q) => box.appendChild(chip(q)));
-    if (more) {
+    let moreBtn = null;
+    const addMore = () => {
       const m = document.createElement('button');
       m.type = 'button';
       m.className = 'vchat__c vchat__c--more';
       m.innerHTML = ICON.plus + '<span>' + (mode === 'start' ? 'Ещё вопросы' : 'Все вопросы') + '</span>';
       m.addEventListener('click', (e) => keyboard('all', last, e.detail === 0));
       box.appendChild(m);
-    }
+      moreBtn = m;
+    };
+    if (more) addMore();
     if (mode !== 'next') box.appendChild(link('vchat__c vchat__c--bot', '<span>Другой вопрос: спросить в боте</span>' + ICON.arrow, /t\.me\/agents_7bot\?start=rz__[A-Za-z0-9]+-sam$/, BOT));
     log.appendChild(box);
     kb = box;
-    if (mode === 'all') scrollTo(box);
+    grow();
+    if (mode === 'all') { scrollTo(box, true); }
+    else {
+      // в окне только кнопки, которые входят целиком: лишние вопросы уходят в «Ещё вопросы»
+      const top = lastMe ? target(lastMe) : log.scrollTop;
+      const bottom = () => top + log.clientHeight - 22;
+      let qs = [...box.querySelectorAll('.vchat__c:not(.vchat__c--more):not(.vchat__c--bot)')];
+      while (qs.length > 1 && oy(box) + box.offsetHeight > bottom()) {
+        qs.pop().remove();
+        if (!moreBtn) { addMore(); const b = box.querySelector('.vchat__c--bot'); if (b) box.appendChild(b); }
+        qs = [...box.querySelectorAll('.vchat__c:not(.vchat__c--more):not(.vchat__c--bot)')];
+      }
+      win.classList.toggle('is-full', log.scrollHeight > log.clientHeight + 1);
+    }
     if (focus) { const f = box.querySelector('button'); if (f) f.focus({ preventScroll: true }); }
   }
 
@@ -225,6 +260,7 @@ export function init(el) {
     dropKb();
     const me = msg('me', '<span></span><i class="vchat__tick" aria-hidden="true">' + ICON.tick + '</i>');
     me.firstChild.textContent = q.ask;
+    lastMe = me;
     scrollTo(me);
     q.done = true;
     QS.push(...QS.splice(QS.indexOf(q), 1)); // заданный уходит в конец
@@ -239,22 +275,25 @@ export function init(el) {
       row.className = 'vchat__buy' + (reduce ? '' : ' is-new');
       row.appendChild(link('vchat__pay', '<span>Забрать завод за 4&nbsp;900&nbsp;₽</span>' + ICON.arrow, /pay\.klevc\.com\/z\/sam\?s=/, PAY));
       log.appendChild(row);
+      grow();
     }
     keyboard('next', q, byKey);
-    scrollTo(me);
+    scrollTo(me, true);
     busy = false;
   }
 
+  // приветствие стоит в окне сразу, без ожидания и без пустого тёмного окна
+  const hi = msg('bo', HELLO);
+  hi.classList.remove('is-new');
+
   async function start() {
-    busy = true;
-    await say([HELLO]);
-    if (!reduce) await sleep(500);
+    if (!reduce) await sleep(650);
     // чат сам задаёт главный страх и отвечает: сразу видно, как он работает
     const q0 = QS[0];
-    busy = false;
     await ask(q0);
+    lastMe = log.querySelector('.vchat__m--me');
     keyboard('start', q0);
-    scrollTo(log.querySelector('.vchat__m--me'));
+    scrollTo(lastMe, true);
   }
 
   let started = false;
