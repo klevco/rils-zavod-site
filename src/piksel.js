@@ -58,7 +58,7 @@ if (PIXEL_ID) {
       if (fbp) q.set('fbp', fbp);
       if (fbc) q.set('fbc', fbc);
       const u = 'https://www.facebook.com/tr/?' + q;
-      try { fetch(u, { mode: 'no-cors', keepalive: true, credentials: 'include' }); } catch (e) { new Image().src = u; }
+      try { fetch(u, { mode: 'no-cors', keepalive: true, credentials: 'include' }).catch(() => {}); } catch (e) { new Image().src = u; }
     };
 
     // Нажатие на кнопку покупки или заявки: одно нажатие, одно событие.

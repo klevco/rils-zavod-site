@@ -198,12 +198,15 @@ export function init(el) {
     if (!kb) return;
     const old = kb;
     kb = null;
-    if (reduce || now) { old.remove(); grow(); return; }
-    // кнопки гаснут поверх ленты, но место освобождают сразу: вопрос встаёт на их место, ничего не съезжает потом
+    // пока кнопки уходят, лента на миг короче окна и браузер подрезает её прокрутку: возвращаем прокрутку
+    // на место в том же кадре, иначе лента отскакивает назад
+    const st = log.scrollTop, keep = () => { grow(); if (Math.abs(log.scrollTop - st) > 0.5) log.scrollTop = st; };
     const t = old.offsetTop, l = old.offsetLeft, w = old.offsetWidth;
+    if (reduce || now) { old.remove(); keep(); return; }
+    // кнопки гаснут поверх ленты, но место освобождают сразу: вопрос встаёт на их место, ничего не съезжает потом
     old.classList.add('is-gone');
     old.style.top = t + 'px'; old.style.left = l + 'px'; old.style.width = w + 'px';
-    grow();
+    keep();
     setTimeout(() => old.remove(), 260);
   };
 

@@ -84,7 +84,10 @@
 .vsb--on .vsb__bar{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;width:min(100%,300px)}
 .vsb--on .vsb__bar i{height:4px}
 .vsb--on .vsb__steps{grid-template-areas:"a";justify-items:center;text-align:center}
-.vsb--on .vsb__st{grid-area:a;justify-items:center;opacity:0;transform:translate3d(0,12px,0);transition:opacity .3s,transform .45s var(--ease);pointer-events:none}
+/* текст шага едет только по ходу прокрутки (поручение 17): пройденные ждут выше, следующие ниже;
+   крутим вниз, уходящий уходит вверх, приходящий приходит снизу; крутим вверх, наоборот. Переход 0,25 с */
+.vsb--on .vsb__st{grid-area:a;justify-items:center;opacity:0;transform:translate3d(0,10px,0);transition:opacity .2s linear,transform .25s var(--ease);pointer-events:none}
+.vsb--on .vsb__st.is-done{transform:translate3d(0,-10px,0)}
 .vsb--on .vsb__st.is-now{opacity:1;transform:none;pointer-events:auto}
 .vsb--on .vsb__st .hear{margin-top:2px}
 
@@ -114,4 +117,5 @@
   .vsb--on .vsb__bar b{transform-origin:50% 0;transform:scaleY(var(--s,0))}
   .vsb--on .vsb__steps{justify-items:start;text-align:left}
   .vsb--on .vsb__st{justify-items:start;transform:translate3d(0,16px,0)}
+  .vsb--on .vsb__st.is-done{transform:translate3d(0,-16px,0)}
 }

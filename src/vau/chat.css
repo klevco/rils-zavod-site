@@ -33,6 +33,10 @@
   display:flex;flex-direction:column;gap:8px;padding:16px 14px 18px;
   background:radial-gradient(120% 60% at 0% 100%,rgba(255,138,61,.12),transparent 60%),radial-gradient(90% 50% at 100% 0%,rgba(255,214,10,.06),transparent 60%),radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.2px) 0 0/18px 18px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}
 .vchat__log:focus-visible{outline-offset:-4px}
+/* прокрутка страницы не застревает над чатом (поручение 17): колесо и палец над окном крутят страницу.
+   Ленту чат листает сам; историю человек листает, когда нажал в окно (лента в фокусе) */
+.vchat__log{scrollbar-gutter:stable}
+.vchat__log:not(:focus){overflow-y:hidden}
 /* окно стоит в своей высоте сразу; распорка в конце ленты держит место, чтобы вопрос вставал наверх окна одной прокруткой, а ответ дописывался ниже без новых прокруток */
 .vchat__pad{flex:none;height:0;margin-top:-8px;pointer-events:none}
 .vchat__kb.is-gone{position:absolute;pointer-events:none}

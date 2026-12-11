@@ -147,8 +147,9 @@ export function init(el) {
     lays[1].show = w > 0.001 && kc < 0.999;
     lays[2].show = kt > 0.001 && kc < 0.999;
 
-    // подпись шага и шкала
-    const k = Math.min(STEPS - 1, Math.max(0, Math.floor(p + 0.08)));
+    // подпись шага и шкала. Шаг считаем по самой прокрутке (P), а не по догоняющему p:
+    // иначе текст менялся с опозданием, уже после остановки руки (поручение 17)
+    const k = Math.min(STEPS - 1, Math.max(0, Math.floor(P + 0.08)));
     if (k !== lastK) {
       lastK = k;
       el.dataset.k = k + 1;
