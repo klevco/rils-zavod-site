@@ -498,28 +498,31 @@ function type(el) {
   paint(); mark();
 })();
 
-/* ---------- строка «для …» в заголовке: барабан, старое слово уезжает вверх, новое приезжает снизу ---------- */
+/* ---------- строка «для …» в заголовке: барабан, старое слово уезжает вверх, новое въезжает снизу ----------
+   Оба слова едут одновременно и непрозрачными: пустого места между словами нет. Конечное состояние задаёт CSS
+   (новое слово стоит на месте без всяких классов), анимаций с заливкой и отмены нет: раньше уехавшее слово
+   держалось невидимым заливкой анимации, и браузер мог оставить его невидимым и после смены (слово мигало). */
 (function rot() {
-  const box = $('#rot'), el = box && $('.rot__w', box), bar = box && $('.rot__b', box);
-  if (!el || reduce || !el.animate) return;
-  const words = (box.dataset.w || '').split('|').filter(Boolean).map((w) => 'для ' + w).concat(el.textContent);
-  const E = 'cubic-bezier(.2,.8,.2,1)';
-  let i = -1, on = true;
+  const box = $('#rot'), first = box && $('.rot__w', box), wrap = box && $('.rot__in', box);
+  if (!first || reduce) return;
+  const words = (box.dataset.w || '').split('|').filter(Boolean).map((w) => 'для ' + w).concat(first.textContent);
+  let i = -1, on = true, cur = first;
   const next = () => {
     if (!on || document.hidden) { setTimeout(next, 600); return; }
     i = (i + 1) % words.length;
-    const out = el.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-100%)', opacity: 0 }], { duration: 260, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' });
-    if (bar) bar.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: 260, easing: E, fill: 'forwards' });
-    out.onfinish = () => {
-      el.textContent = words[i];
-      out.cancel();
-      el.animate([{ transform: 'translateY(100%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: E, fill: 'backwards' });
-      if (bar) bar.getAnimations().forEach((a) => a.cancel()), bar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 520, delay: 120, easing: E, fill: 'backwards' });
-      setTimeout(next, i === words.length - 1 ? 4000 : 1800);
-    };
+    const old = cur, nw = document.createElement('span');
+    nw.className = 'rot__w is-pre';
+    nw.textContent = words[i];
+    old.classList.add('is-out');
+    wrap.insertBefore(nw, old);
+    void nw.offsetWidth;
+    nw.classList.remove('is-pre');
+    cur = nw;
+    setTimeout(() => old.remove(), 450);
+    setTimeout(next, i === words.length - 1 ? 4000 : 2000);
   };
   if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { on = e.isIntersecting; }).observe(box);
-  setTimeout(next, 800);
+  setTimeout(next, 1200);
 })();
 
 /* ---------- скрин статистики крупно ---------- */
@@ -757,7 +760,7 @@ function type(el) {
     warm(st).then(() => {
       if (my !== token) return;
       const cp = (tabs[i].dataset.cap || '').split('|'), nm = $('b', tabs[i]).textContent;
-      imgs.forEach((im, k) => { im.src = url(st, k); im.alt = 'Экран в стиле «' + nm + '»: ' + (cp[k] || '').toLowerCase(); if (cp[k]) caps[k].textContent = cp[k]; });
+      imgs.forEach((im, k) => { im.src = url(st, k); im.alt = 'Экран в стиле «' + nm + '»: ' + (cp[k] || '').toLowerCase(); if (cp[k] && caps[k]) caps[k].textContent = cp[k]; });
       box.classList.remove('sw'); void box.offsetWidth; box.classList.add('sw');
       vids.forEach((v, k) => setv(v, vurl(st, k)));
       if (auto) warm(ids[(i + 1) % ids.length]);
