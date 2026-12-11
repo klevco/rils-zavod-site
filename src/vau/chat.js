@@ -112,21 +112,36 @@ export function init(el) {
   const log = root.querySelector('.vchat__log');
   const st = root.querySelector('.vchat__st');
 
-  // окно растёт вместе с лентой до постоянной высоты и обратно не сжимается (кнопки-вопросы уходят, высота стоит)
-  let minH = 0;
+  // окно стоит в конечной высоте с первого кадра (высота в стилях) и страницу не толкает.
+  // Распорка pad в конце ленты: её высота добирает ровно столько, чтобы последний вопрос мог встать наверх окна.
+  // Новое сообщение съедает распорку, общая высота ленты не меняется, поэтому стоящие сообщения не прыгают.
+  const pad = document.createElement('i');
+  pad.className = 'vchat__pad';
+  pad.setAttribute('aria-hidden', 'true');
+  log.appendChild(pad);
+  let padH = 0;
   const grow = () => {
-    const h = win.offsetHeight;
-    if (h > minH) { minH = h; win.style.minHeight = h + 'px'; }
+    let h = 0;
+    if (head) {
+      const end = pad.offsetTop + parseFloat(getComputedStyle(log).paddingBottom);
+      h = Math.max(0, Math.ceil(edge(head) + log.clientHeight - end));
+    }
+    if (h !== padH) { padH = h; pad.style.height = h + 'px'; }
     win.classList.toggle('is-full', log.scrollHeight > log.clientHeight + 1);
   };
+  const put = (node) => { log.insertBefore(node, pad); grow(); };
 
   // ---------- лента ----------
-  let kb = null, answered = 0, ctaShown = false, busy = false, lastMe = null;
+  let kb = null, answered = 0, ctaShown = false, busy = false;
+  // head: сообщение, которое стоит наверху окна, пока идёт ответ (вопрос; у первого вопроса приветствие)
+  let head = null;
 
   // лента крутится только внутри окна: страницу не двигаем никогда
   // место узла внутри ленты (кнопки сидят в блоке с анимацией, у него своя точка отсчёта)
   const oy = (n) => { let y = 0; while (n && n !== log) { y += n.offsetTop; n = n.offsetParent; } return y; };
-  const target = (node) => Math.max(0, Math.min(oy(node) - 16, log.scrollHeight - log.clientHeight));
+  // верх окна для узла: 16 px воздуха над ним; приветствие стоит у самого верха ленты
+  const edge = (node) => (node === log.firstElementChild ? 0 : Math.max(0, oy(node) - 16));
+  const target = (node) => Math.max(0, Math.min(edge(node), log.scrollHeight - log.clientHeight));
   // snap: нижний край окна не режет кнопку-вопрос пополам, такая кнопка уходит под край целиком
   const scrollTo = (node, snap) => {
     let top = target(node);
@@ -143,8 +158,7 @@ export function init(el) {
     const d = document.createElement('div');
     d.className = 'vchat__m vchat__m--' + who + (reduce ? '' : ' is-new');
     d.innerHTML = html;
-    log.appendChild(d);
-    grow();
+    put(d);
     return d;
   };
 
@@ -170,6 +184,7 @@ export function init(el) {
       if (dots) scrollTo(anchor || dots);
       await sleep(k ? pause(parts[k]) * 0.6 : pause(parts[k]));
       await seen();
+      // точки уходят, на их месте встаёт текст: распорка пересчитывается в том же кадре, прокрутки нет
       if (dots) dots.remove();
       const m = msg('bo', parts[k]);
       if (!anchor) anchor = m;
@@ -183,8 +198,12 @@ export function init(el) {
     if (!kb) return;
     const old = kb;
     kb = null;
-    if (reduce || now) { old.remove(); return; }
+    if (reduce || now) { old.remove(); grow(); return; }
+    // кнопки гаснут поверх ленты, но место освобождают сразу: вопрос встаёт на их место, ничего не съезжает потом
+    const t = old.offsetTop, l = old.offsetLeft, w = old.offsetWidth;
     old.classList.add('is-gone');
+    old.style.top = t + 'px'; old.style.left = l + 'px'; old.style.width = w + 'px';
+    grow();
     setTimeout(() => old.remove(), 260);
   };
 
@@ -234,13 +253,12 @@ export function init(el) {
     };
     if (more) addMore();
     if (mode !== 'next') box.appendChild(link('vchat__c vchat__c--bot', '<span>Другой вопрос: спросить в боте</span>' + ICON.arrow, /t\.me\/agents_7bot\?start=rz__[A-Za-z0-9]+-sam$/, BOT));
-    log.appendChild(box);
+    put(box);
     kb = box;
-    grow();
     if (mode === 'all') { scrollTo(box, true); }
     else {
       // в окне только кнопки, которые входят целиком: лишние вопросы уходят в «Ещё вопросы»
-      const top = lastMe ? target(lastMe) : log.scrollTop;
+      const top = head ? target(head) : log.scrollTop;
       const bottom = () => top + log.clientHeight - 22;
       let qs = [...box.querySelectorAll('.vchat__c:not(.vchat__c--more):not(.vchat__c--bot)')];
       while (qs.length > 1 && oy(box) + box.offsetHeight > bottom()) {
@@ -248,24 +266,25 @@ export function init(el) {
         if (!moreBtn) { addMore(); const b = box.querySelector('.vchat__c--bot'); if (b) box.appendChild(b); }
         qs = [...box.querySelectorAll('.vchat__c:not(.vchat__c--more):not(.vchat__c--bot)')];
       }
-      win.classList.toggle('is-full', log.scrollHeight > log.clientHeight + 1);
+      grow();
     }
     if (focus) { const f = box.querySelector('button'); if (f) f.focus({ preventScroll: true }); }
   }
 
-  async function ask(q, byKey) {
+  async function ask(q, byKey, first) {
     if (busy) return;
     busy = true;
     dropKb();
     const me = msg('me', '<span></span><i class="vchat__tick" aria-hidden="true">' + ICON.tick + '</i>');
     me.firstChild.textContent = q.ask;
-    lastMe = me;
-    scrollTo(me);
+    head = first ? hi : me;
+    grow();
+    scrollTo(head);
     q.done = true;
     QS.push(...QS.splice(QS.indexOf(q), 1)); // заданный уходит в конец
     if (!reduce) await sleep(260);
     me.classList.add('is-read'); // две галочки: прочитано
-    await say(q.parts, me);
+    await say(q.parts, head);
     answered++;
     if (answered === 2 && !ctaShown) {
       ctaShown = true;
@@ -273,11 +292,10 @@ export function init(el) {
       const row = document.createElement('div');
       row.className = 'vchat__buy' + (reduce ? '' : ' is-new');
       row.appendChild(link('vchat__pay', '<span>Забрать завод за 4&nbsp;900&nbsp;₽</span>' + ICON.arrow, /pay\.klevc\.com\/z\/sam\?s=/, PAY));
-      log.appendChild(row);
-      grow();
+      put(row);
     }
     keyboard('next', q, byKey);
-    scrollTo(me, true);
+    scrollTo(head, true);
     busy = false;
   }
 
@@ -289,10 +307,9 @@ export function init(el) {
     if (!reduce) await sleep(650);
     // чат сам задаёт главный страх и отвечает: сразу видно, как он работает
     const q0 = QS[0];
-    await ask(q0);
-    lastMe = log.querySelector('.vchat__m--me');
+    await ask(q0, false, true);
     keyboard('start', q0);
-    scrollTo(lastMe, true);
+    scrollTo(head, true);
   }
 
   let started = false;

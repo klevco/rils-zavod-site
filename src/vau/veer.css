@@ -1,0 +1,34 @@
+/* Веер роликов поверх ленты #strip первого экрана (src/vau/veer.js). Ролики стоят друг за другом в одной точке,
+   раздвигает их скрипт. Стили висят на .js #strip, а не на классе скрипта: место и раскладка веера заданы с первого
+   кадра (файл подключён сразу с main.js), поэтому первый экран не прыгает и обложки не вспыхивают, пока грузится скрипт.
+   Без анимаций всё это не действует: остаётся обычная лента. */
+@media (prefers-reduced-motion:no-preference){
+  .demo{--vc:128px}
+  .js #strip{position:relative;display:block;height:calc(var(--vc)*16/9 + 37px);padding:0;overflow:hidden;overflow:clip;scroll-snap-type:none;touch-action:pan-y;
+    perspective:1000px;user-select:none;-webkit-user-select:none;cursor:grab;
+    -webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+  .js #strip.is-drag{cursor:grabbing}
+  .js #strip .strip__c{position:absolute;left:50%;top:6px;width:var(--vc);margin-left:calc(var(--vc)/-2);transform-origin:50% 45%;will-change:transform;-webkit-user-drag:none}
+  .js #strip .strip__c img{transition:none;pointer-events:none;-webkit-user-drag:none;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 22px 34px -18px rgba(0,0,0,.9)}
+  .js #strip .strip__t{text-align:center;justify-items:center}
+  /* ролик в центре: жёлтое кольцо сайта (до запуска скрипта центр у ролика .is-on) */
+  .js #strip:not(.vveer) .strip__c.is-on img,.js #strip .strip__c.is-mid img{box-shadow:0 0 0 2.5px var(--y),0 0 22px rgba(255,214,10,.42),0 26px 40px -20px rgba(0,0,0,.9)}
+  .js #strip .strip__c.is-mid .strip__t b{color:#fff}
+  .js #strip .strip__c:focus-visible{outline:none}
+  .js #strip .strip__c:focus-visible img{box-shadow:0 0 0 3px #fff}
+
+  /* раскладка до запуска скрипта: та же, что скрипт ставит для первого ролика в центре */
+  .js #strip:not(.vveer) .strip__c{z-index:60}
+  .js #strip:not(.vveer) .strip__c:nth-child(n+2) .strip__t{opacity:0}
+  .js #strip:not(.vveer) .strip__c:nth-child(2){z-index:48;transform:translate3d(calc(var(--vc)*.74),0,0) rotateY(-22deg) scale(.85)}
+  .js #strip:not(.vveer) .strip__c:nth-child(3){z-index:36;transform:translate3d(calc(var(--vc)*1.21),0,0) rotateY(-30.8deg) scale(.7)}
+  .js #strip:not(.vveer) .strip__c:nth-child(4){z-index:24;transform:translate3d(calc(var(--vc)*1.68),0,0) rotateY(-30.8deg) scale(.55)}
+  .js #strip:not(.vveer) .strip__c:nth-child(5){z-index:12;transform:translate3d(calc(var(--vc)*2.15),0,0) rotateY(-30.8deg) scale(.55);opacity:.1}
+  .js #strip:not(.vveer) .strip__c:nth-child(2) img{opacity:.76}
+  .js #strip:not(.vveer) .strip__c:nth-child(n+3) img{opacity:.52}
+  .js #strip:not(.vveer) .strip__c:nth-child(n+6){visibility:hidden}
+  .js #strip:not(.vveer) .strip__c:nth-child(n+8){display:none}
+
+  @media (min-width:768px){.demo{--vc:136px}}
+  @media (min-width:1024px){.demo{--vc:128px}}
+}

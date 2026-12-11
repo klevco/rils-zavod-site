@@ -1555,3 +1555,13 @@ h1 .l:has(.plate--hero){margin-block:.06em .12em}
 .js .fin#final{padding-top:232px}
 .js #final .belt{display:none}
 @media (min-width:1024px){.js .fin#final{padding-top:300px}}
+
+/* поручение 17: веер роликов под телефоном (src/vau/veer.css). Телефон на широком экране уменьшается по высоте окна,
+   чтобы телефон, подпись и веер с центральным роликом входили в первый экран (1244×800, 1440×900). Без анимаций всё как было. */
+@media (prefers-reduced-motion:no-preference) and (min-width:1024px){
+  .demo{grid-template-columns:minmax(0,1fr)}
+  .demo{--sw:clamp(200px,calc((100svh - 80px - 43px - (var(--vc) * 16 / 9 + 37px)) / 1.712),258px)}
+}
+@media (prefers-reduced-motion:no-preference) and (min-width:1200px){
+  .demo{--sw:clamp(200px,calc((100svh - 80px - 43px - (var(--vc) * 16 / 9 + 37px)) / 1.712),280px)}
+}

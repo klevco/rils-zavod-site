@@ -1,6 +1,8 @@
 // Рилс-завод: поведение страницы. Без внешних библиотек.
 // Движение сцен живёт в CSS: скрипт только включает его, когда сцена на экране, и ведёт ролики.
 import { init as sborka } from './vau/sborka.js';
+import { init as veer } from './vau/veer.js';
+import { init as chat } from './vau/chat.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, r = document) => r.querySelector(s);
@@ -87,6 +89,8 @@ const bus = {}; // общий плеер кнопок «Послушать»: п
    Один телефон, под ним лента карточек. Пока человек ничего не трогал, немые отрывки сменяются сами
    раз в 5,2 секунды, пока телефон на экране. После первого касания карточки или
    кнопки звука ролик идёт целиком, потом следующий. Звук: одна кнопка, правил выбора она не меняет. */
+// веер роликов под телефоном: включается сразу, до логики телефона (место и раскладка заданы стилями с первого кадра)
+veer(document.getElementById('strip'));
 (function show() {
   const box = $('#show');
   if (!box) return;
@@ -145,6 +149,8 @@ const bus = {}; // общий плеер кнопок «Послушать»: п
   };
 
   const center = (c) => {
+    // веер (src/vau/veer.js): автосмена и выбор ролика доводят его пружиной до активного ролика
+    if (strip._veer) { strip._veer.to(cards.indexOf(c)); return; }
     if (touched && !user) return; // человек листает ленту сам: не выдёргиваем её из-под пальца
     if (strip.scrollWidth <= strip.clientWidth) return;
     strip.scrollTo({ left: c.offsetLeft - (strip.clientWidth - c.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
@@ -203,6 +209,13 @@ const bus = {}; // общий плеер кнопок «Послушать»: п
     reveal();
   });
   ['pointerdown', 'wheel', 'touchstart'].forEach((t) => strip.addEventListener(t, () => { touched = true; }, { passive: true }));
+  // человек сам долистал веер до ролика: это его выбор, ролик идёт в телефоне целиком; звук не включаем без нажатия
+  strip.addEventListener('veer', (e) => {
+    const i = cards.indexOf(e.detail);
+    if (i < 0 || (user && i === cur)) return;
+    takeOver();
+    load(i);
+  });
 
   function setSound(on) {
     ui(on);
@@ -362,8 +375,11 @@ function type(el) {
    Табло слова ниши, числа-барабаны, огонёк по воронке, свет на ступенях, сборка ролика, чат вместо вопросов.
    Без скрипта и без IntersectionObserver блоки остаются как в разметке: слово, готовые числа, список шагов, вопросы.
    Сборка ролика подключается сразу: она задаёт блоку высоту на шесть шагов прокрутки, и если сделать это на подходе,
-   страница выше экрана вытягивается на тысячи пикселей и прокрутка вверх (в Safari без «якоря» прокрутки) прыгает. */
+   страница выше экрана вытягивается на тысячи пикселей и прокрутка вверх (в Safari без «якоря» прокрутки) прыгает.
+   Чат вопросов тоже сразу (поручение 17): список вопросов и окно чата разной высоты, и при подгрузке на подходе
+   блок «Вопросы» вырастал на 230 px на телефоне. Разговор чат начинает сам, когда окно на экране. */
 sborka(document.getElementById('vsb'));
+if ('IntersectionObserver' in window) chat(document.getElementById('voprosy'));
 (function vau() {
   if (!('IntersectionObserver' in window)) return;
   const load = (sel, mod) => {
@@ -380,7 +396,6 @@ sborka(document.getElementById('vsb'));
   load('#avtor .card:first-child .stats .num, #avtor .card:first-child .stt__h .num, #vnutri .big6 .big b', () => import('./vau/schet.js'));
   load('#voronka .fn', () => import('./vau/ogonek.js'));
   load('#stupeni .tiers', () => import('./vau/svet.js'));
-  load('#voprosy', () => import('./vau/chat.js'));
   load('#final', () => import('./vau/stena.js'));
 })();
 
