@@ -25,13 +25,17 @@ export function init(el) {
     '<span class="vrb__pv" aria-hidden="true"></span>' +
     '<span class="vrb__sp" aria-hidden="true">' + sparks + '</span>' +
     '</button><p class="vrb__hint" aria-hidden="true">Потяни рычаг</p>';
-  inn.insertBefore(ctl, cta);
   const sw = ctl.querySelector('.vrb__sw'), arm = ctl.querySelector('.vrb__arm');
 
+  // рычаг и кнопка оплаты стоят вместе: на телефоне рычаг над кнопкой, на большом экране слева от неё в один ряд,
+  // чтобы заголовок, рычаг и кнопка с ценой помещались в один экран и было видно, как кнопка загорается
+  const duo = document.createElement('div');
+  duo.className = 'vrb__duo';
+  btn.parentNode.insertBefore(duo, btn);
   // кнопка оплаты: та же ссылка, вокруг неё только свет и кольцо
   const bw = document.createElement('span');
   bw.className = 'vrb__bw';
-  btn.parentNode.insertBefore(bw, btn);
+  duo.append(ctl, bw);
   bw.appendChild(btn);
   bw.insertAdjacentHTML('afterbegin', '<i class="vrb__bglow" aria-hidden="true"></i>');
   bw.insertAdjacentHTML('beforeend', '<i class="vrb__ring" aria-hidden="true"></i>');
@@ -47,7 +51,8 @@ export function init(el) {
   el.classList.add('vrb');
 
   // лента едет из JS: разгоняется с нуля, как запущенный конвейер, и стоит, когда блок не на экране
-  let x = 0, v = 0, V = 0, half = 0, raf = 0, last = 0, vis = false, on = false;
+  let x = 0, v = 0, V = 0, half = 0, raf = 0, last = 0, vis = false, on = false, auto = 0, touched = false;
+  const WAIT = 4000; // рычаг на экране 4 секунды и его не тронули: завод включается сам, с теми же искрами и светом
   const geo = () => { if (row) { half = row.scrollWidth / 2; V = half / 34; } };
   const tick = (t) => {
     raf = 0;
@@ -66,6 +71,7 @@ export function init(el) {
   const turnOn = (instant) => {
     if (on) return;
     on = true;
+    clearTimeout(auto);
     sw.setAttribute('aria-checked', 'true');
     sw.setAttribute('aria-label', 'Завод включён');
     sw.classList.add('is-on');
@@ -89,6 +95,7 @@ export function init(el) {
       if (Math.abs(dx) < 6) return;
       if (Math.abs(dy) > Math.abs(dx)) { drag = null; return; }
       drag.moved = true;
+      clearTimeout(auto); touched = true; // взялся за рычаг: включает сам, без автомата
       try { sw.setPointerCapture(e.pointerId); } catch (_) {}
       sw.classList.add('is-drag');
     }
@@ -118,5 +125,9 @@ export function init(el) {
     el.classList.toggle('is-vis', vis);
     if (vis) run(); else { cancelAnimationFrame(raf); raf = 0; last = 0; }
   }).observe(el);
+  new IntersectionObserver(([x3]) => {
+    clearTimeout(auto);
+    if (!on && !touched && x3.intersectionRatio >= 0.9) auto = setTimeout(() => { if (!drag) turnOn(false); }, WAIT);
+  }, { threshold: [0, 0.9] }).observe(duo);
   addEventListener('resize', geo, { passive: true });
 }

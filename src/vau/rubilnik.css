@@ -13,8 +13,10 @@
 .vrb .btn--main::after{opacity:0;animation:none}
 .vrb__dim{position:absolute;inset:0;background:rgba(10,8,7,.2);pointer-events:none;transition:opacity .6s .45s}
 
+/* рычаг и кнопка вместе: на телефоне рычаг над кнопкой */
+.vrb__duo{position:relative;display:grid;justify-items:center;gap:16px;width:100%}
 /* рычаг */
-.vrb__ctl{display:grid;justify-items:center;margin-top:24px}
+.vrb__ctl{display:grid;justify-items:center}
 .vrb__sw{--r:93px;--kn:46px;--rod:78px;position:relative;display:block;width:240px;height:150px;padding:0;border:0;border-radius:30px;background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.025));box-shadow:inset 0 0 0 1px rgba(255,255,255,.15),0 24px 44px -22px rgba(0,0,0,.85);color:#fff;font:inherit;cursor:grab;touch-action:pan-y;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 .vrb__sw::after{content:"";position:absolute;inset:-1px;border-radius:inherit;box-shadow:inset 0 0 0 1.5px rgba(255,214,10,.75),0 0 34px -6px rgba(255,214,10,.55);opacity:0;transition:opacity .5s .1s;pointer-events:none}
 .vrb__sw:focus-visible{outline:3px solid var(--y);outline-offset:4px}
@@ -72,13 +74,20 @@
 .vrb--now *,.vrb--now *::after,.vrb--now *::before{transition:none!important;animation:none!important}
 
 @media (min-width:1024px){
-  .vrb__ctl{margin-top:34px}
-  .vrb__sw{--r:116px;--kn:56px;--rod:96px;width:300px;height:184px;border-radius:36px}
-  .vrb__lb{bottom:16px;font-size:16px}
-  .vrb__lb--off{left:26px}
-  .vrb__lb--on{right:28px}
-  .vrb__pv{width:36px;height:36px;margin:-18px 0 0 -18px}
-  .vrb__rod{left:-6px;width:12px;border-radius:6px}
-  .vrb__rail{bottom:20px}
+  /* большой экран: кнопка на своём месте по центру, рычаг слева от неё в том же ряду; лента чуть ниже ростом,
+     чтобы лента, заголовок, рычаг и кнопка с ценой входили в экран 768 */
+  .vrb .belt{padding-block:20px 30px}
+  .vrb .belt img{width:150px;border-radius:18px}
+  .vrb__duo{display:block;width:100%}
+  .vrb__ctl{position:absolute;right:calc(100% + 30px);top:50%;transform:translate3d(0,-50%,0)}
+  .vrb__sw{--r:72px;--kn:38px;--rod:58px;width:190px;height:116px;border-radius:26px}
+  .vrb__lb{bottom:10px;font-size:15px}
+  .vrb__lb--off{left:18px}
+  .vrb__lb--on{right:20px}
+  .vrb__led{top:12px;right:14px}
+  .vrb__pv{width:26px;height:26px;margin:-13px 0 0 -13px}
+  .vrb__rod{left:-5px;width:10px;border-radius:5px}
+  .vrb__hint{position:absolute;left:0;right:0;top:100%;margin-top:8px;white-space:nowrap}
+  .vrb__rail{bottom:12px}
   .vrb__bglow{inset:-22px -34px}
 }
