@@ -1,0 +1,14 @@
+/* Число-барабан. Лента из <i>: правила сайта для span (кегль подписей) её не задевают.
+   Кегль, начертание и разрядка наследуются от самого числа. Градиент текста числа (.num, .big6 b) переносится
+   на каждую цифру: у колонок свой слой. Строка ленты высотой 1em, как строка числа (line-height:1): высота не прыгает. */
+.vsch{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:#fff}
+.vsch i{font-style:normal;font-size:inherit;font-weight:inherit;letter-spacing:inherit}
+.vsch .vsch__sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.vsch .vsch__v{display:inline-flex;align-items:flex-start;white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1;vertical-align:top}
+.vsch .vsch__c{position:relative;display:inline-block;height:1em;overflow:hidden;overflow:clip}
+.vsch .vsch__r{display:block;transition:transform 1.9s cubic-bezier(.12,.86,.22,1);will-change:transform}
+.vsch .vsch__r i,.vsch .vsch__s{display:block;height:1em;line-height:1;text-align:center;
+  background:linear-gradient(180deg,#fff 30%,#ffd9a8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.vsch .vsch__s{display:inline-block}
+/* пока крутится: края колонки мягко гаснут, как у настоящего барабана */
+.vsch.is-roll .vsch__c{-webkit-mask:linear-gradient(transparent,#000 18%,#000 82%,transparent);mask:linear-gradient(transparent,#000 18%,#000 82%,transparent)}
