@@ -1,0 +1,12 @@
+/* Табло слова ниши. Маска — сама строка .rot (overflow:clip сайта), буквы откидываются внутри неё. */
+.vtb .rot__in{vertical-align:top}
+.vtb .rot__w{perspective:420px}
+.vtb .rot__b{transition:transform .55s var(--ease)}
+.vtb__ch{display:inline-block;transform-origin:50% 60%;backface-visibility:hidden;
+  transition:transform .34s cubic-bezier(.2,.8,.25,1.15),opacity .22s linear;transition-delay:calc(var(--k)*var(--st,22ms))}
+/* уход: верх буквы откидывается назад и вверх, как пластинка табло */
+.vtb .is-out .vtb__ch{transform:translateY(-.62em) rotateX(78deg);opacity:0;
+  transition-timing-function:cubic-bezier(.5,0,.8,.4),linear}
+/* приход: новая пластинка падает сверху вниз на место */
+.vtb .is-pre .vtb__ch{transform:translateY(.62em) rotateX(-78deg);opacity:0;transition:none}
+.vtb__ms{position:absolute;left:0;top:0;visibility:hidden;pointer-events:none}

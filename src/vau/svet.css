@@ -1,0 +1,19 @@
+/* Свет на ступенях. Пятно живёт в своём слое под текстом карточки и обрезано по её краю. */
+.vsv{perspective:1600px}
+.vsv .tier{isolation:isolate;transition:rotate .45s var(--ease)}
+.vsv__cl{position:absolute;inset:0;z-index:-1;border-radius:inherit;overflow:hidden;pointer-events:none}
+.vsv__l{position:absolute;left:-170px;top:-170px;width:340px;height:340px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,214,10,.3),rgba(255,184,31,.13) 45%,rgba(255,184,31,0) 100%);
+  opacity:0;transition:opacity .45s var(--ease);will-change:transform}
+.vsv-on .vsv__l{opacity:1}
+/* живая рамка «С нами»: кольцо толщиной 1.5px, блик бежит по кругу */
+.vsv__rim{position:absolute;inset:0;z-index:2;border-radius:inherit;padding:1.5px;overflow:hidden;pointer-events:none;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.vsv__spin{position:absolute;left:50%;top:50%;width:900px;height:900px;margin:-450px 0 0 -450px;
+  background:conic-gradient(from 0deg,rgba(255,214,10,0) 0 52%,rgba(255,214,10,.55) 64%,#fff6c4 71%,rgba(255,214,10,0) 78%,rgba(255,214,10,0) 86%,rgba(255,184,31,.5) 95%,rgba(255,214,10,0));
+  will-change:transform;animation:vsv-spin 5.5s linear infinite;animation-play-state:paused}
+.vsv .tier__badge{z-index:3}
+.vsv__rim.is-run .vsv__spin{animation-play-state:running}
+@keyframes vsv-spin{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){.vsv__spin{animation:none;transform:rotate(.12turn)}}

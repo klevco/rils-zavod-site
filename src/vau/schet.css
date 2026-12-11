@@ -1,0 +1,14 @@
+/* Число-барабан. Цифры одной ширины, едет только лента внутри колонки.
+   Градиент текста сайта (.num, .big6 b) переносим на каждую цифру: у колонок свой слой.
+   Сайт задаёт размер всем span внутри .stats и .stt__h, поэтому размер и цвет здесь явно наследуются от числа. */
+.vsch{background:none!important;color:#fff}
+.vsch .vsch__sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.vsch .vsch__v,.vsch .vsch__c,.vsch .vsch__r,.vsch .vsch__s{font-size:inherit;font-weight:inherit;letter-spacing:inherit}
+.vsch .vsch__v{display:inline-flex;align-items:flex-start;white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1}
+.vsch .vsch__c{position:relative;display:inline-block;height:1.08em;overflow:hidden;overflow:clip}
+.vsch .vsch__r{display:block;transition:transform 2.1s cubic-bezier(.12,.86,.22,1);will-change:transform}
+.vsch .vsch__r i,.vsch .vsch__s{display:block;height:1.08em;line-height:1.08em;font-style:normal;text-align:center;
+  background:linear-gradient(180deg,#fff 30%,#ffd9a8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.vsch .vsch__s{display:inline-block}
+/* пока крутится: края колонки мягко гаснут, как у настоящего барабана */
+.vsch.is-roll .vsch__c{-webkit-mask:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(transparent,#000 22%,#000 78%,transparent)}

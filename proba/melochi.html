@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Проба 2. Живые мелочи</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a0807">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>document.documentElement.className=/[?&]nojs/.test(location.search)?'':'js'</script>
+<link rel="stylesheet" href="/src/styles.css">
+<link rel="stylesheet" href="/src/vau/proba.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 20 20"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 20 20"><path d="M4 10h12m-5-5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 20 20"><path d="M6.5 4.2v11.6a.8.8 0 001.2.7l9.4-5.8a.8.8 0 000-1.4L7.7 3.5a.8.8 0 00-1.2.7z" fill="currentColor"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor"/><path d="M16 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 010 6M18 6.5a7.8 7.8 0 010 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-send" viewBox="0 0 20 20"><path d="M10 15.5v-11m-4.5 4.5L10 4.5 14.5 9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-file" viewBox="0 0 20 20"><path d="M5 2.8h6.2L15.5 7v9.4a.8.8 0 01-.8.8H5a.8.8 0 01-.8-.8V3.6a.8.8 0 01.8-.8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M11 3v4.2h4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.6" y="6.6" width="14.8" height="3.6" rx="1"/><path d="M4.1 10.2v6.1a1.1 1.1 0 0 0 1.1 1.1h9.6a1.1 1.1 0 0 0 1.1-1.1v-6.1M10 6.6v10.8"/><path d="M10 6.6C8.9 3 5.2 2.6 5.3 4.7c.1 1.5 2.5 1.9 4.7 1.9zm0 0c1.1-3.6 4.8-4 4.7-1.9-.1 1.5-2.5 1.9-4.7 1.9z"/></g></symbol>
+  <symbol id="i-search" viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M13 13l4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+</svg><main>
+<div class="wrap pb-head">
+  <a class="pb-back" href="./">Все пробы</a>
+  <p class="pb-note">Проба 2. Пять мелочей, каждая отдельным модулем: табло слова в заголовке, веер роликов, числа-барабаны, огонёк по воронке, свет на ступенях. <a href="?nojs">Как выглядит без скрипта</a></p>
+</div>
+<p class="pb-tag wrap"><b>Табло и веер</b> слово «для твоего дела» меняется как табло вылетов; ролики под телефоном веером, листай пальцем</p>
+<!-- 1. ПЕРВЫЙ ЭКРАН -->
+<header class="hero wrap" id="top">
+  <div class="hero__text">
+    <p class="eyebrow"><b>Рилс-завод</b> · моя рабочая система. Теперь твоя</p>
+    <h1 aria-label="Завод, который сам делает рилсы для твоего дела"><span class="l">Завод, который</span> <span class="l"><span class="plate plate--hero">сам делает рилсы</span></span> <span class="l rot" id="rot" data-w="риелтора|тренера|косметолога|юриста|кондитера|врача|нутрициолога|стилиста|строителя|репетитора|маркетолога|коуча|таролога|финансиста|бухгалтера|селлера|бизнеса|мамы-блогера|тревел-блога|личного блога|экспата|фрилансера"><span class="rot__in"><span class="rot__w">для твоего дела</span><i class="rot__b"></i></span></span></h1>
+    <p class="lead">Находит, что уже набирает в твоей нише. Пишет сценарий, озвучивает твоим голосом, монтирует, проверяет и рисует обложку. Ты говоришь «да» и выкладываешь.</p>
+  </div>
+  <div class="cta hero__cta" id="hero-cta">
+    <a class="btn btn--main" href="https://pay.klevc.com/z/sam?s=sajt">Забрать завод за 4&nbsp;900&nbsp;₽</a>
+    <div class="pr"><p class="pr__n"><s>6&nbsp;900&nbsp;₽</s><b>4&nbsp;900&nbsp;₽</b><i class="pr__off">−2&nbsp;000&nbsp;₽</i></p><p class="pr__t">Цена запуска</p><p class="gift"><svg class="gift__i" width="18" height="18" aria-hidden="true"><use href="#i-gift"/></svg><span>Оплати за <b class="gift__t">00:00:00</b> и&nbsp;получи подарок</span></p></div>
+    <p class="tel">Завод работает на компьютере: Mac или Windows. Есть только телефон? <a href="https://t.me/klevopus">Подпишись на мой канал</a>: версию для телефона готовлю.</p>
+  </div>
+
+  <div class="demo" id="show">
+    <ol class="cvy" aria-hidden="true"><li>Хиты</li><li>Текст</li><li>Голос</li><li>Монтаж</li></ol>
+    <div class="demo__ph">
+      <i class="demo__chute" aria-hidden="true"></i>
+      <div class="phone"><div class="phone__screen"><img id="show-img" src="/img/c-wifi.webp" width="480" height="854" alt="Ролик «Claude ускорил мой Wi-Fi»" fetchpriority="high" decoding="async"></div></div>
+      <p class="demo__tag" id="show-tag"><b>Мой блог</b><span>288&nbsp;000 просмотров</span></p>
+      <button class="demo__snd" id="show-snd" type="button" aria-pressed="false"><svg class="off" width="20" height="20" aria-hidden="true"><use href="#i-mute"/></svg><svg class="on" width="20" height="20" aria-hidden="true"><use href="#i-sound"/></svg><span>Включить звук</span></button>
+    </div>
+    <p class="demo__cap"><b>Эти ролики сделал завод.</b> Нажми на любой.</p>
+    <div class="strip" id="strip" role="group" aria-label="Готовые ролики"><button class="strip__c is-on" type="button" aria-pressed="true" data-p="media/wifi-p.mp4" data-full="media/wifi.mp4" data-img="img/c-wifi.webp" data-who="Мой блог" data-num="288&nbsp;000" data-ttl="Claude ускорил мой Wi-Fi" aria-label="Включить ролик «Claude ускорил мой Wi-Fi»"><img src="/img/c-wifi-s.webp" width="240" height="427" alt="" decoding="async"><span class="strip__t"><b>Мой блог</b><em>288&nbsp;000</em></span></button><button class="strip__c" type="button" aria-pressed="false" data-p="media/nasmork-p.mp4" data-full="media/nasmork.mp4" data-img="img/c-nasmork.webp" data-who="Серафим" data-num="185&nbsp;816" data-ttl="Насморк" aria-label="Включить ролик «Насморк»"><img src="/img/c-nasmork-s.webp" width="240" height="427" alt="" decoding="async"><span class="strip__t"><b>Серафим</b><em>185&nbsp;816</em></span></button><button class="strip__c" type="button" aria-pressed="false" data-p="media/ofis-p.mp4" data-full="media/ofis.mp4" data-img="img/c-ofis.webp" data-who="Мой блог" data-num="" data-ttl="Плачу нейросетям зарплату" aria-label="Включить ролик «Плачу нейросетям зарплату»"><img src="/img/c-ofis-s.webp" width="240" height="427" alt="" decoding="async"><span class="strip__t"><b>Мой блог</b></span></button><button class="strip__c" type="button" aria-pressed="false" data-p="media/bashnya-p.mp4" data-full="media/bashnya.mp4" data-img="img/c-bashnya.webp" data-who="Мультик" data-num="" data-ttl="Как продали Эйфелеву башню" aria-label="Включить ролик «Как продали Эйфелеву башню»"><img src="/img/c-bashnya-s.webp" width="240" height="427" alt="" decoding="async"><span class="strip__t"><b>Мультик</b></span></button><button class="strip__c" type="button" aria-pressed="false" data-p="media/matematika-kirpich-p.mp4" data-full="media/matematika-kirpich.mp4" data-img="img/c-matematika-kirpich.webp" data-who="Репетитор" data-num="" data-ttl="Сколько весит кирпич?" aria-label="Включить ролик «Сколько весит кирпич?»"><img src="/img/c-matematika-kirpich-s.webp" width="240" height="427" alt="" decoding="async" loading="lazy"><span class="strip__t"><b>Репетитор</b></span></button><button class="strip__c" type="button" aria-pressed="false" data-p="media/rieltor-p.mp4" data-full="media/rieltor.mp4" data-img="img/c-rieltor.webp" data-who="Для риелтора" data-num="" data-ttl="3 вопроса продавцу" aria-label="Включить ролик «3 вопроса продавцу»"><img src="/img/c-rieltor-s.webp" width="240" height="427" alt="" decoding="async" loading="lazy"><span class="strip__t"><b>Для риелтора</b></span></button><button class="strip__c" type="button" aria-pressed="false" data-p="media/anglijskij-p.mp4" data-full="media/anglijskij.mp4" data-img="img/c-anglijskij.webp" data-who="Английский" data-num="" data-ttl="How are you? 5 живых ответов" aria-label="Включить ролик «How are you? 5 живых ответов»"><img src="/img/c-anglijskij-s.webp" width="240" height="427" alt="" decoding="async" loading="lazy"><span class="strip__t"><b>Английский</b></span></button><button class="strip__c" type="button" aria-pressed="false" data-p="media/kosmetolog-p.mp4" data-full="media/kosmetolog.mp4" data-img="img/c-kosmetolog.webp" data-who="Косметолог" data-num="" data-ttl="Утро по шагам" aria-label="Включить ролик «Утро по шагам»"><img src="/img/c-kosmetolog-s.webp" width="240" height="427" alt="" decoding="async" loading="lazy"><span class="strip__t"><b>Косметолог</b></span></button><button class="strip__c" type="button" aria-pressed="false" data-p="media/psiholog-p.mp4" data-full="media/psiholog.mp4" data-img="img/c-psiholog.webp" data-who="Психолог" data-num="" data-ttl="Ты накричала из‑за кружки" aria-label="Включить ролик «Ты накричала из‑за кружки»"><img src="/img/c-psiholog-s.webp" width="240" height="427" alt="" decoding="async" loading="lazy"><span class="strip__t"><b>Психолог</b></span></button><button class="strip__c" type="button" aria-pressed="false" data-p="media/dom-p.mp4" data-full="media/dom.mp4" data-img="img/c-dom.webp" data-who="Мой блог" data-num="" data-ttl="Claude убил архитекторов" aria-label="Включить ролик «Claude убил архитекторов»"><img src="/img/c-dom-s.webp" width="240" height="427" alt="" decoding="async" loading="lazy"><span class="strip__t"><b>Мой блог</b></span></button><button class="strip__c" type="button" aria-pressed="false" data-p="media/matematika-km-p.mp4" data-full="media/matematika-km.mp4" data-img="img/c-matematika-km.webp" data-who="Репетитор" data-num="" data-ttl="Километр на пальцах" aria-label="Включить ролик «Километр на пальцах»"><img src="/img/c-matematika-km-s.webp" width="240" height="427" alt="" decoding="async" loading="lazy"><span class="strip__t"><b>Репетитор</b></span></button><button class="strip__c" type="button" aria-pressed="false" data-p="media/pamyat-p.mp4" data-full="media/pamyat.mp4" data-img="img/c-pamyat.webp" data-who="Мой блог" data-num="" data-ttl="ChatGPT +20 ГБ памяти" aria-label="Включить ролик «ChatGPT +20 ГБ памяти»"><img src="/img/c-pamyat-s.webp" width="240" height="427" alt="" decoding="async" loading="lazy"><span class="strip__t"><b>Мой блог</b></span></button><button class="strip__c" type="button" aria-pressed="false" data-p="media/sharf-p.mp4" data-full="media/sharf.mp4" data-img="img/c-sharf.webp" data-who="Серафим" data-num="" data-ttl="Шарф" aria-label="Включить ролик «Шарф»"><img src="/img/c-sharf-s.webp" width="240" height="427" alt="" decoding="async" loading="lazy"><span class="strip__t"><b>Серафим</b></span></button><button class="strip__c" type="button" aria-pressed="false" data-p="media/professiya-p.mp4" data-full="media/professiya.mp4" data-img="img/c-professiya.webp" data-who="Мой блог" data-num="" data-ttl="Claude создал профессию" aria-label="Включить ролик «Claude создал профессию»"><img src="/img/c-professiya-s.webp" width="240" height="427" alt="" decoding="async" loading="lazy"><span class="strip__t"><b>Мой блог</b></span></button><button class="strip__c" type="button" aria-pressed="false" data-p="media/lenta-p.mp4" data-full="media/lenta.mp4" data-img="img/c-lenta.webp" data-who="Мой блог" data-num="" data-ttl="Telegram раздаёт подписчиков" aria-label="Включить ролик «Telegram раздаёт подписчиков»"><img src="/img/c-lenta-s.webp" width="240" height="427" alt="" decoding="async" loading="lazy"><span class="strip__t"><b>Мой блог</b></span></button><button class="strip__c" type="button" aria-pressed="false" data-p="media/komandy-p.mp4" data-full="media/komandy.mp4" data-img="img/c-komandy.webp" data-who="Мой блог" data-num="" data-ttl="6 секретных команд ChatGPT для фото" aria-label="Включить ролик «6 секретных команд ChatGPT для фото»"><img src="/img/c-komandy-s.webp" width="240" height="427" alt="" decoding="async" loading="lazy"><span class="strip__t"><b>Мой блог</b></span></button><button class="strip__c" type="button" aria-pressed="false" data-p="media/laptop-p.mp4" data-full="media/laptop.mp4" data-img="img/c-laptop.webp" data-who="Мой блог" data-num="" data-ttl="Ноутбук тормозит? Вот кто виноват" aria-label="Включить ролик «Ноутбук тормозит? Вот кто виноват»"><img src="/img/c-laptop-s.webp" width="240" height="427" alt="" decoding="async" loading="lazy"><span class="strip__t"><b>Мой блог</b></span></button></div>
+    <button class="pf" type="button" data-zoom="img/st-klevopus.webp" data-w="1260" data-h="652" aria-label="Открыть статистику крупно"><img src="/img/st-klevopus-s.webp" width="630" height="326" alt="Скрин статистики Instagram: 901 618 просмотров за 30 дней" decoding="async"><span class="pf__t"><b>901&nbsp;618</b><span>просмотров за 30 дней. Скрин статистики моего блога</span></span><span class="stt__zoom" aria-hidden="true"><svg width="16" height="16"><use href="#i-search"/></svg></span></button>
+  </div>
+
+  <div class="hero__more">
+    <a class="btn btn--ghost" href="https://t.me/agents_7bot?start=v__scenarij__sajt">Бесплатный сценарий под мою нишу</a>
+    <p class="trust"><img src="/img/bogdan-s.webp" width="160" height="160" alt="" decoding="async"><span>Я Богдан. Собирал завод год для своего блога, теперь отдаю его тебе.</span></p>
+    <div class="works"><p>Работает в ChatGPT, Claude и Gemini</p><ul class="ais"><li><img src="/img/chatgpt.png" width="26" height="26" alt="" decoding="async">ChatGPT</li><li><img src="/img/claude.svg" width="26" height="26" alt="" decoding="async">Claude</li><li><img src="/img/gemini.svg" width="26" height="26" alt="" decoding="async">Gemini</li></ul></div>
+  </div>
+</header>
+<p class="pb-tag wrap"><b>Числа-барабаны</b> 288 000 и 901 618 докручиваются, когда доходят до экрана</p>
+<!-- 2. ДВА БЛОГА И СТАТИСТИКА -->
+<section class="sec wrap" id="avtor">
+  <h2>Этим заводом я веду <span class="plate">два блога</span></h2>
+
+  <div class="auw">
+  <div class="au">
+    <figure class="au__ph au__ph--cut"><img src="/img/bogdan-v-s.webp" srcset="/img/bogdan-v-s.webp 480w, /img/bogdan-v.webp 800w" sizes="(min-width:720px) 340px, 92vw" width="480" height="666" alt="Богдан Клевцов" loading="lazy" decoding="async"><figcaption>Богдан Клевцов<small>собрал завод и ведёт на нём блог</small></figcaption></figure>
+    <div class="au__t">
+      <p class="au__me">Я Богдан Клевцов</p>
+      <p class="au__lead">Год я собирал систему, которая делает ролики за&nbsp;меня</p>
+      <ul class="au__did">
+        <li><i aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg></i>Искал, что набирает</li>
+        <li><i aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.1-4.6L16.4 4.1a2.1 2.1 0 0 1 3 3L8.1 18.4 4 20z"/><path d="M14.4 6.1l3 3"/></svg></i>Переписывал сценарии</li>
+        <li><i aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></svg></i>Ловил брак в&nbsp;озвучке и&nbsp;монтаже</li>
+      </ul>
+      <p class="au__sum">Всё, что сработало, теперь внутри завода. <b>Ты получаешь его целиком, а не урок о том, как собрать такой же.</b></p>
+    </div>
+    <!-- ВИДЕО АВТОРА (минута): вставить сюда блок .au__video -->
+  </div>
+
+  <div class="nums">
+    <article class="card glass">
+      <header class="card__head">
+        <img class="ava" src="/img/ava-klevopus.webp" width="160" height="160" alt="" loading="lazy" decoding="async">
+        <h3>@klevopus, мой блог про нейросети</h3>
+      </header>
+      <div class="card__body">
+        <button class="vp vp--b" type="button" data-p="media/wifi-p.mp4" data-full="media/wifi.mp4" aria-label="Смотреть ролик «Claude ускорил мой Wi-Fi» со звуком"><span class="phone"><span class="phone__screen"><img src="/img/c-wifi.webp" width="480" height="854" alt="" loading="lazy" decoding="async"></span></span><span class="vp__btn" aria-hidden="true"><svg class="off" width="20" height="20"><use href="#i-mute"/></svg><svg class="on" width="20" height="20"><use href="#i-sound"/></svg></span></button>
+        <ul class="stats">
+          <li><b class="num">288&nbsp;000</b><span>просмотров у ролика «Claude ускорил мой Wi-Fi». 194&nbsp;000 за первые сутки</span></li>
+        </ul>
+      </div>
+      <figure class="stt">
+        <p class="stt__h"><b class="num">901&nbsp;618</b><span>просмотров за 30 дней</span></p>
+        <button class="stt__shot" type="button" data-zoom="img/st-klevopus.webp" data-w="1260" data-h="652" aria-label="Открыть статистику крупно"><img src="/img/st-klevopus-s.webp" width="630" height="326" alt="Скрин статистики Instagram: 901 618 просмотров за 30 дней, чистый прирост подписчиков 3 038" loading="lazy" decoding="async"><span class="stt__zoom" aria-hidden="true"><svg width="16" height="16"><use href="#i-search"/></svg></span></button>
+        <figcaption>Статистика моего блога в Instagram, с 9 ноября по 9 декабря. За этот месяц пришло 3&nbsp;038 подписчиков.</figcaption>
+      </figure>
+    </article>
+
+    <article class="card glass">
+      <header class="card__head">
+        <img class="ava" src="/img/ava-serafim.webp" width="160" height="160" alt="" loading="lazy" decoding="async">
+        <h3>Серафим, ИИ-персонаж</h3>
+      </header>
+      <p class="card__lead">В кадре нет живого человека: лицо, голос и ролики делает система.</p>
+      <div class="card__pair">
+        <div class="card__one">
+          <button class="vp vp--b" type="button" data-p="media/nasmork-p.mp4" data-full="media/nasmork.mp4" aria-label="Смотреть ролик «Насморк» со звуком"><span class="phone"><span class="phone__screen"><img src="/img/c-nasmork.webp" width="480" height="854" alt="" loading="lazy" decoding="async"></span></span><span class="vp__btn" aria-hidden="true"><svg class="off" width="20" height="20"><use href="#i-mute"/></svg><svg class="on" width="20" height="20"><use href="#i-sound"/></svg></span></button>
+          <p><b class="num">185&nbsp;816</b><span>просмотров у ролика «Насморк»</span></p>
+        </div>
+        <div class="card__one">
+          <button class="vp vp--b" type="button" data-p="media/sharf-p.mp4" data-full="media/sharf.mp4" aria-label="Смотреть ролик «Шарф» со звуком"><span class="phone"><span class="phone__screen"><img src="/img/c-sharf.webp" width="480" height="854" alt="" loading="lazy" decoding="async"></span></span><span class="vp__btn" aria-hidden="true"><svg class="off" width="20" height="20"><use href="#i-mute"/></svg><svg class="on" width="20" height="20"><use href="#i-sound"/></svg></span></button>
+          <p><b class="card__new">Новый вид:</b><span>Серафим у себя на кухне</span></p>
+        </div>
+      </div>
+      <figure class="stt">
+        <p class="stt__h"><b class="num">428&nbsp;649</b><span>просмотров</span></p>
+        <button class="stt__shot" type="button" data-zoom="img/st-serafim.webp" data-w="1240" data-h="895" aria-label="Открыть статистику крупно"><img src="/img/st-serafim-s.webp" width="620" height="447" alt="Скрин статистики Instagram: 428 649 просмотров, 289 697 зрителей" loading="lazy" decoding="async"><span class="stt__zoom" aria-hidden="true"><svg width="16" height="16"><use href="#i-search"/></svg></span></button>
+        <figcaption>Статистика блога Серафима в Instagram. Смотрели 289&nbsp;697 человек.</figcaption>
+      </figure>
+    </article>
+  </div>
+  </div>
+  <div class="sec__cta"><a class="btn btn--main" href="https://pay.klevc.com/z/sam?s=sajt">Забрать завод за 4&nbsp;900&nbsp;₽</a></div>
+</section>
+<p class="pb-tag wrap"><b>Огонёк</b> листай медленно: свет идёт по шагам и зажигает их</p>
+<!-- 5. ВОРОНКА -->
+<section class="sec wrap" id="voronka">
+  <h2>Не только ролики. Вся дорога от просмотра <span class="plate">до клиента</span></h2>
+  <p class="sub">Просмотры сами не продают. Завод ставит в ролик кодовое слово и пишет всю цепочку, которая превращает зрителя в подписчика и заявку.</p>
+
+  <ol class="fn" data-s>
+    <li class="fn__i" style="--i:0">
+      <div class="fn__s fn__s--reel" aria-hidden="true"><span class="fn__wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><p>Напиши в комментарии слово <b>ПЛАН</b></p></div>
+      <p class="fn__t"><b>Ролик</b>В конце ролика звучит кодовое слово.</p>
+    </li>
+    <li class="fn__i" style="--i:1"><i class="fn__ar" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 10h13M11 4.5l5.5 5.5-5.5 5.5"/></svg></i>
+      <div class="fn__s fn__s--com" aria-hidden="true"><p><i></i><span>ПЛАН</span></p><p><i></i><span>план</span></p><p><i></i><span>План!</span></p></div>
+      <p class="fn__t"><b>Комментарии</b>Зрители пишут слово под роликом.</p>
+    </li>
+    <li class="fn__i" style="--i:2"><i class="fn__ar" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 10h13M11 4.5l5.5 5.5-5.5 5.5"/></svg></i>
+      <div class="fn__s fn__s--dm" aria-hidden="true"><p>Лови план. Подпишись, и пришлю</p><span>Забрать</span></div>
+      <p class="fn__t"><b>Директ</b>Каждому сразу приходит сообщение с кнопкой.</p>
+    </li>
+    <li class="fn__i" style="--i:3"><i class="fn__ar" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 10h13M11 4.5l5.5 5.5-5.5 5.5"/></svg></i>
+      <div class="fn__s fn__s--win" aria-hidden="true"><p><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>+1 подписчик</p><p><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Заявка</p></div>
+      <p class="fn__t"><b>Итог</b>Зритель подписался и оставил заявку.</p>
+    </li>
+  </ol>
+  <p class="fn__cap">Так выглядит цепочка. Слово и тексты у тебя будут свои.</p>
+
+  <ul class="fn__why">
+    <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Все сообщения цепочки пишет твоим голосом.</li>
+    <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Готовит ответы под комментариями.</li>
+    <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Читает цифры цепочки: сколько людей дошло до конца.</li>
+  </ul>
+  <p class="fn__fine">Цепочка работает через сервис ChatPlace.</p>
+</section>
+<p class="pb-tag wrap"><b>Числа-барабаны</b> 29 000 и 260</p>
+<!-- 7. ЧТО ВНУТРИ -->
+<section class="sec wrap" id="vnutri">
+  <h2>Внутри не промт. <span class="plate">Внутри завод</span></h2>
+  <p class="sub">Всё уже написано, настроено и проверено на моих роликах. Тебе ничего не нужно собирать.</p>
+
+  <ul class="big6">
+    <li class="glass big"><b>29&nbsp;000</b><span>строк кода уже написано. Тебе писать не нужно ни одной</span></li>
+    <li class="glass big"><b>260</b><span>проверок перед сборкой ролика</span></li>
+    <li class="glass"><b>14</b><span>умений: от поиска тем до обложки</span></li>
+    <li class="glass"><b>15</b><span>готовых экранов и своя сцена по описанию</span></li>
+    <li class="glass"><b>6</b><span>стилей оформления</span></li>
+    <li class="glass"><b>95</b><span>решений на случай сбоя: завод чинит себя сам</span></li>
+  </ul>
+
+  <h3 class="h3s">14 умений завода</h3>
+  <ul class="skills" id="skills">
+    <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Ищет темы</li>
+    <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Пишет сценарий</li>
+    <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Монтирует твоё видео</li>
+    <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Собирает ролик без лица</li>
+    <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Делает ролик с аватаром</li>
+    <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Подбирает стиль под тебя</li>
+    <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Ставит кадр</li>
+    <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Делает перебивки</li>
+    <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Строит воронку по кодовому слову</li>
+    <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Считает цифры роликов</li>
+    <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Знакомится и настраивает</li>
+    <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Чинит сбои</li>
+    <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Обновляется</li>
+    <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Держит правила и опыт автора</li>
+  </ul>
+  <button class="more" id="skills-more" type="button" aria-expanded="false" aria-controls="skills" hidden>Ещё 8</button>
+
+  <div class="sec__cta"><a class="btn btn--main" href="https://pay.klevc.com/z/sam?s=sajt">Забрать завод за 4&nbsp;900&nbsp;₽</a></div>
+</section>
+<p class="pb-tag wrap"><b>Свет на ступенях</b> веди пальцем или мышью по карточке; у «С нами» живая рамка</p>
+<!-- 12. СТУПЕНИ -->
+<section class="sec wrap" id="stupeni">
+  <h2>Завод один. Выбери, <span class="plate">кто его поставит</span></h2>
+  <p class="sub">В любой ступени завод целиком: все умения, пять форматов роликов, обновления и закрытый клуб.</p>
+
+  <div class="tiers">
+    <article class="tier glass">
+      <h3>Сам</h3>
+      <p class="tier__price">4&nbsp;900&nbsp;₽<span class="tier__was"><s>6&nbsp;900&nbsp;₽</s><i class="pr__off">−2&nbsp;000&nbsp;₽</i></span></p>
+      <p class="tier__who">Ставишь сам по видео. Справится тот, кто умеет установить программу.</p>
+      <ul>
+        <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg><b>Завод целиком</b></li>
+        <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Видео: установка шаг за шагом</li>
+        <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Закрытый клуб: я и куратор на связи</li>
+        <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Обновления завода</li>
+      </ul>
+      <a class="btn btn--main" href="https://pay.klevc.com/z/sam?s=sajt">Забрать завод за 4&nbsp;900&nbsp;₽</a>
+      <p class="gift"><svg class="gift__i" width="18" height="18" aria-hidden="true"><use href="#i-gift"/></svg><span>Оплати за <b class="gift__t">00:00:00</b> и&nbsp;получи подарок</span></p>
+      <a class="tier__ask" href="https://t.me/agents_7bot?start=rz__sajt-sam">Сначала спросить бота</a>
+      <p class="tier__note">Цена запуска</p>
+      <p class="tier__fine">Захочешь помощь: доплатишь разницу до «С нами».</p>
+    </article>
+
+    <article class="tier tier--rec glass">
+      <p class="tier__badge">Советую</p>
+      <h3>С нами</h3>
+      <p class="tier__price">14&nbsp;900&nbsp;₽</p>
+      <p class="tier__who">Ставим вместе на созвоне. Для тех, кому нужен первый ролик быстро и без возни.</p>
+      <ul>
+        <li><i class="tier__all">Всё из «Сам», плюс:</i></li>
+        <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Собираю завод под твою нишу</li>
+        <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Созвон со мной: ставим и настраиваем вместе</li>
+        <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg><b>Не подойдёт: верну деньги</b></li>
+        <li class="tier__plus"><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg><small>По желанию</small>Аватар под ключ, <span class="nb">+ 9&nbsp;900&nbsp;₽</span>: делаем твоего двойника вместе на втором созвоне</li>
+      </ul>
+      <a class="btn btn--main" href="https://pay.klevc.com/z/snami?s=sajt">Взять с созвоном за 14&nbsp;900&nbsp;₽</a>
+      <p class="gift"><svg class="gift__i" width="18" height="18" aria-hidden="true"><use href="#i-gift"/></svg><span>Оплати за <b class="gift__t">00:00:00</b> и&nbsp;получи подарок</span></p>
+      <a class="tier__ask" href="https://t.me/agents_7bot?start=rz__sajt-snami">Сначала спросить бота</a>
+    </article>
+
+    <article class="tier glass">
+      <h3>Под ключ</h3>
+      <p class="tier__price"><small>от</small> 39&nbsp;900&nbsp;₽</p>
+      <p class="tier__who">Делаем за тебя. Для тех, кому нужен результат, а не программа.</p>
+      <ul>
+        <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Настраиваем завод под твоё дело сами</li>
+        <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Твой аватар входит</li>
+        <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Первые ролики получаешь готовыми</li>
+        <li><svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>Можем и вести ролики за тебя: условия под твой проект</li>
+      </ul>
+      <a class="btn btn--line" href="https://t.me/agents_7bot?start=rz__sajt-klyuch">Обсудить проект</a>
+    </article>
+  </div>
+
+  <p class="tiers__ava">Ролики с аватаром завод делает в любой ступени: двойника заводишь сам по его подсказкам. Не хочешь возиться: сделаем вместе в «С нами», а в «Под ключ» он входит.</p>
+  <p class="need">Нужны компьютер и подписка на ChatGPT, Claude или Gemini, около 20&nbsp;$ в месяц. За сам завод каждый месяц не платишь.</p>
+  <p class="need__l"><a href="./usloviya/">Условия оплаты и возврата</a></p>
+</section>
+<div class="pb-pad" aria-hidden="true"></div>
+</main>
+<script type="module">
+// Только для пробы: сцены [data-s] сайт включает классом .live из main.js, здесь то же самое.
+const sc = [...document.querySelectorAll('[data-s]')];
+const sio = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('live', e.isIntersecting)));
+sc.forEach((el) => sio.observe(el));
+// Только для пробы: выбор ролика меняет кадр в телефоне (на сайте это делает main.js).
+const strip = document.getElementById('strip'), shot = document.getElementById('show-img'), stag = document.getElementById('show-tag');
+const pick = (c) => {
+  if (!c) return;
+  strip.querySelectorAll('.strip__c').forEach((b) => { b.classList.toggle('is-on', b === c); b.setAttribute('aria-pressed', b === c); });
+  shot.src = '/' + c.dataset.img; shot.alt = 'Ролик «' + c.dataset.ttl + '»';
+  stag.innerHTML = '<b>' + c.dataset.who + '</b>' + (c.dataset.num ? '<span>' + c.dataset.num + ' просмотров</span>' : '');
+};
+strip.addEventListener('click', (e) => pick(e.target.closest('.strip__c')));
+strip.addEventListener('veer', (e) => pick(e.detail));
+
+// Как встроить на сайт: каждый модуль лениво, когда его блок подходит к экрану.
+const load = (sel, mod) => {
+  const els = [...document.querySelectorAll(sel)];
+  if (!els.length) return;
+  const io = new IntersectionObserver((es) => {
+    if (!es.some((e) => e.isIntersecting)) return;
+    io.disconnect();
+    import(mod).then((m) => els.forEach((el) => m.init(el)));
+  }, { rootMargin: '600px 0px' });
+  els.forEach((el) => io.observe(el));
+};
+if (!/[?&]nojs/.test(location.search)) {
+  load('#rot', '/src/vau/tablo.js');
+  load('#strip', '/src/vau/veer.js');
+  load('#avtor .card:first-child .stats .num, #avtor .card:first-child .stt__h .num, #vnutri .big6 .big b', '/src/vau/schet.js');
+  load('#voronka .fn', '/src/vau/ogonek.js');
+  load('#stupeni .tiers', '/src/vau/svet.js');
+}
+</script>
+</body>
+</html>

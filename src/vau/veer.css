@@ -1,0 +1,15 @@
+/* Веер роликов поверх ленты .strip сайта. Ролики стоят друг за другом в одной точке, раздвигает их скрипт. */
+.vveer{position:relative;display:block;overflow:hidden;overflow:clip;scroll-snap-type:none;touch-action:pan-y;
+  perspective:1000px;user-select:none;-webkit-user-select:none;cursor:grab;
+  -webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+.vveer.is-drag{cursor:grabbing}
+.vveer .strip__c{position:absolute;left:50%;top:6px;width:128px;margin-left:-64px;transform-origin:50% 45%;will-change:transform;-webkit-user-drag:none}
+.vveer .strip__c img{transition:none;pointer-events:none;-webkit-user-drag:none;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 22px 34px -18px rgba(0,0,0,.9)}
+.vveer .strip__t{text-align:center;justify-items:center}
+/* ролик в центре: жёлтое кольцо сайта */
+.vveer .strip__c.is-mid img{box-shadow:0 0 0 2.5px var(--y),0 0 22px rgba(255,214,10,.42),0 26px 40px -20px rgba(0,0,0,.9)}
+.vveer .strip__c.is-mid .strip__t b{color:#fff}
+.vveer .strip__c:focus-visible{outline:none}
+.vveer .strip__c:focus-visible img{box-shadow:0 0 0 3px #fff}
+@media (min-width:768px){.vveer .strip__c{width:140px;margin-left:-70px}}
+@media (min-width:1024px){.vveer .strip__c{width:132px;margin-left:-66px}}
