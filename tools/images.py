@@ -39,6 +39,16 @@ COVERS = {
     "nasmork": S3 + "/2026-09-18/14-58-02-cover.png",
     "domashka": S3 + "/2026-09-05/07-49-19-cover.png",
     "sharf": "video:" + SRC + "/sharf.mp4@6.6",  # кадр из ролика: Серафим на кухне
+    # хиты блога в ленте первого экрана (11.12): обложки, с которыми ролики вышли в Instagram
+    "insta": R + "/.lab/2026-11-11-west-donors/zygis-instagram/oblozhka.jpg",
+    "golos": RW + "/.lab/pokaz/golos/oblozhka.jpg",  # копия выданной папки «Голос из нейросети»
+    "chatgpt-rilsy": RW + "/.lab/2026-12-06-reklama-zavod/cover/cover.jpg",
+    "narezka": R + "/.lab/2026-11-19-gta-howto/oblozhka.jpg",
+    "podliza": R + "/.lab/2026-11-28-poddakivaet/Обложка.jpg",
+    "chto-esli": RW + "/.lab/2026-12-05-chto-esli/cover/cover.jpg",
+    "gta6": R + "/.lab/2026-11-15-new-hit/cover/cover.jpg",  # вертикальная с лицом, как в профиле
+    "rabota": R + "/.lab/2026-12-09-noch/rilsy-b/cover.png",
+    "effekty": R + "/.lab/2026-11-16-effects-donor/oblozhka.jpg",
 }
 
 

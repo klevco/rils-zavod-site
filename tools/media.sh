@@ -25,6 +25,15 @@ nasmork|$SRC/nasmork.mp4|2.5
 domashka|$SRC/domashka.mp4|2.5
 rieltor|$R/.lab/2026-12-09-noch/pokaz/rolik-rieltora/final.mp4|2.5
 sharf|$SRC/sharf.mp4|2.5
+insta|$R/.lab/2026-11-11-west-donors/zygis-instagram/claude-insta-final.mp4|2.5
+golos|$R/.lab/2026-11-28-golos/itog-v3.mp4|2.5
+chatgpt-rilsy|$R/.claude/worktrees/rilsy/.lab/2026-12-06-reklama-zavod/out/itog.mp4|2.5
+narezka|$R/.lab/2026-11-19-gta-howto/narezka-v1.mp4|2.5
+podliza|$R/.lab/2026-11-28-poddakivaet/itog.mp4|2.5
+chto-esli|$R/.claude/worktrees/rilsy/.lab/2026-12-05-chto-esli/out/itog.mp4|2.5
+gta6|$R/.lab/2026-11-15-new-hit/gta6-v1.mp4|2.5
+rabota|$R/.lab/2026-12-09-noch/rilsy-b/rilsy-b-otkliki.mp4|2.5
+effekty|$R/.lab/2026-11-16-effects-donor/effects-donor-v2.mp4|2.5
 "
 TARGET_KB=${TARGET_KB:-2350}
 echo "$LIST" | while IFS='|' read -r name src poster_t; do
@@ -50,6 +59,16 @@ echo "$LIST" | while IFS='|' read -r name src poster_t; do
     pamyat)  SEG="0:4.1 18.3:21.5 24.3:27.55" ;;  # +20 ГБ, минус 16 ГБ в Telegram, +4 ГБ из удалённых фото
     komandy) SEG="0:6.9 17:23.2"; Q=31 ;;               # команда и фото снизу, потом крупный план и размытие
     laptop)  SEG="0:5.9 15.3:21.7"; Q=30 ;;             # 99 % памяти, кто съел, потом 16,0 → 0,8 ГБ и 9 → 2 программы
+    # хиты блога (11.12); в роликах про GTA куски без слов «авария», «драка», «погоня» на экране
+    insta)   SEG="0:5 11:13 16.5:19.5"; Q=32 ;;               # Claude подключается 4 из 4, 26 формул хуков, план 7 из 7
+    golos)   SEG="7:10.5 13.5:16 27.5:31.5" ;;          # «сделала нейросеть», копия голоса за 0:30, перевод на чужую карту
+    chatgpt-rilsy) SEG="0:5.5 19.5:22.5 27:29"; Q=31 ;;       # 770 470 просмотров, ролик 40 → 286 тыс., ИИ-двойник
+    narezka) SEG="0:4 13:15.5 33.3:35.8"; Q=31 ;;             # нарезки и $$$, нарезчик за 0 $, «Миссия выполнена»
+    podliza) SEG="0:7 28:31" ;;                         # подлиза 96 → 100 %, починка за 10 секунд, 100 → 0 %
+    chto-esli) SEG="0:4.5 12:15.5 30:32.5" ;;           # 3D-ролики, Эверест 8 849 м на дне, Луна в 10 раз ближе
+    gta6)    SEG="0:5 14.5:19.5" ;;                     # постер GTA VI, 1 000 000 просмотров ≈ $1 000
+    rabota)  SEG="0:4 15:18.5 32.5:35" ;;               # вакансия, резюме за 10 секунд, 20 писем готово
+    effekty) SEG="2.2:3.2 5.2:6.25 8.4:9.3 11.4:12.3 14.4:15.4 17.7:18.5 20.7:21.6"; Q=32 ;; # семь эффектов на весь кадр подряд
     *)       SEG="0:10" ;;
   esac
   fc=""; lab=""; n=0
