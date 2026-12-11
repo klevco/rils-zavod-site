@@ -76,13 +76,13 @@ const bus = {}; // общий плеер кнопок «Послушать»: п
 
 /* ---------- 1. показ первого экрана ----------
    Один телефон, под ним лента карточек. Пока человек ничего не трогал, немые отрывки сменяются сами
-   (смену даёт лента завода: её анимация на CSS дошла до конца). После первого касания карточки или
+   раз в 5,2 секунды, пока телефон на экране. После первого касания карточки или
    кнопки звука ролик идёт целиком, потом следующий. Звук: одна кнопка, правил выбора она не меняет. */
 (function show() {
   const box = $('#show');
   if (!box) return;
   const cards = $$('.strip__c', box), strip = $('#strip'), ph = $('.demo__ph', box), scr = $('.phone__screen', ph);
-  const img = $('#show-img'), tag = $('#show-tag'), btn = $('#show-snd'), belt = $('.cvy', box);
+  const img = $('#show-img'), tag = $('#show-tag'), btn = $('#show-snd');
   const n = cards.length;
   let cur = 0, user = false, sound = false, visible = true, started = false, touched = false;
 
@@ -175,9 +175,7 @@ const bus = {}; // общий плеер кнопок «Послушать»: п
   };
   const takeOver = () => { user = true; started = true; box.classList.add('demo--user'); };
 
-  belt.addEventListener('animationiteration', (e) => {
-    if (e.animationName === 'cvy-run' && !user && started && visible && !document.hidden) load((cur + 1) % n);
-  });
+  setInterval(() => { if (!user && started && visible && !document.hidden) load((cur + 1) % n); }, 5200);
   v.addEventListener('ended', () => { if (user) load((cur + 1) % n); });
 
   strip.addEventListener('click', (e) => {
@@ -499,14 +497,15 @@ function type(el) {
   const next = () => {
     if (!on || document.hidden) { setTimeout(next, 600); return; }
     i = (i + 1) % words.length;
-    const old = el.cloneNode(true);
-    old.classList.add('rot__w--out');
-    el.parentNode.insertBefore(old, el);
-    el.textContent = words[i];
-    old.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-110%)', opacity: 0 }], { duration: 340, easing: E }).onfinish = () => old.remove();
-    el.animate([{ transform: 'translateY(110%)', opacity: 0.3 }, { transform: 'none', opacity: 1 }], { duration: 400, easing: E });
-    if (bar) bar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 560, easing: E });
-    setTimeout(next, i === words.length - 1 ? 4000 : 1800);
+    const out = el.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-100%)', opacity: 0 }], { duration: 260, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' });
+    if (bar) bar.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: 260, easing: E, fill: 'forwards' });
+    out.onfinish = () => {
+      el.textContent = words[i];
+      out.cancel();
+      el.animate([{ transform: 'translateY(100%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: E, fill: 'backwards' });
+      if (bar) bar.getAnimations().forEach((a) => a.cancel()), bar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 520, delay: 120, easing: E, fill: 'backwards' });
+      setTimeout(next, i === words.length - 1 ? 4000 : 1800);
+    };
   };
   if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { on = e.isIntersecting; }).observe(box);
   setTimeout(next, 800);

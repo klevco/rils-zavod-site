@@ -1541,3 +1541,29 @@ html.js .tg.live .tg__m{opacity:1;transform:none}
 @media (min-width:1024px){
   .tier__ask{order:1}
 }
+
+/* ---------- первый экран без лишнего (поручение 9): один смысл, одна кнопка, один ролик ---------- */
+/* плашка «сам делает рилсы» стоит в своей строке и не ложится на строку с нишей */
+h1 .l:has(.plate--hero){margin-block:.06em .12em}
+.plate--hero{transform:rotate(-1deg)}
+@keyframes stamp-in{0%{transform:rotate(-6deg) scale(1.16)}60%{transform:rotate(-.4deg) scale(.97)}100%{transform:rotate(-1deg) scale(1)}}
+/* строка «Работает в …» с маленькими значками */
+.ai-line{margin-top:12px;font-size:15px;line-height:1.5;color:var(--mut)}
+.ai-line span{font-weight:600;color:#fff;white-space:nowrap}
+.ai-line img{display:inline-block;width:17px;height:17px;margin:0 4px 0 1px;object-fit:contain;vertical-align:-3px}
+/* цена под кнопкой одной строкой: зачёркнутая и скидка */
+.pr--hero .pr__n{gap:10px}
+.pr--hero .pr__n s{font-size:17px}
+.pr--hero .pr__off{font-size:15px}
+.demo{gap:10px}
+@media (min-width:720px){
+  .ai-line{font-size:16px;margin-top:16px}
+  .ai-line img{width:19px;height:19px;vertical-align:-3.5px}
+}
+@media (min-width:1024px){
+  .hero{grid-template-areas:"text plant" "cta plant"}
+  .hero__cta{align-self:start}
+  .demo{grid-template-columns:auto;grid-template-areas:"ph" "cap" "strip";--sw:258px}
+  .ai-line{font-size:17px}
+}
+@media (min-width:1200px) and (min-height:790px){.demo{--sw:280px;grid-template-columns:auto}}
