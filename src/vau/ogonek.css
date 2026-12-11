@@ -1,5 +1,5 @@
-/* Огонёк по воронке. Линия и огонёк лежат под карточками шагов: в промежутках их видно,
-   внутри шага свет просвечивает сквозь стекло, а сам шаг вспыхивает рамкой. Свечение рамки меняется только прозрачностью. */
+/* Огонёк по воронке. Линия и огонёк видны только в промежутках между шагами (под карточкой их нет),
+   внутри шага свет показывает сам шаг: он вспыхивает рамкой. Свечение рамки меняется только прозрачностью. */
 .fn.vog{position:relative;isolation:isolate}
 .fn.vog .fn__i,.fn.vog.live .fn__i{opacity:.38;transition:opacity .5s var(--ease);transition-delay:0s}
 .fn.vog .fn__i.is-on,.fn.vog.live .fn__i.is-on{opacity:1}
@@ -16,9 +16,8 @@
   box-shadow:0 0 12px rgba(255,200,40,.55)}
 .vog--h .vog__rail{width:auto;height:2px;margin:-1px 0 0}
 .vog--h .vog__fill{background:linear-gradient(90deg,var(--y),var(--y2));transform-origin:0 50%;transform:scaleX(0)}
-.vog__dot{position:absolute;left:0;top:0;z-index:-1;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;pointer-events:none;opacity:0;
+.vog__dot{position:absolute;left:0;top:0;z-index:-1;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;pointer-events:none;opacity:0;
   background:radial-gradient(closest-side,#fffbe0 0,#ffe066 16%,rgba(255,200,40,.55) 34%,rgba(255,170,30,.16) 62%,rgba(255,170,30,0));
   transition:opacity .3s;will-change:transform}
-.vog--in .vog__dot{opacity:.55!important}
 /* без движения: всё сразу горит, линия полная */
 .vog--all .fn__s::after{opacity:1}

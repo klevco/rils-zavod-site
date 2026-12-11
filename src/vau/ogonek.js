@@ -50,6 +50,13 @@ export function init(el) {
     rail.style.top = a.y + 'px';
     rail.style.width = h ? len + 'px' : '';
     rail.style.height = h ? '' : len + 'px';
+    // линия видна только в промежутках между шагами: под карточкой её нет совсем
+    const pc = (v) => (Math.max(0, Math.min(1, v)) * 100).toFixed(2) + '%';
+    const st = [];
+    g.at.forEach(([a0, a1]) => { st.push('#000 ' + pc(a0), 'transparent ' + pc(a0), 'transparent ' + pc(a1), '#000 ' + pc(a1)); });
+    const m = 'linear-gradient(' + (h ? '90deg' : '180deg') + ',' + st.join(',') + ')';
+    rail.style.webkitMaskImage = m;
+    rail.style.maskImage = m;
     go();
   }
 
@@ -74,7 +81,10 @@ export function init(el) {
     fill.style.transform = g.h ? 'scaleX(' + p.toFixed(4) + ')' : 'scaleY(' + p.toFixed(4) + ')';
     const off = p * g.len;
     dot.style.transform = 'translate3d(' + (g.a.x + (g.h ? off : 0)).toFixed(1) + 'px,' + (g.a.y + (g.h ? 0 : off)).toFixed(1) + 'px,0)';
-    dot.style.opacity = cur <= 0 ? '0' : '1';
+    // огонёк тоже только в промежутках: у края карточки гаснет, под карточку не заходит
+    let gap = Infinity;
+    g.at.forEach(([a0, a1]) => { const d = p < a0 ? a0 - p : p > a1 ? p - a1 : 0; gap = Math.min(gap, d * g.len); });
+    dot.style.opacity = cur <= 0 ? '0' : Math.min(1, gap / 15).toFixed(2);
     let hot = -1;
     g.at.forEach((r, i) => {
       const on = cur > 0 && p >= r[0] - 0.01;

@@ -19,6 +19,8 @@ export function init(el) {
   let pos = Math.max(0, cards.findIndex((c) => c.classList.contains('is-on')));
   let target = pos, W = 0, raf = 0, last = 0, mid = -1, settled = pos, seen = true;
   const step = () => W * 0.74;
+  const MAXG = 3; // один жест листает не больше трёх роликов, какой бы быстрый он ни был
+  const near = (p, from) => Math.max(Math.round(from) - MAXG, Math.min(Math.round(from) + MAXG, p));
 
   function geo() {
     W = cards[0].offsetWidth || 120;
@@ -85,6 +87,9 @@ export function init(el) {
       el.classList.add('is-drag');
     }
     let p = drag.p0 - dx / step();
+    const lo = Math.round(drag.p0) - MAXG, hi = Math.round(drag.p0) + MAXG; // дальше трёх роликов палец тянет туго
+    if (p < lo) p = lo - Math.pow(lo - p, 0.6) * 0.4;
+    if (p > hi) p = hi + Math.pow(p - hi, 0.6) * 0.4;
     if (p < 0) p = -Math.pow(-p, 0.6) * 0.5; // упругий край
     if (p > N - 1) p = N - 1 + Math.pow(p - N + 1, 0.6) * 0.5;
     pos = p;
@@ -96,10 +101,10 @@ export function init(el) {
     if (!drag || e.pointerId !== drag.id) return;
     const h = drag.h, a = h[0], b = h[h.length - 1];
     const v = b[0] > a[0] ? (b[1] - a[1]) / (b[0] - a[0]) : 0; // px/ms
-    const was = drag.cap;
+    const was = drag.cap, p0 = drag.p0;
     drag = null;
     el.classList.remove('is-drag');
-    if (was) to(Math.round(pos - (v * 180) / step()));
+    if (was) to(near(Math.round(pos - (v * 180) / step()), p0));
   };
   el.addEventListener('pointerup', end);
   el.addEventListener('pointercancel', end);
@@ -110,15 +115,17 @@ export function init(el) {
     if (c) to(cards.indexOf(c));
   }, true);
   // тачпад: горизонтальная прокрутка двигает веер, по остановке встаёт на ролик
-  let wt = 0;
+  let wt = 0, w0 = null;
   el.addEventListener('wheel', (e) => {
     if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
     e.preventDefault();
+    if (w0 === null) w0 = Math.round(pos);
     pos = Math.max(-0.3, Math.min(N - 0.7, pos + e.deltaX / step() * 0.9));
+    pos = Math.max(w0 - MAXG - 0.3, Math.min(w0 + MAXG + 0.3, pos));
     target = pos;
     layout();
     clearTimeout(wt);
-    wt = setTimeout(() => to(Math.round(pos)), 110);
+    wt = setTimeout(() => { to(near(Math.round(pos), w0)); w0 = null; }, 110);
   }, { passive: false });
   // клавиатура
   el.addEventListener('keydown', (e) => {
