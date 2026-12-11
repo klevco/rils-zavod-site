@@ -241,7 +241,7 @@ html:not(.js) .a{grid-template-rows:1fr}
 .fin h2{font-size:clamp(30px,8.4vw,38px)}
 .fin__sub{margin-top:14px;font-size:18px;line-height:1.4;color:var(--mut)}
 .belt{display:flex;padding-block:18px 36px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);pointer-events:none}
-.belt__row{display:flex;gap:10px;padding-right:10px;flex:none;animation:belt 90s linear infinite;will-change:transform}
+.belt__row{display:flex;gap:10px;padding-right:10px;flex:none;animation:belt 120s linear infinite;will-change:transform}
 .belt img{width:132px;height:auto;border-radius:16px;flex:none;box-shadow:0 14px 30px -14px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.1)}
 .belt img:nth-child(odd){transform:translateY(10px) rotate(-1.5deg)}
 .belt img:nth-child(even){transform:translateY(-4px) rotate(1.5deg)}
@@ -877,6 +877,7 @@ html.js .tg.live .tg__m{opacity:1;transform:none}
 .demo__tag span{font-weight:600}
 .demo__snd{position:absolute;left:50%;bottom:5.5%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:6px 15px 6px 11px;border:0;border-radius:999px;font:inherit;font-size:15px;line-height:1.1;font-weight:700;white-space:nowrap;color:var(--dark);background:var(--y);box-shadow:0 10px 22px -8px rgba(0,0,0,.8);cursor:pointer}
 .demo__snd .on{display:none}
+.demo__snd[hidden]{display:none}
 .demo__snd[aria-pressed="true"]{color:#fff;background:rgba(18,14,12,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
 .demo__snd[aria-pressed="true"] .on{display:block}
 .demo__snd[aria-pressed="true"] .off{display:none}

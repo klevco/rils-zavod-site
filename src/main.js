@@ -157,6 +157,8 @@ const bus = {}; // общий плеер кнопок «Послушать»: п
     const held = go && freeze();
     img.src = c.dataset.img;
     img.alt = 'Ролик «' + c.dataset.ttl + '»';
+    // у ролика без звуковой дорожки (data-mute на карточке) кнопки звука нет
+    btn.hidden = 'mute' in c.dataset;
     if (!held) { ph.classList.remove('is-playing'); text(i); }
     if (!go) return;
     pend = held;
@@ -213,7 +215,7 @@ const bus = {}; // общий плеер кнопок «Послушать»: п
   const muteMe = () => sound && setSound(false);
   mutes.add(muteMe);
   btn.addEventListener('click', () => setSound(!sound));
-  $('.phone', ph).addEventListener('click', () => setSound(!sound));
+  $('.phone', ph).addEventListener('click', () => { if (!btn.hidden) setSound(!sound); });
 
   // вне экрана показ стоит и молчит
   if ('IntersectionObserver' in window) {
