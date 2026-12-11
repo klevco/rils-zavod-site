@@ -377,8 +377,10 @@ function type(el) {
   const lays = $$('.ml', mk).map((el) => {
     const r = el.dataset.part ? el.dataset.part.split(',').map(Number) : null;
     const c = $('canvas', el);
-    return { el, k: +el.dataset.in, r, c, x: c && c.getContext('2d'), q: +el.dataset.q || 0, clear: 'clear' in el.dataset || el.classList.contains('ml--wall'), wipe: el.classList.contains('ml--gfx'), p: 0, cov: false, soon: false, vis: false, ok: false };
+    return { el, k: +el.dataset.in, r, c, x: c && c.getContext('2d'), q: +el.dataset.q || 0, clear: 'clear' in el.dataset || el.classList.contains('ml--wall'), wipe: el.classList.contains('ml--gfx'), txt: el.matches('.ml--topic,.ml--doc'), p: 0, out: 0, cov: false, soon: false, vis: false, ok: false };
   });
+  // за слоем с текстом (тема, сценарий) идёт следующий непрозрачный слой; они не накладываются друг на друга
+  lays.forEach((l) => { if (l.txt) l.nx = lays.find((u) => u.k > l.k && !u.clear) || null; });
   const src = $('.mk__src', mk);
   const txt = $('.ml__txt', mk), wave = $('.ml__wave', mk), tag = $('.mk__tag', mk), cnt = $('.ml__cnt b', mk);
   const N = steps.length;
@@ -407,6 +409,15 @@ function type(el) {
       if (!reduce) w.transform = 'translate3d(' + ((v - 1) * 10).toFixed(2) + 'px,0,0)';
     }
     lays.forEach((l) => { l.p = l.r ? Math.min(a[l.k], ramp(f[l.k], l.r)) : a[l.k]; });
+    // текст уходит в первой половине перехода (по цели прокрутки, без запаздывания), следующий слой приходит во второй:
+    // к моменту, когда шаг становится текущим, прежнего текста уже нет, и двух слоёв друг на друге не бывает
+    lays.forEach((l) => {
+      l.out = 0;
+      if (!l.nx) return;
+      const k = l.nx.k;
+      l.out = lim(2 * Math.max(a[k], A[k]));
+      l.nx.p = Math.min(l.nx.p, lim(2 * a[k] - 1));
+    });
     lays.forEach((l, j) => {
       // слой закрыт, если выше лежит непрозрачный слой целиком (у ролика: только когда он уже идёт)
       l.cov = lays.slice(j + 1).some((u) => !u.clear && u.p > 0.996 && (!u.c || u.ok));
@@ -414,8 +425,8 @@ function type(el) {
       l.soon = !!(l.c && pr && pr.p > 0.004 && !pr.cov);
       const st = l.el.style;
       if (l.wipe) { st.opacity = l.p > 0.004 ? '1' : '0'; st.setProperty('--r', l.p.toFixed(3)); }
-      else st.opacity = l.p.toFixed(3);
-      const vis = !((l.p < 0.004 && !l.soon) || l.cov);
+      else st.opacity = (l.p * (1 - l.out)).toFixed(3);
+      const vis = !((l.p < 0.004 && !l.soon) || l.cov || l.out > 0.996);
       if (vis && !l.vis) fresh = true;
       l.vis = vis;
       st.visibility = vis ? 'visible' : 'hidden';
