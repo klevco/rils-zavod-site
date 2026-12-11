@@ -916,8 +916,8 @@ html.js .tg.live .tg__m{opacity:1;transform:none}
 @keyframes chute{0%,40%{background-color:var(--y);box-shadow:0 0 14px 2px rgba(255,214,10,.8)}100%{background-color:rgba(255,255,255,.16);box-shadow:none}}
 @keyframes show-glow{0%,100%{box-shadow:0 0 0 1px rgba(255,255,255,.1),0 40px 60px -30px rgba(0,0,0,.9),0 18px 36px -18px rgba(255,120,40,.25)}40%{box-shadow:0 0 0 1.5px rgba(255,214,10,.75),0 40px 60px -30px rgba(0,0,0,.9),0 0 34px rgba(255,214,10,.4)}}
 .demo__tag{position:absolute;left:8.5%;top:4.6%;max-width:83%;padding:5px 9px 6px;border-radius:11px;font-size:15px;line-height:1.15;color:#fff;background:rgba(12,9,8,.74);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);pointer-events:none}
-.demo__tag b{display:block;font-weight:700}
-.demo__tag span{display:block;color:var(--y);font-weight:600;font-variant-numeric:tabular-nums}
+.demo__tag b{font-weight:700;color:var(--y);font-variant-numeric:tabular-nums}
+.demo__tag span{font-weight:600}
 .demo__snd{position:absolute;left:50%;bottom:5.5%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:6px 15px 6px 11px;border:0;border-radius:999px;font:inherit;font-size:15px;line-height:1.1;font-weight:700;white-space:nowrap;color:var(--dark);background:var(--y);box-shadow:0 10px 22px -8px rgba(0,0,0,.8);cursor:pointer}
 .demo__snd .on{display:none}
 .demo__snd[aria-pressed="true"]{color:#fff;background:rgba(18,14,12,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
@@ -1567,3 +1567,24 @@ h1 .l:has(.plate--hero){margin-block:.06em .12em}
   .ai-line{font-size:17px}
 }
 @media (min-width:1200px) and (min-height:790px){.demo{--sw:280px;grid-template-columns:auto}}
+
+/* ---------- поручение 9: финал одной строкой на широком экране, на телефоне две строки друг под другом ---------- */
+.fin__alt{display:grid;justify-items:center;gap:4px}
+.fin__dot{display:none}
+.fin__alt .fin__sc{padding:6px 4px;color:#fff;text-decoration-color:rgba(255,255,255,.4)}
+@media (min-width:1024px){
+  .fin__alt{display:block;width:780px;margin-inline:calc(50% - 390px);white-space:nowrap}
+  .fin__dot{display:inline;margin:0 10px;font-style:normal;color:var(--mut)}
+  .fin__alt .fin__sc{padding:0}
+}
+.fin__alt .fin__sc{white-space:normal}
+@media (min-width:1024px){
+  .fin__alt .fin__sc{white-space:nowrap}
+  .fin__me{width:270px;top:-200px;left:calc(50% + 270px)}
+}
+/* кнопка сценария после разведчика: текст длиннее прежнего, на узком телефоне переносится, а не упирается в края */
+@media (max-width:419px){#hity .sec__cta .btn--ghost{white-space:normal;padding-inline:18px}}
+/* поручение 9: наклейка просмотров одной строкой маленькой плашкой в углу, над заголовком обложки */
+.demo__tag{left:8%;top:3.6%;max-width:84%;padding:3px 8px 4px;border-radius:999px;font-size:11.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(12,9,8,.82)}
+@media (min-width:768px){.demo__tag{font-size:12.5px;padding:4px 9px 5px}}
+.demo__tag[hidden]{display:none}

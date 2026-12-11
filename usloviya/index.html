@@ -107,16 +107,21 @@
 </footer>
 
 <script>
-/* Источник: пришли как /usloviya/?s=kanal (или метка помнится с главной): кнопка покупки получает ту же метку. Без метки остаётся sajt.
+/* Источник: пришли как /usloviya/?s=kanal (или метка помнится с главной 30 дней): кнопка покупки получает ту же метку. Нет s: берём
+   utm_source, нет и его: utm_campaign. Остаются латиница и цифры, до 15 знаков. Без метки остаётся sajt. Правила те же, что в src/main.js.
    Подарок: пока идут 12 часов с первого захода на сайт (момент лежит в памяти браузера, rz_gift, его ставит главная),
    к метке добавляется буква p (sajt -> sajtp). Срок вышел или память закрыта: метка без буквы. */
 (function () {
   var ok = function (v) { return /^[A-Za-z0-9]{1,16}$/.test(v); }, s = '', g = false;
+  var clean = function (v) { return (v || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 15); };
+  var p = new URLSearchParams(location.search), q = clean(p.get('s')) || clean(p.get('utm_source')) || clean(p.get('utm_campaign'));
   try {
-    var q = new URLSearchParams(location.search).get('s') || '';
-    if (ok(q)) { s = q; sessionStorage.setItem('rz_s', s); }
-    else s = sessionStorage.getItem('rz_s') || '';
-  } catch (e) { /* хранилище закрыто: работаем без памяти */ }
+    if (q) { s = q; localStorage.setItem('rz_s', JSON.stringify({ v: s, t: Date.now() })); }
+    else {
+      var r = JSON.parse(localStorage.getItem('rz_s') || 'null');
+      if (r && ok(r.v) && Date.now() - r.t < 2592e6 && Date.now() >= r.t) s = r.v; else localStorage.removeItem('rz_s');
+    }
+  } catch (e) { s = q; /* память закрыта: метка живёт до перехода */ }
   try { var t = +localStorage.getItem('rz_gift'), n = Date.now(); g = t > 0 && n >= t && n - t < 432e5; } catch (e) { /* память закрыта: подарка нет */ }
   if (!ok(s)) s = 'sajt';
   var b = document.getElementById('buy'), h = document.getElementById('home'), m = s + (g && s.length < 16 ? 'p' : '');

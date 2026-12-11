@@ -8,20 +8,28 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /* ---------- источник в ссылках покупки и отсчёт с подарком ----------
    Открыли страницу как /?s=kanal: во всех кнопках на бота и на страницу оплаты слово sajt в метке меняется на kanal
-   (rz__sajt-sam -> rz__kanal-sam, v__scenarij__sajt -> v__scenarij__kanal, ?s=sajt -> ?s=kanal). Только латиница и цифры,
-   до 16 знаков; иначе остаётся sajt. Источник помнится на время визита.
+   (rz__sajt-sam -> rz__kanal-sam, v__scenarij__sajt -> v__scenarij__kanal, ?s=sajt -> ?s=kanal). Нет s: источник берём
+   из utm_source, нет и его: из utm_campaign. Из метки остаются латиница и цифры (yt-shorts -> ytshorts), не длиннее
+   15 знаков, чтобы влезла буква p; пусто: смотрим следующую, все пусты: sajt. Источник помнится 30 дней (rz_s в памяти
+   браузера); новая метка в адресе заменяет старую. Та же логика в короткой копии на странице условий.
    Отсчёт с подарком: 12 часов с первого захода. Момент первого захода лежит в памяти браузера (rz_gift), ставит его
    строка в <head>; заново он не ставится. Пока отсчёт идёт, к источнику в кнопках покупки добавляется буква p
    (sajt -> sajtp, kanal -> kanalp): по ней потом находим тех, кому обещан подарок. Ссылка на бесплатный сценарий
    букву не получает. Срок вышел: строка пропадает, ссылки прежние. Память браузера закрыта: отсчёта нет вовсе. */
 (function source() {
   const ok = (v) => /^[A-Za-z0-9]{1,16}$/.test(v);
+  const clean = (v) => (v || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 15);
+  const D30 = 2592e6;
   let s = '';
+  const p = new URLSearchParams(location.search);
+  const q = clean(p.get('s')) || clean(p.get('utm_source')) || clean(p.get('utm_campaign'));
   try {
-    const q = new URLSearchParams(location.search).get('s') || '';
-    if (ok(q)) { s = q; sessionStorage.setItem('rz_s', s); }
-    else s = sessionStorage.getItem('rz_s') || '';
-  } catch (e) { /* хранилище закрыто: работаем без памяти */ }
+    if (q) { s = q; localStorage.setItem('rz_s', JSON.stringify({ v: s, t: Date.now() })); }
+    else {
+      const m = JSON.parse(localStorage.getItem('rz_s') || 'null');
+      if (m && ok(m.v) && Date.now() - m.t < D30 && Date.now() >= m.t) s = m.v; else localStorage.removeItem('rz_s');
+    }
+  } catch (e) { s = q; /* память закрыта: метка живёт до перехода */ }
   if (!ok(s)) s = 'sajt';
   const bot = $$('a[href*="t.me/agents_7bot?start="]'), pay = $$('a[href*="pay.klevc.com/z/"]');
   const raw = new Map([...bot, ...pay].map((a) => [a, a.getAttribute('href')]));
@@ -116,8 +124,11 @@ const bus = {}; // общий плеер кнопок «Послушать»: п
   });
   const text = (i) => {
     const c = cards[i];
-    tag.firstElementChild.textContent = c.dataset.who;
-    tag.lastElementChild.textContent = c.dataset.num ? c.dataset.num + ' просмотров' : '«' + c.dataset.ttl + '»';
+    // одна строка в углу: число просмотров; у ролика без числа только ниша, у своих роликов без числа плашки нет
+    const who = c.dataset.who === 'Мой блог' ? '' : c.dataset.who;
+    tag.hidden = !c.dataset.num && !who;
+    tag.firstElementChild.textContent = c.dataset.num || who;
+    tag.lastElementChild.textContent = c.dataset.num ? ' просмотров' : '';
     if (!reduce && tag.animate) tag.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: 'ease-out' });
   };
   // застывший кадр: есть только у ролика, который уже шёл
@@ -784,11 +795,12 @@ function type(el) {
   document.addEventListener('visibilitychange', () => { all(); arm(); });
 })();
 
-/* ---------- «завод ставит себя сам»: сцена идёт сама, пока на экране ---------- */
+/* ---------- «что будет после оплаты»: сцена идёт сама, пока на экране. Первый шаг списка (бот присылает завод) идёт до сцены, подсветка начинается со второго ---------- */
 (function setup() {
   const box = $('#setup');
   if (!box || reduce || !('IntersectionObserver' in window)) return;
   const st = $$('.su__st li', box), gl = $$('.guide li', box), qn = $('#su-q'), cn = $('#su-n');
+  const off = Math.max(0, gl.length - st.length);
   const dur = [0, 3200, 2000, 2300, 2000, 1900, 1700, 3400];
   let t = 0, raf = 0, on = false;
   const count = (el, from, to, ms, delay) => {
@@ -805,7 +817,7 @@ function type(el) {
     const k = Math.min(n, 5), end = n === 7;
     box.dataset.k = n;
     st.forEach((s, i) => { s.classList.toggle('ok', i < k - 1 || end); s.classList.toggle('now', i === k - 1 && !end); });
-    gl.forEach((g, i) => g.classList.toggle('now', i === k - 1));
+    gl.forEach((g, i) => g.classList.toggle('now', i === k - 1 + off));
     if (n === 1) { qn.textContent = '1'; count(qn, 1, 7, 700, 2100); }
     if (n === 3) { cn.textContent = '0'; count(cn, 0, 20, 1800, 200); }
     t = setTimeout(() => show(end ? 1 : n + 1), dur[n]);
