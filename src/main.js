@@ -1,5 +1,8 @@
 // Рилс-завод: поведение страницы. Без внешних библиотек.
 // Движение сцен живёт в CSS: скрипт только включает его, когда сцена на экране, и ведёт ролики.
+import { init as sborka } from './vau/sborka.js';
+import { init as veer } from './vau/veer.js';
+import { init as chat } from './vau/chat.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, r = document) => r.querySelector(s);
@@ -86,6 +89,8 @@ const bus = {}; // общий плеер кнопок «Послушать»: п
    Один телефон, под ним лента карточек. Пока человек ничего не трогал, немые отрывки сменяются сами
    раз в 5,2 секунды, пока телефон на экране. После первого касания карточки или
    кнопки звука ролик идёт целиком, потом следующий. Звук: одна кнопка, правил выбора она не меняет. */
+// веер роликов под телефоном: включается сразу, до логики телефона (место и раскладка заданы стилями с первого кадра)
+veer(document.getElementById('strip'));
 (function show() {
   const box = $('#show');
   if (!box) return;
@@ -144,6 +149,8 @@ const bus = {}; // общий плеер кнопок «Послушать»: п
   };
 
   const center = (c) => {
+    // веер (src/vau/veer.js): автосмена и выбор ролика доводят его пружиной до активного ролика
+    if (strip._veer) { strip._veer.to(cards.indexOf(c)); return; }
     if (touched && !user) return; // человек листает ленту сам: не выдёргиваем её из-под пальца
     if (strip.scrollWidth <= strip.clientWidth) return;
     strip.scrollTo({ left: c.offsetLeft - (strip.clientWidth - c.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
@@ -202,6 +209,13 @@ const bus = {}; // общий плеер кнопок «Послушать»: п
     reveal();
   });
   ['pointerdown', 'wheel', 'touchstart'].forEach((t) => strip.addEventListener(t, () => { touched = true; }, { passive: true }));
+  // человек сам долистал веер до ролика: это его выбор, ролик идёт в телефоне целиком; звук не включаем без нажатия
+  strip.addEventListener('veer', (e) => {
+    const i = cards.indexOf(e.detail);
+    if (i < 0 || (user && i === cur)) return;
+    takeOver();
+    load(i);
+  });
 
   function setSound(on) {
     ui(on);
@@ -356,186 +370,33 @@ function type(el) {
   });
 })();
 
-/* ---------- сборка ролика: шесть шагов ----------
-   Телефон закреплён обычным sticky, страница листается как обычно: прокрутка не перехватывается.
-   Состояние идёт за прокруткой: у каждого шага есть доля от 0 до 1 (насколько он уже вошёл), она
-   считается из положения его карточки и сглаживается по кадрам, поэтому колесо с шагом, тачпад и палец
-   дают одинаково ровный ход. Слои телефона лежат стопкой и проявляются поверх друг друга: экран между
-   шагами не темнеет. Ролик следующего шага подгружается заранее. Меняются только opacity и transform.
-   Аватар, стена, графика и титры это слои одного и того же отрезка ролика, собранные в один ролик-сетку:
-   каждый слой рисуется из своей трети кадра, поэтому слои совпадают кадр в кадр и человек не прыгает.
-   Стена берётся из готового кадра (его нижняя часть), поэтому она сразу во всю ширину.
-   Графика прорисовывается сверху вниз, титры проявляются следом: оба по прокрутке внутри пятого шага.
-   Без скрипта блок остаётся списком шагов. */
-(function make() {
-  const mk = $('#mk');
-  if (!mk || !('IntersectionObserver' in window)) return;
-  const sticky = window.CSS && CSS.supports && (CSS.supports('position', 'sticky') || CSS.supports('position', '-webkit-sticky'));
-  if (!sticky) return;
-  mk.classList.add('mk--on');
-  const big = matchMedia('(min-width:1024px)');
-  const steps = $$('.mk__step', mk), wins = $$('.mk__wins li', mk);
-  // слой: шаг входа k, доля пятого шага r (для графики и титров), прозрачный ли он (clear), прорисовка сверху (wipe)
-  const lays = $$('.ml', mk).map((el) => {
-    const r = el.dataset.part ? el.dataset.part.split(',').map(Number) : null;
-    const c = $('canvas', el);
-    return { el, k: +el.dataset.in, r, c, x: c && c.getContext('2d'), q: +el.dataset.q || 0, clear: 'clear' in el.dataset || el.classList.contains('ml--wall'), wipe: el.classList.contains('ml--gfx'), txt: el.matches('.ml--topic,.ml--doc'), p: 0, out: 0, cov: false, soon: false, vis: false, ok: false };
-  });
-  // за слоем с текстом (тема, сценарий) идёт следующий непрозрачный слой; они не накладываются друг на друга
-  lays.forEach((l) => { if (l.txt) l.nx = lays.find((u) => u.k > l.k && !u.clear) || null; });
-  const src = $('.mk__src', mk);
-  const txt = $('.ml__txt', mk), wave = $('.ml__wave', mk), tag = $('.mk__tag', mk), cnt = $('.ml__cnt b', mk);
-  const N = steps.length;
-  // A и F: куда прокрутка привела сейчас; a и f: что показано (догоняет по кадрам). Счёт шагов с единицы.
-  const A = new Array(N + 2).fill(0), a = new Array(N + 2).fill(0), F = new Array(N + 2).fill(0), f = new Array(N + 2).fill(0);
-  A[1] = a[1] = 1;
-  let n = 0, seen = false, raf = 0, last = 0, dirty = true;
-  const lim = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
-  const ramp = (x, r) => lim((x - r[0]) / (r[1] - r[0]));
-
-  const measure = () => {
-    const vh = innerHeight, line = vh * (big.matches ? 0.56 : 0.62), w = vh * 0.16;
-    const top = steps.map((s) => s.getBoundingClientRect().top);
-    for (let i = 2; i <= N; i++) {
-      const x = lim((line + w / 2 - top[i - 1]) / w);
-      A[i] = reduce ? Math.round(x) : x;
-    }
-    for (let i = 1; i < N; i++) F[i] = lim((line - top[i - 1] - 34) / Math.max(1, top[i] - top[i - 1] - 34));
+/* ---------- живые приёмы (пробы «вау» 1–3, решение владельца 11.12) ----------
+   Каждый модуль грузится лениво, когда его блок подходит к экрану: первый экран не тяжелеет.
+   Табло слова ниши, числа-барабаны, огонёк по воронке, свет на ступенях, сборка ролика, чат вместо вопросов.
+   Без скрипта и без IntersectionObserver блоки остаются как в разметке: слово, готовые числа, список шагов, вопросы.
+   Сборка ролика подключается сразу: она задаёт блоку высоту на шесть шагов прокрутки, и если сделать это на подходе,
+   страница выше экрана вытягивается на тысячи пикселей и прокрутка вверх (в Safari без «якоря» прокрутки) прыгает.
+   Чат вопросов тоже сразу (поручение 17): список вопросов и окно чата разной высоты, и при подгрузке на подходе
+   блок «Вопросы» вырастал на 230 px на телефоне. Разговор чат начинает сам, когда окно на экране. */
+sborka(document.getElementById('vsb'));
+if ('IntersectionObserver' in window) chat(document.getElementById('voprosy'));
+(function vau() {
+  if (!('IntersectionObserver' in window)) return;
+  const load = (sel, mod) => {
+    const els = $$(sel);
+    if (!els.length) return;
+    const io = new IntersectionObserver((es) => {
+      if (!es.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      mod().then((m) => els.forEach((el) => m.init(el)));
+    }, { rootMargin: '600px 0px' });
+    els.forEach((el) => io.observe(el));
   };
-  const paint = () => {
-    for (let i = 1; i <= N; i++) {
-      const v = a[i], nx = i < N ? a[i + 1] : 0, s = steps[i - 1].style, w = wins[i - 1].style;
-      s.opacity = (0.4 + 0.6 * v - 0.38 * nx).toFixed(3);
-      if (i < N) s.setProperty('--f', f[i].toFixed(3));
-      w.opacity = v.toFixed(3);
-      if (!reduce) w.transform = 'translate3d(' + ((v - 1) * 10).toFixed(2) + 'px,0,0)';
-    }
-    lays.forEach((l) => { l.p = l.r ? Math.min(a[l.k], ramp(f[l.k], l.r)) : a[l.k]; });
-    // текст уходит в первой половине перехода (по цели прокрутки, без запаздывания), следующий слой приходит во второй:
-    // к моменту, когда шаг становится текущим, прежнего текста уже нет, и двух слоёв друг на друге не бывает
-    lays.forEach((l) => {
-      l.out = 0;
-      if (!l.nx) return;
-      const k = l.nx.k;
-      l.out = lim(2 * Math.max(a[k], A[k]));
-      l.nx.p = Math.min(l.nx.p, lim(2 * a[k] - 1));
-    });
-    lays.forEach((l, j) => {
-      // слой закрыт, если выше лежит непрозрачный слой целиком (у ролика: только когда он уже идёт)
-      l.cov = lays.slice(j + 1).some((u) => !u.clear && u.p > 0.996 && (!u.c || u.ok));
-      const pr = lays[j - 1];
-      l.soon = !!(l.c && pr && pr.p > 0.004 && !pr.cov);
-      const st = l.el.style;
-      if (l.wipe) { st.opacity = l.p > 0.004 ? '1' : '0'; st.setProperty('--r', l.p.toFixed(3)); }
-      else st.opacity = (l.p * (1 - l.out)).toFixed(3);
-      const vis = !((l.p < 0.004 && !l.soon) || l.cov || l.out > 0.996);
-      if (vis && !l.vis) fresh = true;
-      l.vis = vis;
-      st.visibility = vis ? 'visible' : 'hidden';
-    });
-    txt.style.opacity = (1 - 0.45 * a[3]).toFixed(3);
-    wave.style.opacity = a[3].toFixed(3);
-    tag.style.opacity = a[N].toFixed(3);
-  };
-  // ролик-сетка: пока виден хоть один слой, он идёт, и на каждом его кадре слои перерисовываются из своих третей
-  let on = false, cb = 0, fresh = false;
-  const draw = () => {
-    fresh = false;
-    if (src.readyState < 2) return;
-    lays.forEach((l) => {
-      if (!l.x || !l.vis) return;
-      l.x.drawImage(src, l.q * 540, 0, 540, 960, 0, 0, 540, 960);
-      if (!l.ok) { l.ok = true; l.el.classList.add('is-playing'); }
-    });
-  };
-  const vfc = !!src.requestVideoFrameCallback;
-  const tick = () => { cb = 0; draw(); if (on) loop(); };
-  const loop = () => { if (!cb) cb = vfc ? src.requestVideoFrameCallback(tick) : requestAnimationFrame(tick); };
-  ['loadeddata', 'seeked', 'playing'].forEach((e) => src.addEventListener(e, draw));
-  const media = () => {
-    const want = seen && !reduce && lays.some((l) => l.c && l.vis);
-    // шаг 3 уже входит: ролик пора подгрузить, чтобы аватар не вскакивал с задержкой
-    if (!reduce && seen && !src.getAttribute('src') && (want || A[3] > 0.01)) { src.preload = 'auto'; src.src = src.dataset.src; }
-    if (want !== on) {
-      on = want;
-      if (on) { src.play().catch(() => {}); loop(); } else src.pause();
-    }
-    if (fresh) draw();
-  };
-  // шаг 6: счёт проверок от нуля, пока по ролику идёт полоса
-  let ct = 0;
-  const count = (go) => {
-    cancelAnimationFrame(ct);
-    if (!cnt) return;
-    if (!go || reduce) { cnt.textContent = '260'; return; }
-    const t0 = performance.now();
-    const step = (t) => {
-      const x = lim((t - t0) / 1500);
-      cnt.textContent = String(Math.round(260 * (1 - Math.pow(1 - x, 3))));
-      if (x < 1) ct = requestAnimationFrame(step);
-    };
-    cnt.textContent = '0';
-    ct = requestAnimationFrame(step);
-  };
-  const mark = () => {
-    let k = 1;
-    for (let i = 2; i <= N; i++) if (A[i] >= 0.5) k = i;
-    if (k === n) return;
-    n = k;
-    mk.dataset.n = k;
-    count(k === N && seen);
-    steps.forEach((s, i) => { s.classList.toggle('is-now', i + 1 === k); s.classList.toggle('is-done', i + 1 < k); });
-  };
-  const frame = (t) => {
-    raf = 0;
-    if (dirty) { measure(); dirty = false; }
-    const dt = last ? Math.min(64, t - last) : 16.7, k = reduce ? 1 : 1 - Math.exp(-dt / 110);
-    let moving = false;
-    for (let i = 1; i <= N; i++) {
-      let d = A[i] - a[i];
-      if (Math.abs(d) > 0.002) { a[i] += d * k; moving = true; } else a[i] = A[i];
-      d = F[i] - f[i];
-      if (Math.abs(d) > 0.002) { f[i] += d * k; moving = true; } else f[i] = F[i];
-    }
-    paint(); media(); mark();
-    if (moving && seen) { last = t; raf = requestAnimationFrame(frame); } else last = 0;
-  };
-  const kick = () => { dirty = true; if (!raf) raf = requestAnimationFrame(frame); };
-  new IntersectionObserver(([e]) => {
-    seen = e.isIntersecting;
-    mk.classList.toggle('mk--live', seen);
-    if (seen) { addEventListener('scroll', kick, { passive: true }); addEventListener('resize', kick); }
-    else { removeEventListener('scroll', kick); removeEventListener('resize', kick); }
-    kick();
-  }, { rootMargin: '160px 0px' }).observe(mk);
-  paint(); mark();
-})();
-
-/* ---------- строка «для …» в заголовке: барабан, старое слово уезжает вверх, новое въезжает снизу ----------
-   Оба слова едут одновременно и непрозрачными: пустого места между словами нет. Конечное состояние задаёт CSS
-   (новое слово стоит на месте без всяких классов), анимаций с заливкой и отмены нет: раньше уехавшее слово
-   держалось невидимым заливкой анимации, и браузер мог оставить его невидимым и после смены (слово мигало). */
-(function rot() {
-  const box = $('#rot'), first = box && $('.rot__w', box), wrap = box && $('.rot__in', box);
-  if (!first || reduce) return;
-  const words = (box.dataset.w || '').split('|').filter(Boolean).map((w) => 'для ' + w).concat(first.textContent);
-  let i = -1, on = true, cur = first;
-  const next = () => {
-    if (!on || document.hidden) { setTimeout(next, 600); return; }
-    i = (i + 1) % words.length;
-    const old = cur, nw = document.createElement('span');
-    nw.className = 'rot__w is-pre';
-    nw.textContent = words[i];
-    old.classList.add('is-out');
-    wrap.insertBefore(nw, old);
-    void nw.offsetWidth;
-    nw.classList.remove('is-pre');
-    cur = nw;
-    setTimeout(() => old.remove(), 450);
-    setTimeout(next, i === words.length - 1 ? 4000 : 2000);
-  };
-  if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { on = e.isIntersecting; }).observe(box);
-  setTimeout(next, 1200);
+  load('#rot', () => import('./vau/tablo.js'));
+  load('#avtor .card:first-child .stats .num, #avtor .card:first-child .stt__h .num, #vnutri .big6 .big b', () => import('./vau/schet.js'));
+  load('#voronka .fn', () => import('./vau/ogonek.js'));
+  load('#stupeni .tiers', () => import('./vau/svet.js'));
+  load('#final', () => import('./vau/stena.js'));
 })();
 
 /* ---------- скрин статистики крупно ---------- */

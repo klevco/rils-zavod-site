@@ -1550,3 +1550,43 @@ h1 .l:has(.plate--hero){margin-block:.06em .12em}
 .cmp2__r .x svg{flex:none;margin-top:.22em;color:var(--bad)}
 :root{--bad:#e0705f;--bad-t:#eb9a8e}
 @media (max-width:719px){.cmp__col--a .cmp__c--x .cmp__x,.cmp__col--b .cmp__c--x .cmp__x{top:auto;bottom:14px}}
+
+/* финал: стена хитов (src/vau/stena.js). Место под стену задано сразу, до подгрузки модуля, чтобы страница не прыгала */
+.js .fin#final{padding-top:232px}
+.js #final .belt{display:none}
+@media (min-width:1024px){.js .fin#final{padding-top:300px}}
+
+/* поручение 17: веер роликов под телефоном (src/vau/veer.css). Телефон на широком экране уменьшается по высоте окна,
+   чтобы телефон, подпись и веер с центральным роликом входили в первый экран (1244×800, 1440×900). Без анимаций всё как было. */
+@media (prefers-reduced-motion:no-preference) and (min-width:1024px){
+  .demo{grid-template-columns:minmax(0,1fr)}
+  .demo{--sw:clamp(200px,calc((100svh - 80px - 43px - (var(--vc) * 16 / 9 + 37px)) / 1.712),258px)}
+}
+@media (prefers-reduced-motion:no-preference) and (min-width:1200px){
+  .demo{--sw:clamp(200px,calc((100svh - 80px - 43px - (var(--vc) * 16 / 9 + 37px)) / 1.712),280px)}
+}
+
+/* поручение 18: текст в кнопках покупки крупнее (владелец 12.12). Второстепенные кнопки (btn--ghost) не тронуты */
+.btn--main{font-size:20px;min-height:60px;padding-inline:24px;white-space:nowrap}
+.btn--main.btn--xl{font-size:22px;min-height:66px}
+.tier .btn{font-size:18px;min-height:60px;white-space:nowrap}
+.bar .btn--s{font-size:18px;min-height:48px;padding-inline:22px}
+.vchat__buy .vchat__pay{font-size:20px;min-height:56px;padding:12px 20px;white-space:nowrap}
+@media (max-width:374px){
+  .btn--main{font-size:19px;padding-inline:14px}
+  .btn--main.btn--xl{font-size:21px}
+  .tier .btn{font-size:18px;padding-inline:12px}
+  .vchat__buy .vchat__pay{font-size:18px;padding-inline:16px}
+}
+@media (min-width:720px){
+  .btn--main{font-size:22px;min-height:66px;padding-inline:34px}
+  .btn--main.btn--xl{font-size:24px;min-height:72px;padding-inline:40px}
+  .tier .btn{font-size:20px}
+}
+@media (min-width:1024px){
+  .tier .btn{font-size:18px;min-height:60px;padding-inline:10px;letter-spacing:-.01em}
+}
+/* на 1024–1199 карточка ступени узкая: кнопка заходит в поля карточки, чтобы «Взять с созвоном за 14 900 ₽» шло в одну строку */
+@media (min-width:1024px) and (max-width:1199px){
+  .tier .btn{margin-inline:-12px}
+}

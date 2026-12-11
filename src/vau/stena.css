@@ -1,0 +1,41 @@
+/* Финал, вид Б «Стена хитов». Цвета и скругления из src/styles.css. Отступ сверху и скрытая лента: styles.css, конец. */
+.vfb .fin__in{z-index:2}
+.vfb__wall{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 9%,#000 84%,transparent);mask-image:linear-gradient(180deg,transparent,#000 9%,#000 84%,transparent)}
+.vfb__br{position:absolute;inset:0}
+.vfb__tilt{position:absolute;display:flex;flex-direction:column;justify-content:center;gap:var(--cg);transform:rotate(-7deg)}
+.vfb__r{display:flex;gap:var(--cg);flex:none;justify-content:center}
+.vfb__c{flex:none;width:var(--cw);height:auto;border-radius:14px;opacity:.22;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+.vfb__tilt--lit .vfb__c{opacity:.95}
+
+/* волна света: обложки по очереди слева направо загораются в полный цвет и гаснут в полутон */
+.vfb--wave .vfb__tilt:not(.vfb__tilt--lit) .vfb__c:not(.vfb__c--far){animation:vfb-w 1s var(--d,0ms) ease-in-out both}
+@keyframes vfb-w{0%{opacity:.22}38%{opacity:1}100%{opacity:.22}}
+.vfb__band{position:absolute;top:0;bottom:0;left:0;width:46%;opacity:0;transform:translate3d(-100%,0,0);
+  background:linear-gradient(90deg,transparent,rgba(255,200,40,.08) 30%,rgba(255,236,170,.16) 50%,rgba(255,200,40,.08) 70%,transparent)}
+.vfb--wave .vfb__band{animation:vfb-band 1.5s ease-in-out both}
+@keyframes vfb-band{0%{opacity:0;transform:translate3d(-100%,0,0)}18%{opacity:1}82%{opacity:1}100%{opacity:0;transform:translate3d(220%,0,0)}}
+
+/* пятно света за курсором: внутри круга та же стена в полном цвете */
+.vfb__lamp{position:absolute;left:0;top:0;width:440px;height:440px;border-radius:50%;overflow:hidden;opacity:0;transition:opacity .5s var(--ease);will-change:transform;
+  -webkit-mask-image:radial-gradient(closest-side,#000 30%,rgba(0,0,0,.5) 62%,transparent);mask-image:radial-gradient(closest-side,#000 30%,rgba(0,0,0,.5) 62%,transparent)}
+.vfb__lin{position:absolute;left:0;top:0;will-change:transform}
+.vfb--lamp .vfb__lamp{opacity:1}
+
+/* телефон: стена медленно дышит */
+.vfb--br .vfb__br{animation:vfb-br 7s ease-in-out infinite alternate}
+@keyframes vfb-br{from{opacity:.72;transform:scale(1)}to{opacity:1;transform:scale(1.04)}}
+.vfb--off .vfb__br,.vfb--off .vfb__c,.vfb--off .vfb__band{animation-play-state:paused}
+
+/* затемнение под текстом и кнопкой: текст читается всегда */
+.vfb__veil{position:absolute;inset:0;
+  background:radial-gradient(ellipse 60% 46% at 50% var(--vy,62%),rgba(10,8,7,.95),rgba(10,8,7,.88) 50%,rgba(10,8,7,.5) 80%,rgba(10,8,7,.14)),
+    linear-gradient(180deg,rgba(10,8,7,0) 18%,rgba(10,8,7,.55) 44%,rgba(10,8,7,.7))}
+
+@media (max-width:719px){
+  .vfb__veil{background:radial-gradient(ellipse 96% 40% at 50% var(--vy,62%),rgba(10,8,7,.94),rgba(10,8,7,.86) 52%,rgba(10,8,7,.4) 82%,rgba(10,8,7,.1)),
+    linear-gradient(180deg,rgba(10,8,7,0) 20%,rgba(10,8,7,.6) 40%,rgba(10,8,7,.78))}
+}
+@media (min-width:1024px){
+  .vfb__c{border-radius:20px}
+}

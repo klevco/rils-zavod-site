@@ -1,0 +1,121 @@
+/* Сборка ролика по прокрутке: оформление пробы 3, наполнение сайта (аватар, монтаж и титры это видео-слои).
+   Цвета и шрифты из styles.css сайта. */
+.vsb{position:relative;margin-top:24px}
+.vsb__pin{display:grid;gap:22px;justify-items:center}
+.vsb__ph{width:min(64vw,260px)}
+.vsb__scr{container-type:inline-size;background:#0d0a09}
+.vsb__l,.vsb__stamp,.vsb__scan,.vsb__cnt{opacity:0;visibility:hidden}
+.vsb__l{position:absolute;inset:0;will-change:opacity,transform}
+
+/* без скрипта и без движения: готовый ролик со штампом и список шагов */
+.vsb__fin,.vsb__stamp{opacity:1;visibility:visible}
+
+/* 1. хиты ниши */
+.vsb__lab{position:absolute;top:6.5%;left:8%;font-size:max(15px,5cqw);font-weight:700;color:var(--low)}
+.vsb__card{position:absolute;left:8%;right:8%;padding:4.5cqw 5cqw;border-radius:5cqw;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13);will-change:opacity,transform}
+.vsb__card--a{top:14%;height:12.5%}
+.vsb__card--b{top:28.5%;height:12.5%}
+.vsb__card i{display:block;width:68%;height:3.2cqw;border-radius:2cqw;background:rgba(255,255,255,.17)}
+.vsb__card i+i{width:44%;margin-top:2.8cqw}
+.vsb__card--a b,.vsb__card--b b{position:absolute;right:5cqw;bottom:4.5cqw;width:20%;height:4.4cqw;border-radius:2cqw;background:rgba(255,255,255,.26)}
+.vsb .vsb__hit{top:44%;left:5%;right:5%;padding:4.6cqw 6cqw 5cqw;border-radius:6cqw;background:var(--y);color:var(--dark);box-shadow:0 4cqw 12cqw -3cqw rgba(255,214,10,.6)}
+.vsb__hit small{display:block;font-size:max(15px,4.8cqw);font-weight:700;opacity:.72}
+.vsb__hit b{display:block;font-size:max(32px,14cqw);font-weight:900;line-height:1.04;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.vsb__hit span{display:block;font-size:max(15px,4.8cqw);font-weight:650}
+.vsb__pick{position:absolute;left:8%;right:8%;top:75%;padding:3.8cqw 5cqw 4.4cqw;border-radius:5cqw;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1.5px rgba(255,214,10,.65);font-size:max(16px,6cqw);font-weight:800;line-height:1.15;will-change:opacity,transform}
+.vsb__pick small{display:block;margin-bottom:.15em;font-size:max(15px,4.6cqw);font-weight:700;color:var(--y)}
+
+/* 2–3. сценарий и голос */
+.vsb__sheet{position:absolute;top:0;left:4%;right:4%;padding:5.6cqw 6cqw 5.2cqw;border-radius:5.5cqw;background:rgba(28,23,21,.92);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 5cqw 14cqw -4cqw rgba(0,0,0,.8);transform-origin:50% 0;will-change:transform}
+.vsb__txt{font-size:max(15px,7.6cqw);line-height:1.36;font-weight:600;color:#fff}
+.vsb__txt span{position:relative;opacity:0}
+.vsb__txt .hl{color:var(--y)}
+.vsb__lbl{display:flex;align-items:center;gap:2.4cqw;margin-bottom:3.6cqw;font-size:max(12px,5.2cqw);line-height:1;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.vsb__lbl::before{content:"";flex:none;width:2.6cqw;height:2.6cqw;min-width:6px;min-height:6px;border-radius:50%;background:var(--y);box-shadow:0 0 8px rgba(255,214,10,.6)}
+.vsb__txt .is-cur::after{content:"";position:absolute;right:-.12em;top:.08em;width:2px;height:1.12em;background:var(--y);animation:vsb-caret .8s steps(1) infinite}
+@keyframes vsb-caret{50%{opacity:0}}
+.vsb__wave{position:relative;display:flex;align-items:center;gap:.9cqw;height:24cqw;margin:6cqw -2.4cqw 0;overflow:hidden}
+.vsb__wave i{position:relative;flex:1;height:calc(var(--h)*100%);min-height:2px;border-radius:1cqw;background:rgba(255,255,255,.3);transform:scaleY(0);will-change:transform}
+.vsb__wave i b{position:absolute;inset:0;border-radius:inherit;background:var(--y);opacity:0;transition:opacity .2s}
+.vsb__head{position:absolute;inset:0;border-right:2px solid #fff;opacity:0;transform:translate3d(-100%,0,0);text-decoration:none}
+
+/* 4–5. аватар, монтаж и титры: под видео лежит его кадр, видео проявляется, когда пошло */
+.vsb__cv{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .3s}
+.vsb__cv.is-on{opacity:1}
+.vsb__wipe,.vsb__wipein{position:absolute;inset:0;will-change:transform}
+.vsb__wipe{overflow:hidden;transform:translate3d(0,-100%,0)}
+.vsb__wipein{transform:translate3d(0,100%,0)}
+.vsb__edge,.vsb__scan{position:absolute;inset:0;pointer-events:none;will-change:transform,opacity}
+.vsb__edge{background:linear-gradient(180deg,transparent 70%,rgba(255,214,10,.22) 97%,#ffd60a 99.4%)}
+.vsb__scan{background:linear-gradient(180deg,transparent 78%,rgba(120,255,170,.16) 97%,#8dffb6 99.4%);opacity:0}
+
+/* 6. проверка и готовый ролик */
+.vsb__cnt{position:absolute;left:50%;bottom:7%;display:flex;align-items:baseline;gap:1.6cqw;padding:2cqw 4cqw 2.4cqw;border-radius:999px;background:rgba(10,8,7,.82);box-shadow:inset 0 0 0 1px rgba(141,255,182,.5);font-size:max(15px,4.8cqw);font-weight:700;white-space:nowrap;will-change:transform,opacity}
+.vsb__cnt b{min-width:2.1em;font-size:1.3em;font-weight:900;color:#8dffb6;text-align:right;font-variant-numeric:tabular-nums}
+.vsb__fin{overflow:hidden}
+.vsb .vsb__fin img{will-change:transform}
+.vsb .vsb__fin video{opacity:0;transition:opacity .5s}
+.vsb .vsb__fin video.is-on{opacity:1}
+.vsb__stamp{position:absolute;left:50%;top:83%;display:inline-flex;align-items:center;gap:1.8cqw;padding:2.4cqw 5cqw 2.8cqw 3.8cqw;border-radius:4cqw;background:var(--y);color:var(--dark);font-size:max(21px,10cqw);font-weight:900;line-height:1;white-space:nowrap;box-shadow:0 0 0 1.4cqw rgba(255,214,10,.3),0 4cqw 12cqw -2cqw rgba(0,0,0,.75);transform:translate3d(-50%,-50%,0) rotate(-8deg);will-change:transform,opacity}
+.vsb__stamp svg{width:.95em;height:.95em}
+
+/* шкала шагов */
+.vsb__bar{display:none}
+.vsb__bar i{display:block;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden}
+.vsb__bar b{display:block;width:100%;height:100%;background:var(--y);transform-origin:0 50%;transform:scaleX(var(--s,0))}
+
+/* подписи шагов */
+.vsb__steps{display:grid;gap:26px;width:100%;max-width:440px;margin:0;padding:0;list-style:none}
+.vsb__st{display:grid;gap:10px;justify-items:start}
+.vsb__hd{display:flex;align-items:center;gap:12px}
+.vsb .mk__num{position:static}
+.vsb__hd h3{font-size:22px;line-height:1.15}
+.vsb__p{font-size:16.5px;line-height:1.4;color:var(--mut)}
+
+/* подпись «что тебе не делать» под шагом: жёлтая плашка с галочкой (в стилях сайта её нет, была только в пробе) */
+.vsb .mk__win{display:inline-flex;align-items:center;gap:7px;padding:7px 14px 8px 10px;border-radius:999px;font-size:15.5px;line-height:1.2;font-weight:700;background:rgba(255,214,10,.1);box-shadow:inset 0 0 0 1.5px rgba(255,214,10,.5)}
+.vsb .mk__win svg{flex:none;color:var(--y)}
+
+/* со скриптом: высокий блок, внутри прилипший экран */
+.vsb--on{height:calc(100vh + 6.5*64vh);height:calc(100svh + 6.5*64svh)}
+.vsb--on .vsb__pin{position:-webkit-sticky;position:sticky;top:0;height:100vh;height:100svh;align-content:center;gap:16px}
+.vsb--on .vsb__ph{width:calc(min(56vh,500px)/1.712);width:calc(min(56svh,500px)/1.712)}
+.vsb--on .vsb__fin,.vsb--on .vsb__stamp{opacity:0;visibility:hidden}
+.vsb--on .vsb__bar{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;width:min(100%,300px)}
+.vsb--on .vsb__bar i{height:4px}
+.vsb--on .vsb__steps{grid-template-areas:"a";justify-items:center;text-align:center}
+/* текст шага едет только по ходу прокрутки (поручение 17): пройденные ждут выше, следующие ниже;
+   крутим вниз, уходящий уходит вверх, приходящий приходит снизу; крутим вверх, наоборот. Переход 0,25 с */
+.vsb--on .vsb__st{grid-area:a;justify-items:center;opacity:0;transform:translate3d(0,10px,0);transition:opacity .2s linear,transform .25s var(--ease);pointer-events:none}
+.vsb--on .vsb__st.is-done{transform:translate3d(0,-10px,0)}
+.vsb--on .vsb__st.is-now{opacity:1;transform:none;pointer-events:auto}
+.vsb--on .vsb__st .hear{margin-top:2px}
+
+/* телефон: внизу экрана висит полоса «Забрать», шаг не должен под неё заходить */
+@media (max-width:719px){
+  .vsb--on .vsb__pin{padding-bottom:calc(74px + env(safe-area-inset-bottom));gap:12px}
+  .vsb--on .vsb__ph{width:calc(min(50vh,460px)/1.712);width:calc(min(50svh,460px)/1.712)}
+  .vsb--on .vsb__st{gap:8px}
+  .vsb .mk__tag{padding:8px 13px 9px 12px;font-size:14px}
+  .vsb--on .mk__tag{justify-self:center}
+  .vsb .mk__tag b{font-size:24px}
+}
+
+@media (min-width:1024px){
+  .vsb{margin-top:36px}
+  .vsb .mk__win{font-size:17px}
+  .vsb__pin{grid-template-columns:auto minmax(0,440px);justify-content:center;align-items:center;column-gap:64px}
+  .vsb__ph{width:300px}
+  .vsb__hd h3{font-size:38px}
+  .vsb__p{font-size:20px}
+  .vsb .mk__tag{margin-top:4px}
+  .vsb--on{height:calc(100vh + 6.5*70vh);height:calc(100svh + 6.5*70svh)}
+  .vsb--on .vsb__pin{grid-template-columns:auto 4px minmax(0,440px);column-gap:56px;justify-items:start}
+  .vsb--on .vsb__ph{width:calc(min(84vh,800px)/1.712);width:calc(min(84svh,800px)/1.712)}
+  .vsb--on .vsb__bar{grid-auto-flow:row;grid-auto-rows:1fr;gap:8px;width:4px;height:min(54svh,440px)}
+  .vsb--on .vsb__bar i{width:4px;height:auto}
+  .vsb--on .vsb__bar b{transform-origin:50% 0;transform:scaleY(var(--s,0))}
+  .vsb--on .vsb__steps{justify-items:start;text-align:left}
+  .vsb--on .vsb__st{justify-items:start;transform:translate3d(0,16px,0)}
+  .vsb--on .vsb__st.is-done{transform:translate3d(0,-16px,0)}
+}
