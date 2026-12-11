@@ -1,0 +1,84 @@
+/* Проба 4: рубильник в финале. Цвета и шрифты из styles.css сайта. */
+.vrb .vrb__glow,.vrb .vrb__flash{position:absolute;pointer-events:none}
+.vrb .vrb__glow{left:50%;top:56%;width:min(150vw,1200px);aspect-ratio:1.3;background:radial-gradient(closest-side,rgba(255,196,40,.28),rgba(255,150,30,.1) 55%,transparent);opacity:0;transform:translate3d(-50%,-50%,0) scale(.6);transition:opacity 1.3s .2s,transform 1.8s .2s var(--ease)}
+.vrb .vrb__flash{inset:0;background:radial-gradient(70% 55% at 50% 58%,rgba(255,226,130,.24),transparent 70%);opacity:0}
+.vrb .belt,.vrb .fin__in{position:relative;z-index:1}
+
+/* до включения: лента стоит под шторкой, заголовок приглушён, у кнопки нет блеска */
+.vrb .belt__row{animation:none}
+.vrb__veil{position:absolute;inset:0;background:rgba(10,8,7,.74);transition:opacity 1s .15s}
+.vrb__rail{position:absolute;left:0;right:0;bottom:10px;height:6px;overflow:hidden;opacity:.35;transition:opacity .8s .3s}
+.vrb__rail i{position:absolute;top:0;bottom:0;left:0;width:calc(100% + 28px);background:repeating-linear-gradient(90deg,rgba(255,214,10,.7) 0 12px,transparent 12px 28px);border-radius:3px;will-change:transform}
+.vrb h2,.vrb .fin__sub,.vrb .fin__me{opacity:.45;transition:opacity .9s .3s}
+.vrb .btn--main::after{opacity:0;animation:none}
+.vrb__dim{position:absolute;inset:0;background:rgba(10,8,7,.2);pointer-events:none;transition:opacity .6s .45s}
+
+/* рычаг */
+.vrb__ctl{display:grid;justify-items:center;margin-top:24px}
+.vrb__sw{--r:93px;--kn:46px;--rod:78px;position:relative;display:block;width:240px;height:150px;padding:0;border:0;border-radius:30px;background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.025));box-shadow:inset 0 0 0 1px rgba(255,255,255,.15),0 24px 44px -22px rgba(0,0,0,.85);color:#fff;font:inherit;cursor:grab;touch-action:pan-y;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.vrb__sw::after{content:"";position:absolute;inset:-1px;border-radius:inherit;box-shadow:inset 0 0 0 1.5px rgba(255,214,10,.75),0 0 34px -6px rgba(255,214,10,.55);opacity:0;transition:opacity .5s .1s;pointer-events:none}
+.vrb__sw:focus-visible{outline:3px solid var(--y);outline-offset:4px}
+.vrb__sw.is-drag{cursor:grabbing}
+.vrb__sw.is-on{cursor:default}
+.vrb__sw.is-on::after{opacity:1}
+.vrb__lb{position:absolute;bottom:12px;font-size:15px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--low)}
+.vrb__lb--off{left:20px}
+.vrb__lb--on{right:22px}
+.vrb__sw.is-on .vrb__lb--on{color:var(--y)}
+.vrb__sw.is-on .vrb__lb--off{color:rgba(255,255,255,.3)}
+.vrb__led{position:absolute;top:16px;right:18px;width:12px;height:12px;border-radius:50%;background:#4a2a24;box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
+.vrb__led i{position:absolute;inset:0;border-radius:50%;background:#3ddc84;box-shadow:0 0 12px 3px rgba(61,220,132,.7);opacity:0;transition:opacity .25s .2s}
+.vrb__sw.is-on .vrb__led i{opacity:1}
+.vrb__pv{position:absolute;left:50%;top:80%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8a817a,#2d2724 70%);box-shadow:0 2px 6px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,255,255,.18)}
+.vrb__arm{position:absolute;left:50%;top:80%;width:0;height:0;transform-origin:0 0;transition:transform .6s cubic-bezier(.3,1.55,.45,1);will-change:transform}
+.vrb__hand{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
+.vrb__rod{position:absolute;left:-5px;bottom:0;width:10px;height:var(--rod);border-radius:5px;background:linear-gradient(90deg,#4b4440,#a39a92 45%,#4b4440)}
+.vrb__knob{position:absolute;left:calc(var(--kn)/-2);bottom:calc(var(--rod) - 8px);width:var(--kn);height:var(--kn);border-radius:50%;background:radial-gradient(circle at 35% 30%,#9b928a,#3f3733 72%);box-shadow:0 6px 14px -4px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,255,255,.2)}
+.vrb__knob i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3a6,var(--y) 45%,var(--y2) 80%);box-shadow:0 0 22px 2px rgba(255,214,10,.55);opacity:0;transition:opacity .35s .12s}
+.vrb__sw.is-on .vrb__knob i{opacity:1}
+/* подсказка: рычаг сам чуть подёргивается, пока завод выключен и блок на экране */
+.vrb.is-vis .vrb__sw:not(.is-on):not(.is-drag) .vrb__hand{animation:vrb-nudge 3.2s 1s ease-in-out infinite}
+@keyframes vrb-nudge{0%,70%,100%{transform:rotate(0)}78%{transform:rotate(9deg)}86%{transform:rotate(1deg)}92%{transform:rotate(5deg)}}
+.vrb__hint{margin-top:10px;font-size:15px;font-weight:600;color:var(--low);transition:opacity .4s}
+.vrb--on .vrb__hint{opacity:0}
+/* искры в точке контакта */
+.vrb__sp{position:absolute;left:calc(50% + var(--r)*.616);top:calc(80% - var(--r)*.788);width:0;height:0}
+.vrb__sp i{position:absolute;left:0;top:-1.5px;width:14px;height:3px;border-radius:2px;background:linear-gradient(90deg,#fff,var(--y));transform-origin:0 50%;opacity:0}
+.vrb--go .vrb__sp i{animation:vrb-spark .55s .32s cubic-bezier(.2,.8,.3,1) both}
+@keyframes vrb-spark{0%{opacity:1;transform:rotate(var(--a)) translate3d(4px,0,0) scaleX(.3)}100%{opacity:0;transform:rotate(var(--a)) translate3d(var(--d),0,0) scaleX(1)}}
+
+/* кнопка оплаты */
+.vrb__bw{position:relative;display:grid;width:100%;max-width:420px}
+.vrb__bw .btn{width:100%;max-width:none}
+.vrb__bglow{position:absolute;inset:-18px -24px;border-radius:40px;background:radial-gradient(closest-side,rgba(255,200,40,.5),transparent);opacity:0;transition:opacity 1s .55s;pointer-events:none}
+.vrb__ring{position:absolute;inset:0;border-radius:18px;box-shadow:0 0 0 2px rgba(255,214,10,.9);opacity:0;pointer-events:none}
+
+/* включено */
+.vrb--on .vrb__glow{opacity:1;transform:translate3d(-50%,-50%,0) scale(1)}
+.vrb--on .vrb__veil,.vrb--on .vrb__dim{opacity:0}
+.vrb--on .vrb__rail{opacity:.55}
+.vrb--on h2,.vrb--on .fin__sub,.vrb--on .fin__me{opacity:1}
+.vrb--on .btn--main::after{opacity:1;animation:sheen 4.6s 1.4s ease-in-out infinite}
+.vrb--on .vrb__bglow{opacity:.9}
+.vrb--go .vrb__flash{animation:vrb-flash 1.1s .28s ease-out both}
+.vrb--go .vrb__ring{animation:vrb-ring 1.1s .7s ease-out 2 both}
+.vrb--go h2 .plate{animation:vrb-pop .7s .45s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes vrb-flash{0%{opacity:0}22%{opacity:1}100%{opacity:0}}
+@keyframes vrb-ring{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.12,1.55)}}
+@keyframes vrb-pop{0%{transform:rotate(-1.6deg) scale(1)}45%{transform:rotate(-3deg) scale(1.1)}100%{transform:rotate(-1.6deg) scale(1)}}
+/* вне экрана всё стоит */
+.vrb:not(.is-vis) *,.vrb:not(.is-vis) *::after{animation-play-state:paused}
+/* без движения: сразу включено, без переходов */
+.vrb--now *,.vrb--now *::after,.vrb--now *::before{transition:none!important;animation:none!important}
+
+@media (min-width:1024px){
+  .vrb__ctl{margin-top:34px}
+  .vrb__sw{--r:116px;--kn:56px;--rod:96px;width:300px;height:184px;border-radius:36px}
+  .vrb__lb{bottom:16px;font-size:16px}
+  .vrb__lb--off{left:26px}
+  .vrb__lb--on{right:28px}
+  .vrb__pv{width:36px;height:36px;margin:-18px 0 0 -18px}
+  .vrb__rod{left:-6px;width:12px;border-radius:6px}
+  .vrb__rail{bottom:20px}
+  .vrb__bglow{inset:-22px -34px}
+}
