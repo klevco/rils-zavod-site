@@ -1,0 +1,15 @@
+/* Оформление страниц проб: подписи «Вид А», меню проб. На сайт не идёт. */
+.pb-head{padding-top:22px;padding-bottom:6px}
+.pb-back{display:inline-block;margin-bottom:14px;font-size:15px;color:var(--low);text-underline-offset:4px}
+.pb-note{font-size:15.5px;line-height:1.45;color:var(--mut);max-width:44em}
+.pb-note a{color:var(--y);text-underline-offset:4px}
+.pb-tag{margin-top:26px;font-size:15px;color:var(--mut)}
+.pb-tag b{display:inline-block;margin-right:8px;padding:3px 10px;border-radius:999px;background:var(--y);color:var(--dark);font-weight:800}
+.pb-pad{height:40vh}
+html:not(.js) .pb-only-js{display:none}
+.pb-list{display:grid;gap:12px;margin-top:22px}
+.pb-list a{display:grid;gap:4px;padding:18px 20px;border-radius:20px;text-decoration:none;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.pb-list b{font-size:18px}
+.pb-list span{font-size:15px;color:var(--mut)}
+@media (hover:hover){.pb-list a:hover{background:rgba(255,255,255,.1)}}
+@media (min-width:1024px){.pb-list{grid-template-columns:1fr 1fr}}

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Проба 1: чат вместо вопросов</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a0807">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>document.documentElement.className=/[?&]nojs/.test(location.search)?'':'js'</script>
+<link rel="stylesheet" href="/src/styles.css">
+<link rel="stylesheet" href="/src/vau/proba.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 20 20"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 20 20"><path d="M4 10h12m-5-5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 20 20"><path d="M6.5 4.2v11.6a.8.8 0 001.2.7l9.4-5.8a.8.8 0 000-1.4L7.7 3.5a.8.8 0 00-1.2.7z" fill="currentColor"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor"/><path d="M16 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 010 6M18 6.5a7.8 7.8 0 010 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-send" viewBox="0 0 20 20"><path d="M10 15.5v-11m-4.5 4.5L10 4.5 14.5 9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-file" viewBox="0 0 20 20"><path d="M5 2.8h6.2L15.5 7v9.4a.8.8 0 01-.8.8H5a.8.8 0 01-.8-.8V3.6a.8.8 0 01.8-.8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M11 3v4.2h4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.6" y="6.6" width="14.8" height="3.6" rx="1"/><path d="M4.1 10.2v6.1a1.1 1.1 0 0 0 1.1 1.1h9.6a1.1 1.1 0 0 0 1.1-1.1v-6.1M10 6.6v10.8"/><path d="M10 6.6C8.9 3 5.2 2.6 5.3 4.7c.1 1.5 2.5 1.9 4.7 1.9zm0 0c1.1-3.6 4.8-4 4.7-1.9-.1 1.5-2.5 1.9-4.7 1.9z"/></g></symbol>
+  <symbol id="i-search" viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M13 13l4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+</svg>
+<div class="bg" aria-hidden="true"><i class="bg__a"></i><i class="bg__b"></i><i class="bg__c"></i><i class="bg__grain"></i></div>
+<main>
+<header class="pb-head wrap">
+  <a class="pb-back" href="./">Все пробы</a>
+  <p class="eyebrow"><b>Проба 1</b> · чат вместо списка вопросов</p>
+  <p class="pb-note">Ниже два вида одного чата. Выбери, какой брать. Вопросы и ответы те же, что в блоке «Вопросы» на сайте, слово в слово. <a href="?nojs">Как выглядит без скрипта</a></p>
+</header>
+
+<p class="pb-tag wrap"><b>Вид А</b> окно как в Telegram</p>
+<section class="sec wrap" id="voprosy" data-vau="chat" data-vid="tg">
+  <h2>Вопросы</h2>
+  <div class="faq" id="faq">
+    <div class="q"><h3><button type="button" aria-expanded="false" aria-controls="a1" id="q1">Я не программист. Справлюсь?<i aria-hidden="true"></i></button></h3><div class="a" id="a1" role="region" aria-labelledby="q1"><div><p>Да. Завод ставит себя сам и ведёт тебя по шагам. Запускаешь по видео-инструкции, дальше пишешь обычными словами, как в переписке. Застрял: спроси в клубе.</p></div></div></div>
+    <div class="q"><h3><button type="button" aria-expanded="false" aria-controls="a2" id="q2">Почему ролики будут набирать?<i aria-hidden="true"></i></button></h3><div class="a" id="a2" role="region" aria-labelledby="q2"><div><p>Завод не гадает с темой. Он находит в твоей нише ролики, которые набрали в разы больше обычного, и пишет твой ролик по их приёму твоими словами.</p></div></div></div>
+    <div class="q"><h3><button type="button" aria-expanded="false" aria-controls="a3" id="q3">Сколько времени уходит?<i aria-hidden="true"></i></button></h3><div class="a" id="a3" role="region" aria-labelledby="q3"><div><p>Ставишь один раз по видео-инструкции. Дальше на каждый ролик уходит 15–20 минут: дать тему и поправить сценарий. Остальное делает завод.</p></div></div></div>
+    <div class="q"><h3><button type="button" aria-expanded="false" aria-controls="a4" id="q4">Нужен компьютер?<i aria-hidden="true"></i></button></h3><div class="a" id="a4" role="region" aria-labelledby="q4"><div><p>Да. Завод работает на компьютере: Mac или Windows. Купить можно с телефона, поставишь потом. Есть только телефон? <a href="https://t.me/klevopus">Подпишись на мой канал</a>: версию для телефона готовлю.</p></div></div></div>
+    <div class="q"><h3><button type="button" aria-expanded="false" aria-controls="a5" id="q5">Что ещё нужно оплачивать?<i aria-hidden="true"></i></button></h3><div class="a" id="a5" role="region" aria-labelledby="q5"><div><p>Подписку на ChatGPT, Claude или Gemini, около 20&nbsp;$ в месяц. У голоса, аватара и воронки свои сервисы: завод называет цену перед каждым платным шагом и ждёт твоего «да». Сам ролик стоит копейки: от 12&nbsp;₽ без лица и от 65&nbsp;₽ с аватаром. Твоего времени уходит 15–20 минут.</p></div></div></div>
+    <div class="q"><h3><button type="button" aria-expanded="false" aria-controls="a6" id="q6">Как ролик попадает в Instagram?<i aria-hidden="true"></i></button></h3><div class="a" id="a6" role="region" aria-labelledby="q6"><div><p>Ты выкладываешь его сам, как обычный рилс. Завод отдаёт готовый файл, обложку и описание.</p></div></div></div>
+    <div class="q"><h3><button type="button" aria-expanded="false" aria-controls="a7" id="q7">Чем «Сам» отличается от «С нами»?<i aria-hidden="true"></i></button></h3><div class="a" id="a7" role="region" aria-labelledby="q7"><div><p>Завод один и тот же. В «Сам» ты ставишь его по видео и спрашиваешь в клубе. В «С нами» я собираю завод под твою нишу, мы ставим его вместе на созвоне. Если не подойдёт, верну деньги.</p></div></div></div>
+    <div class="q"><h3><button type="button" aria-expanded="false" aria-controls="a8" id="q8">Что с аватаром?<i aria-hidden="true"></i></button></h3><div class="a" id="a8" role="region" aria-labelledby="q8"><div><p>Ролики с аватаром завод делает в любой ступени: своего двойника заводишь сам по его подсказкам. Не хочешь возиться: в «С нами» сделаем его вместе за 9&nbsp;900&nbsp;₽, в «Под ключ» он входит.</p></div></div></div>
+    <div class="q q--x"><h3><button type="button" aria-expanded="false" aria-controls="a9" id="q9">Можно, чтобы ролики делали за меня?<i aria-hidden="true"></i></button></h3><div class="a" id="a9" role="region" aria-labelledby="q9"><div><p>Да. Моя команда поставит завод под твоё дело или будет вести ролики за тебя. Условия под проект. <a href="https://t.me/agents_7bot?start=rz__sajt-klyuch">Обсудить проект</a></p></div></div></div>
+    <div class="q q--x"><h3><button type="button" aria-expanded="false" aria-controls="a10" id="q10">Подойдёт под мою нишу?<i aria-hidden="true"></i></button></h3><div class="a" id="a10" role="region" aria-labelledby="q10"><div><p><a href="https://t.me/agents_7bot?start=v__scenarij__sajt">Проверь бесплатно</a>: бот напишет сценарий ролика под твоё дело. А в «С нами» всё просто: не подойдёт, верну деньги.</p></div></div></div>
+    <div class="q q--x"><h3><button type="button" aria-expanded="false" aria-controls="a11" id="q11">Как я получу завод?<i aria-hidden="true"></i></button></h3><div class="a" id="a11" role="region" aria-labelledby="q11"><div><p>Оплачиваешь здесь, на сайте. После оплаты жмёшь «Забрать завод в Telegram»: бот сразу присылает архив, видео-инструкцию и вход в клуб. Можно и целиком в боте: он примет оплату сам.</p></div></div></div>
+    <div class="q q--x"><h3><button type="button" aria-expanded="false" aria-controls="a12" id="q12">Как оплатить?<i aria-hidden="true"></i></button></h3><div class="a" id="a12" role="region" aria-labelledby="q12"><div><p>СБП, карта российского банка или карта не из России. Платёж один, это не подписка.</p></div></div></div>
+    <div class="q q--x"><h3><button type="button" aria-expanded="false" aria-controls="a13" id="q13">Это подписка?<i aria-hidden="true"></i></button></h3><div class="a" id="a13" role="region" aria-labelledby="q13"><div><p>Нет. Платишь один раз, завод твой насовсем.</p></div></div></div>
+    <div class="q q--x"><h3><button type="button" aria-expanded="false" aria-controls="a14" id="q14">А если что-то сломается?<i aria-hidden="true"></i></button></h3><div class="a" id="a14" role="region" aria-labelledby="q14"><div><p>Завод знает 95 сбоев и чинит их сам. Не справился: напиши в клуб, разберёмся.</p></div></div></div>
+    <div class="q q--x"><h3><button type="button" aria-expanded="false" aria-controls="a15" id="q15">Ролики будут как у всех?<i aria-hidden="true"></i></button></h3><div class="a" id="a15" role="region" aria-labelledby="q15"><div><p>Нет. Твой голос, твои темы, твой стиль. Завод настраивается под твоё дело, а не штампует шаблон.</p></div></div></div>
+    <div class="q q--x"><h3><button type="button" aria-expanded="false" aria-controls="a16" id="q16">Как завод говорит моим голосом?<i aria-hidden="true"></i></button></h3><div class="a" id="a16" role="region" aria-labelledby="q16"><div><p>Один раз записываешь 1–3 минуты своей речи. Завод делает из записи копию голоса и дальше озвучивает каждый ролик сам.</p></div></div></div>
+  </div>
+  <button class="more" id="faq-more" type="button" aria-expanded="false" aria-controls="faq" hidden>Ещё 8</button>
+  <div class="sec__cta"><a class="btn btn--ghost" href="https://t.me/agents_7bot?start=v__scenarij__sajt">Бесплатный сценарий под мою нишу</a></div>
+</section>
+
+<p class="pb-tag wrap"><b>Вид Б</b> крупный Богдан слева, на телефоне сверху</p>
+<section class="sec wrap pb-only-js" id="voprosy-b" data-vau="chat" data-vid="big" data-src="#faq">
+  <h2>Вопросы</h2>
+</section>
+<div class="pb-pad" aria-hidden="true"></div>
+</main>
+<script type="module">
+// Как встроить на сайт: так же, лениво, при подходе блока к экрану.
+if (!/[?&]nojs/.test(location.search)) {
+  const els = [...document.querySelectorAll('[data-vau="chat"]')];
+  const io = new IntersectionObserver((es) => {
+    if (!es.some((e) => e.isIntersecting)) return;
+    io.disconnect();
+    import('/src/vau/chat.js').then((m) => els.forEach((el) => m.init(el)));
+  }, { rootMargin: '600px 0px' });
+  els.forEach((el) => io.observe(el));
+}
+</script>
+</body>
+</html>

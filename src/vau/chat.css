@@ -1,0 +1,114 @@
+/* Чат вместо списка вопросов. Цвета, радиусы и шрифт сайта: --y, --dark, --r, --ease из styles.css. */
+
+/* чат запущен: прежний список и кнопка «Ещё 8» прячутся (без скрипта они видны как раньше) */
+.vchat-on .faq,.vchat-on #faq-more,.vchat-on .faq-src{display:none!important}
+
+.vchat{--vh:min(600px,calc(100svh - 150px));--bo:rgba(255,255,255,.085);position:relative;display:grid;gap:0}
+.vchat__win{position:relative;display:flex;flex-direction:column;height:var(--vh);min-height:460px;border-radius:var(--r,24px);overflow:hidden;
+  background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03) 50%,rgba(255,255,255,.02)),rgba(14,11,10,.55);
+  box-shadow:0 40px 80px -44px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.12);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.vchat__win::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:3;
+  background:linear-gradient(140deg,rgba(255,255,255,.5),rgba(255,255,255,.1) 30%,rgba(255,255,255,.04) 60%,rgba(255,255,255,.16));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+
+/* шапка: фото в круге, имя, зелёная точка */
+.vchat__top{position:relative;z-index:2;flex:none;display:flex;align-items:center;gap:12px;padding:12px 16px;background:rgba(10,8,7,.55);box-shadow:0 1px 0 rgba(255,255,255,.08)}
+.vchat__ava{position:relative;flex:none;width:46px;height:46px}
+.vchat__ava img{position:relative;z-index:1;width:46px;height:46px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--y,#ffd60a)}
+.vchat__ring{position:absolute;inset:-2px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,214,10,.75);opacity:0}
+.vchat__dot{position:absolute;z-index:2;right:-1px;bottom:0;width:13px;height:13px;border-radius:50%;background:var(--g,#5be39a);box-shadow:0 0 0 3px #15110f}
+.vchat__who{display:grid;line-height:1.2}
+.vchat__who b{font-size:17px;font-weight:700}
+.vchat__who small{font-size:15px;color:var(--low,rgba(255,255,255,.56))}
+.vchat.is-typing .vchat__who small{color:var(--g,#5be39a)}
+
+/* «печатает»: фото едва дышит, кольцо расходится */
+.vchat.is-typing .vchat__ava img{animation:vc-breath 1.6s ease-in-out infinite}
+.vchat.is-typing .vchat__ring{animation:vc-ring 1.3s ease-out infinite}
+@keyframes vc-breath{50%{transform:scale(1.045)}}
+@keyframes vc-ring{0%{transform:scale(1);opacity:.85}100%{transform:scale(1.55);opacity:0}}
+
+/* лента: крутится только внутри окна */
+.vchat__log{position:relative;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+  display:flex;flex-direction:column;gap:8px;padding:16px 14px 18px;
+  background:radial-gradient(120% 60% at 0% 100%,rgba(255,138,61,.12),transparent 60%),radial-gradient(90% 50% at 100% 0%,rgba(255,214,10,.06),transparent 60%),radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.2px) 0 0/18px 18px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}
+.vchat__log:focus-visible{outline-offset:-4px}
+.vchat__log{-webkit-mask:linear-gradient(transparent,#000 14px,#000 calc(100% - 26px),transparent);mask:linear-gradient(transparent,#000 14px,#000 calc(100% - 26px),transparent)}
+
+.vchat__m{max-width:86%;padding:10px 14px 11px;font-size:15.5px;line-height:1.42;border-radius:20px;text-wrap:pretty;overflow-wrap:anywhere}
+.vchat__m--bo{align-self:flex-start;background:var(--bo);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);border-bottom-left-radius:7px;color:rgba(255,255,255,.92);transform-origin:0 100%}
+.vchat__m--bo+.vchat__m--bo{margin-top:-3px}
+.vchat__m--me{align-self:flex-end;margin-top:6px;background:linear-gradient(180deg,#ffe14a,var(--y,#ffd60a) 55%,var(--y2,#ffb81f));color:var(--dark,#0b0908);font-weight:600;border-bottom-right-radius:7px;transform-origin:100% 100%;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 10px 24px -14px rgba(255,190,20,.7)}
+.vchat__m--me{display:flex;align-items:flex-end;gap:6px}
+.vchat__tick{flex:none;display:block;margin-bottom:2px;color:rgba(11,9,8,.45);opacity:.6;transform:scale(.8);transition:opacity .3s,transform .3s var(--ease,ease),color .3s}
+.vchat__m--me.is-read .vchat__tick{opacity:1;transform:none;color:rgba(11,9,8,.7)}
+.vchat__tick svg{display:block}
+.vchat__m a{color:var(--y,#ffd60a);font-weight:600;text-underline-offset:3px;text-decoration-color:rgba(255,214,10,.5)}
+.vchat__m--dots{padding:13px 16px}
+.vchat__dots{display:flex;gap:5px}
+.vchat__dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.75);animation:vc-dot 1s ease-in-out infinite}
+.vchat__dots i:nth-child(2){animation-delay:.15s}
+.vchat__dots i:nth-child(3){animation-delay:.3s}
+@keyframes vc-dot{0%,60%,100%{transform:translateY(0);opacity:.35}30%{transform:translateY(-4px);opacity:1}}
+
+.is-new{animation:vc-in .38s var(--ease,cubic-bezier(.2,.7,.2,1)) both}
+@keyframes vc-in{from{opacity:0;transform:translateY(10px) scale(.96)}}
+
+/* кнопки-вопросы под последним ответом */
+.vchat__kb{display:flex;flex-direction:column;align-items:flex-start;gap:7px;margin-top:10px;transition:opacity .25s,transform .25s}
+.vchat__kb.is-new{animation-delay:.08s}
+.vchat__kb.is-gone{opacity:0;transform:translateY(6px)}
+.vchat__c{display:inline-flex;align-items:center;gap:8px;max-width:100%;min-height:44px;padding:9px 15px;border-radius:16px;font-size:15px;font-weight:600;line-height:1.3;text-align:left;text-decoration:none;color:#fff;
+  background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1.5px rgba(255,214,10,.55);transition:background-color .2s,transform .2s var(--ease,ease)}
+.vchat__c:active{transform:scale(.97)}
+.vchat__c svg{flex:none}
+.vchat__c.is-done{color:rgba(255,255,255,.62);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.vchat__c.is-done svg{color:var(--g,#5be39a)}
+.vchat__c--more{box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);color:rgba(255,255,255,.88)}
+.vchat__c--bot{box-shadow:none;background:none;color:var(--y,#ffd60a);padding-inline:4px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(255,214,10,.45)}
+@media (hover:hover){.vchat__c:hover{background:rgba(255,214,10,.14)}.vchat__c--bot:hover{background:none;text-decoration-color:var(--y,#ffd60a)}}
+
+/* спокойная строка-кнопка покупки в ленте */
+.vchat__buy{align-self:flex-start;margin-top:4px}
+.vchat__pay{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:11px 18px;border-radius:16px;font-size:16px;font-weight:700;color:var(--y,#ffd60a);text-decoration:none;
+  background:rgba(255,214,10,.1);box-shadow:inset 0 0 0 1.5px rgba(255,214,10,.7)}
+@media (hover:hover){.vchat__pay:hover{background:rgba(255,214,10,.18)}}
+
+/* ---------- вид Б: крупный Богдан ---------- */
+.vchat--big{grid-template-rows:auto auto}
+.vchat__me{position:relative;z-index:0;height:230px;margin-bottom:-56px;display:flex;justify-content:center;pointer-events:none}
+.vchat__me img{position:relative;z-index:1;height:100%;width:auto;object-fit:contain;object-position:50% 0;transform-origin:50% 100%;
+  -webkit-mask:linear-gradient(#000 62%,transparent 96%);mask:linear-gradient(#000 62%,transparent 96%)}
+.vchat__halo{position:absolute;left:50%;top:6%;width:260px;height:260px;margin-left:-130px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,170,60,.42),rgba(255,138,61,.12) 60%,transparent);opacity:.7}
+.vchat--big .vchat__ava{display:none}
+.vchat--big .vchat__top{padding-left:20px}
+.vchat--big.is-typing .vchat__me img{animation:vc-breath-big 1.8s ease-in-out infinite}
+.vchat--big.is-typing .vchat__halo{animation:vc-halo 1.4s ease-in-out infinite}
+@keyframes vc-breath-big{50%{transform:scale(1.014) translateY(-2px)}}
+@keyframes vc-halo{50%{transform:scale(1.12);opacity:1}}
+.vchat--big .vchat__top::before{content:"";flex:none;width:11px;height:11px;border-radius:50%;background:var(--g,#5be39a);box-shadow:0 0 0 4px rgba(91,227,154,.18)}
+
+@media (min-width:720px){
+  .vchat{--vh:620px}
+  .vchat__m{font-size:16.5px;max-width:78%}
+  .vchat__log{padding:20px 22px 22px}
+  .vchat__c{font-size:15.5px}
+  .vchat__kb{flex-direction:row;flex-wrap:wrap;max-width:92%}
+}
+@media (min-width:1024px){
+  .vchat--tg{max-width:760px;margin-inline:auto}
+  .vchat--big{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:none;align-items:end;gap:8px}
+  .vchat__me{height:var(--vh);margin:0 -70px 0 0;align-items:flex-end;justify-content:flex-end}
+  .vchat--big .vchat__win{z-index:1}
+  .vchat__me img{height:92%;-webkit-mask:linear-gradient(#000 70%,transparent 99%);mask:linear-gradient(#000 70%,transparent 99%)}
+  .vchat__halo{top:14%;width:440px;height:440px;margin-left:-220px}
+}
+
+/* вне экрана всё стоит */
+.vchat.is-off *{animation-play-state:paused!important}
+
+@media (prefers-reduced-motion:reduce){
+  .vchat *,.vchat *::before{animation:none!important;transition:none!important}
+}
