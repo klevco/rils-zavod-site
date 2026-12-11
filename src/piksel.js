@@ -4,13 +4,19 @@
 const PIXEL_ID = '1496725679311923';
 
 // Куда ведёт кнопка → какое событие уходит в Meta. Ссылку и метку источника (?s=, rz__kanalp-…) не меняем, только читаем.
+// Страница оплаты (pay.klevc.com): InitiateCheckout. Любая ссылка на бота: Lead (вопрос боту ещё не оформление).
+// Канал t.me/klevopus: своё событие Kanal. Instagram и YouTube автора: своё событие Soc с полем name.
 const goal = (href) => {
-  const m = /^https:\/\/pay\.klevc\.com\/z\/(sam|snami)(?:[/?#]|$)/.exec(href) ||
-    /^https:\/\/t\.me\/agents_7bot\?start=rz__[A-Za-z0-9]*-(sam|snami|klyuch)(?:&|$)/.exec(href);
-  const k = m ? m[1] : /^https:\/\/t\.me\/agents_7bot\?start=v__scenarij__/.test(href) ? 'scenarij' : '';
-  if (k === 'sam') return ['InitiateCheckout', { value: 4900, currency: 'RUB', content_name: 'sam' }];
-  if (k === 'snami') return ['InitiateCheckout', { value: 14900, currency: 'RUB', content_name: 'snami' }];
-  if (k === 'klyuch' || k === 'scenarij') return ['Lead', { content_name: k }];
+  const pay = /^https:\/\/pay\.klevc\.com\/z\/(sam|snami)(?:[/?#]|$)/.exec(href);
+  if (pay && pay[1] === 'sam') return ['InitiateCheckout', { value: 4900, currency: 'RUB', content_name: 'sam' }];
+  if (pay) return ['InitiateCheckout', { value: 14900, currency: 'RUB', content_name: 'snami' }];
+  if (/^https:\/\/t\.me\/agents_7bot(?:[/?#]|$)/.test(href)) {
+    const m = /[?&]start=rz__[A-Za-z0-9]*-(sam|snami|klyuch)(?:&|$)/.exec(href);
+    return ['Lead', { content_name: m ? m[1] : /[?&]start=v__scenarij__/.test(href) ? 'scenarij' : 'bot' }];
+  }
+  if (/^https:\/\/t\.me\/klevopus\/?(?:[?#]|$)/.test(href)) return ['Kanal', {}];
+  if (/^https:\/\/(?:www\.)?instagram\.com\/klevopus\/?(?:[?#]|$)/.test(href)) return ['Soc', { name: 'instagram' }];
+  if (/^https:\/\/(?:www\.)?youtube\.com\/@klevopus\/?(?:[?#]|$)/.test(href)) return ['Soc', { name: 'youtube' }];
   return null;
 };
 

@@ -8,20 +8,28 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /* ---------- источник в ссылках покупки и отсчёт с подарком ----------
    Открыли страницу как /?s=kanal: во всех кнопках на бота и на страницу оплаты слово sajt в метке меняется на kanal
-   (rz__sajt-sam -> rz__kanal-sam, v__scenarij__sajt -> v__scenarij__kanal, ?s=sajt -> ?s=kanal). Только латиница и цифры,
-   до 16 знаков; иначе остаётся sajt. Источник помнится на время визита.
+   (rz__sajt-sam -> rz__kanal-sam, v__scenarij__sajt -> v__scenarij__kanal, ?s=sajt -> ?s=kanal). Нет s: источник берём
+   из utm_source, нет и его: из utm_campaign. Из метки остаются латиница и цифры (yt-shorts -> ytshorts), не длиннее
+   15 знаков, чтобы влезла буква p; пусто: смотрим следующую, все пусты: sajt. Источник помнится 30 дней (rz_s в памяти
+   браузера); новая метка в адресе заменяет старую. Та же логика в короткой копии на странице условий.
    Отсчёт с подарком: 12 часов с первого захода. Момент первого захода лежит в памяти браузера (rz_gift), ставит его
    строка в <head>; заново он не ставится. Пока отсчёт идёт, к источнику в кнопках покупки добавляется буква p
    (sajt -> sajtp, kanal -> kanalp): по ней потом находим тех, кому обещан подарок. Ссылка на бесплатный сценарий
    букву не получает. Срок вышел: строка пропадает, ссылки прежние. Память браузера закрыта: отсчёта нет вовсе. */
 (function source() {
   const ok = (v) => /^[A-Za-z0-9]{1,16}$/.test(v);
+  const clean = (v) => (v || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 15);
+  const D30 = 2592e6;
   let s = '';
+  const p = new URLSearchParams(location.search);
+  const q = clean(p.get('s')) || clean(p.get('utm_source')) || clean(p.get('utm_campaign'));
   try {
-    const q = new URLSearchParams(location.search).get('s') || '';
-    if (ok(q)) { s = q; sessionStorage.setItem('rz_s', s); }
-    else s = sessionStorage.getItem('rz_s') || '';
-  } catch (e) { /* хранилище закрыто: работаем без памяти */ }
+    if (q) { s = q; localStorage.setItem('rz_s', JSON.stringify({ v: s, t: Date.now() })); }
+    else {
+      const m = JSON.parse(localStorage.getItem('rz_s') || 'null');
+      if (m && ok(m.v) && Date.now() - m.t < D30 && Date.now() >= m.t) s = m.v; else localStorage.removeItem('rz_s');
+    }
+  } catch (e) { s = q; /* память закрыта: метка живёт до перехода */ }
   if (!ok(s)) s = 'sajt';
   const bot = $$('a[href*="t.me/agents_7bot?start="]'), pay = $$('a[href*="pay.klevc.com/z/"]');
   const raw = new Map([...bot, ...pay].map((a) => [a, a.getAttribute('href')]));
@@ -76,13 +84,13 @@ const bus = {}; // общий плеер кнопок «Послушать»: п
 
 /* ---------- 1. показ первого экрана ----------
    Один телефон, под ним лента карточек. Пока человек ничего не трогал, немые отрывки сменяются сами
-   (смену даёт лента завода: её анимация на CSS дошла до конца). После первого касания карточки или
+   раз в 5,2 секунды, пока телефон на экране. После первого касания карточки или
    кнопки звука ролик идёт целиком, потом следующий. Звук: одна кнопка, правил выбора она не меняет. */
 (function show() {
   const box = $('#show');
   if (!box) return;
   const cards = $$('.strip__c', box), strip = $('#strip'), ph = $('.demo__ph', box), scr = $('.phone__screen', ph);
-  const img = $('#show-img'), tag = $('#show-tag'), btn = $('#show-snd'), belt = $('.cvy', box);
+  const img = $('#show-img'), tag = $('#show-tag'), btn = $('#show-snd');
   const n = cards.length;
   let cur = 0, user = false, sound = false, visible = true, started = false, touched = false;
 
@@ -116,8 +124,11 @@ const bus = {}; // общий плеер кнопок «Послушать»: п
   });
   const text = (i) => {
     const c = cards[i];
-    tag.firstElementChild.textContent = c.dataset.who;
-    tag.lastElementChild.textContent = c.dataset.num ? c.dataset.num + ' просмотров' : '«' + c.dataset.ttl + '»';
+    // одна строка в углу: число просмотров; у ролика без числа только ниша, у своих роликов без числа плашки нет
+    const who = c.dataset.who === 'Мой блог' ? '' : c.dataset.who;
+    tag.hidden = !c.dataset.num && !who;
+    tag.firstElementChild.textContent = c.dataset.num || who;
+    tag.lastElementChild.textContent = c.dataset.num ? ' просмотров' : '';
     if (!reduce && tag.animate) tag.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: 'ease-out' });
   };
   // застывший кадр: есть только у ролика, который уже шёл
@@ -146,6 +157,8 @@ const bus = {}; // общий плеер кнопок «Послушать»: п
     const held = go && freeze();
     img.src = c.dataset.img;
     img.alt = 'Ролик «' + c.dataset.ttl + '»';
+    // у ролика без звуковой дорожки (data-mute на карточке) кнопки звука нет
+    btn.hidden = 'mute' in c.dataset;
     if (!held) { ph.classList.remove('is-playing'); text(i); }
     if (!go) return;
     pend = held;
@@ -175,9 +188,7 @@ const bus = {}; // общий плеер кнопок «Послушать»: п
   };
   const takeOver = () => { user = true; started = true; box.classList.add('demo--user'); };
 
-  belt.addEventListener('animationiteration', (e) => {
-    if (e.animationName === 'cvy-run' && !user && started && visible && !document.hidden) load((cur + 1) % n);
-  });
+  setInterval(() => { if (!user && started && visible && !document.hidden) load((cur + 1) % n); }, 5200);
   v.addEventListener('ended', () => { if (user) load((cur + 1) % n); });
 
   strip.addEventListener('click', (e) => {
@@ -204,7 +215,7 @@ const bus = {}; // общий плеер кнопок «Послушать»: п
   const muteMe = () => sound && setSound(false);
   mutes.add(muteMe);
   btn.addEventListener('click', () => setSound(!sound));
-  $('.phone', ph).addEventListener('click', () => setSound(!sound));
+  $('.phone', ph).addEventListener('click', () => { if (!btn.hidden) setSound(!sound); });
 
   // вне экрана показ стоит и молчит
   if ('IntersectionObserver' in window) {
@@ -368,8 +379,10 @@ function type(el) {
   const lays = $$('.ml', mk).map((el) => {
     const r = el.dataset.part ? el.dataset.part.split(',').map(Number) : null;
     const c = $('canvas', el);
-    return { el, k: +el.dataset.in, r, c, x: c && c.getContext('2d'), q: +el.dataset.q || 0, clear: 'clear' in el.dataset || el.classList.contains('ml--wall'), wipe: el.classList.contains('ml--gfx'), p: 0, cov: false, soon: false, vis: false, ok: false };
+    return { el, k: +el.dataset.in, r, c, x: c && c.getContext('2d'), q: +el.dataset.q || 0, clear: 'clear' in el.dataset || el.classList.contains('ml--wall'), wipe: el.classList.contains('ml--gfx'), txt: el.matches('.ml--topic,.ml--doc'), p: 0, out: 0, cov: false, soon: false, vis: false, ok: false };
   });
+  // за слоем с текстом (тема, сценарий) идёт следующий непрозрачный слой; они не накладываются друг на друга
+  lays.forEach((l) => { if (l.txt) l.nx = lays.find((u) => u.k > l.k && !u.clear) || null; });
   const src = $('.mk__src', mk);
   const txt = $('.ml__txt', mk), wave = $('.ml__wave', mk), tag = $('.mk__tag', mk), cnt = $('.ml__cnt b', mk);
   const N = steps.length;
@@ -398,6 +411,15 @@ function type(el) {
       if (!reduce) w.transform = 'translate3d(' + ((v - 1) * 10).toFixed(2) + 'px,0,0)';
     }
     lays.forEach((l) => { l.p = l.r ? Math.min(a[l.k], ramp(f[l.k], l.r)) : a[l.k]; });
+    // текст уходит в первой половине перехода (по цели прокрутки, без запаздывания), следующий слой приходит во второй:
+    // к моменту, когда шаг становится текущим, прежнего текста уже нет, и двух слоёв друг на друге не бывает
+    lays.forEach((l) => {
+      l.out = 0;
+      if (!l.nx) return;
+      const k = l.nx.k;
+      l.out = lim(2 * Math.max(a[k], A[k]));
+      l.nx.p = Math.min(l.nx.p, lim(2 * a[k] - 1));
+    });
     lays.forEach((l, j) => {
       // слой закрыт, если выше лежит непрозрачный слой целиком (у ролика: только когда он уже идёт)
       l.cov = lays.slice(j + 1).some((u) => !u.clear && u.p > 0.996 && (!u.c || u.ok));
@@ -405,8 +427,8 @@ function type(el) {
       l.soon = !!(l.c && pr && pr.p > 0.004 && !pr.cov);
       const st = l.el.style;
       if (l.wipe) { st.opacity = l.p > 0.004 ? '1' : '0'; st.setProperty('--r', l.p.toFixed(3)); }
-      else st.opacity = l.p.toFixed(3);
-      const vis = !((l.p < 0.004 && !l.soon) || l.cov);
+      else st.opacity = (l.p * (1 - l.out)).toFixed(3);
+      const vis = !((l.p < 0.004 && !l.soon) || l.cov || l.out > 0.996);
       if (vis && !l.vis) fresh = true;
       l.vis = vis;
       st.visibility = vis ? 'visible' : 'hidden';
@@ -489,27 +511,31 @@ function type(el) {
   paint(); mark();
 })();
 
-/* ---------- строка «для …» в заголовке: барабан, старое слово уезжает вверх, новое приезжает снизу ---------- */
+/* ---------- строка «для …» в заголовке: барабан, старое слово уезжает вверх, новое въезжает снизу ----------
+   Оба слова едут одновременно и непрозрачными: пустого места между словами нет. Конечное состояние задаёт CSS
+   (новое слово стоит на месте без всяких классов), анимаций с заливкой и отмены нет: раньше уехавшее слово
+   держалось невидимым заливкой анимации, и браузер мог оставить его невидимым и после смены (слово мигало). */
 (function rot() {
-  const box = $('#rot'), el = box && $('.rot__w', box), bar = box && $('.rot__b', box);
-  if (!el || reduce || !el.animate) return;
-  const words = (box.dataset.w || '').split('|').filter(Boolean).map((w) => 'для ' + w).concat(el.textContent);
-  const E = 'cubic-bezier(.2,.8,.2,1)';
-  let i = -1, on = true;
+  const box = $('#rot'), first = box && $('.rot__w', box), wrap = box && $('.rot__in', box);
+  if (!first || reduce) return;
+  const words = (box.dataset.w || '').split('|').filter(Boolean).map((w) => 'для ' + w).concat(first.textContent);
+  let i = -1, on = true, cur = first;
   const next = () => {
     if (!on || document.hidden) { setTimeout(next, 600); return; }
     i = (i + 1) % words.length;
-    const old = el.cloneNode(true);
-    old.classList.add('rot__w--out');
-    el.parentNode.insertBefore(old, el);
-    el.textContent = words[i];
-    old.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-110%)', opacity: 0 }], { duration: 340, easing: E }).onfinish = () => old.remove();
-    el.animate([{ transform: 'translateY(110%)', opacity: 0.3 }, { transform: 'none', opacity: 1 }], { duration: 400, easing: E });
-    if (bar) bar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 560, easing: E });
-    setTimeout(next, i === words.length - 1 ? 4000 : 1800);
+    const old = cur, nw = document.createElement('span');
+    nw.className = 'rot__w is-pre';
+    nw.textContent = words[i];
+    old.classList.add('is-out');
+    wrap.insertBefore(nw, old);
+    void nw.offsetWidth;
+    nw.classList.remove('is-pre');
+    cur = nw;
+    setTimeout(() => old.remove(), 450);
+    setTimeout(next, i === words.length - 1 ? 4000 : 2000);
   };
   if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { on = e.isIntersecting; }).observe(box);
-  setTimeout(next, 800);
+  setTimeout(next, 1200);
 })();
 
 /* ---------- скрин статистики крупно ---------- */
@@ -747,7 +773,7 @@ function type(el) {
     warm(st).then(() => {
       if (my !== token) return;
       const cp = (tabs[i].dataset.cap || '').split('|'), nm = $('b', tabs[i]).textContent;
-      imgs.forEach((im, k) => { im.src = url(st, k); im.alt = 'Экран в стиле «' + nm + '»: ' + (cp[k] || '').toLowerCase(); if (cp[k]) caps[k].textContent = cp[k]; });
+      imgs.forEach((im, k) => { im.src = url(st, k); im.alt = 'Экран в стиле «' + nm + '»: ' + (cp[k] || '').toLowerCase(); if (cp[k] && caps[k]) caps[k].textContent = cp[k]; });
       box.classList.remove('sw'); void box.offsetWidth; box.classList.add('sw');
       vids.forEach((v, k) => setv(v, vurl(st, k)));
       if (auto) warm(ids[(i + 1) % ids.length]);
@@ -785,11 +811,12 @@ function type(el) {
   document.addEventListener('visibilitychange', () => { all(); arm(); });
 })();
 
-/* ---------- «завод ставит себя сам»: сцена идёт сама, пока на экране ---------- */
+/* ---------- «что будет после оплаты»: сцена идёт сама, пока на экране. Первый шаг списка (бот присылает завод) идёт до сцены, подсветка начинается со второго ---------- */
 (function setup() {
   const box = $('#setup');
   if (!box || reduce || !('IntersectionObserver' in window)) return;
   const st = $$('.su__st li', box), gl = $$('.guide li', box), qn = $('#su-q'), cn = $('#su-n');
+  const off = Math.max(0, gl.length - st.length);
   const dur = [0, 3200, 2000, 2300, 2000, 1900, 1700, 3400];
   let t = 0, raf = 0, on = false;
   const count = (el, from, to, ms, delay) => {
@@ -806,7 +833,7 @@ function type(el) {
     const k = Math.min(n, 5), end = n === 7;
     box.dataset.k = n;
     st.forEach((s, i) => { s.classList.toggle('ok', i < k - 1 || end); s.classList.toggle('now', i === k - 1 && !end); });
-    gl.forEach((g, i) => g.classList.toggle('now', i === k - 1));
+    gl.forEach((g, i) => g.classList.toggle('now', i === k - 1 + off));
     if (n === 1) { qn.textContent = '1'; count(qn, 1, 7, 700, 2100); }
     if (n === 3) { cn.textContent = '0'; count(cn, 0, 20, 1800, 200); }
     t = setTimeout(() => show(end ? 1 : n + 1), dur[n]);
