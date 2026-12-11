@@ -1550,3 +1550,8 @@ h1 .l:has(.plate--hero){margin-block:.06em .12em}
 .cmp2__r .x svg{flex:none;margin-top:.22em;color:var(--bad)}
 :root{--bad:#e0705f;--bad-t:#eb9a8e}
 @media (max-width:719px){.cmp__col--a .cmp__c--x .cmp__x,.cmp__col--b .cmp__c--x .cmp__x{top:auto;bottom:14px}}
+
+/* финал: стена хитов (src/vau/stena.js). Место под стену задано сразу, до подгрузки модуля, чтобы страница не прыгала */
+.js .fin#final{padding-top:232px}
+.js #final .belt{display:none}
+@media (min-width:1024px){.js .fin#final{padding-top:300px}}

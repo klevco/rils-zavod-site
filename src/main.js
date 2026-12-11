@@ -381,6 +381,7 @@ sborka(document.getElementById('vsb'));
   load('#voronka .fn', () => import('./vau/ogonek.js'));
   load('#stupeni .tiers', () => import('./vau/svet.js'));
   load('#voprosy', () => import('./vau/chat.js'));
+  load('#final', () => import('./vau/stena.js'));
 })();
 
 /* ---------- скрин статистики крупно ---------- */
