@@ -1565,3 +1565,28 @@ h1 .l:has(.plate--hero){margin-block:.06em .12em}
 @media (prefers-reduced-motion:no-preference) and (min-width:1200px){
   .demo{--sw:clamp(200px,calc((100svh - 80px - 43px - (var(--vc) * 16 / 9 + 37px)) / 1.712),280px)}
 }
+
+/* поручение 18: текст в кнопках покупки крупнее (владелец 12.12). Второстепенные кнопки (btn--ghost) не тронуты */
+.btn--main{font-size:20px;min-height:60px;padding-inline:24px;white-space:nowrap}
+.btn--main.btn--xl{font-size:22px;min-height:66px}
+.tier .btn{font-size:18px;min-height:60px;white-space:nowrap}
+.bar .btn--s{font-size:18px;min-height:48px;padding-inline:22px}
+.vchat__buy .vchat__pay{font-size:20px;min-height:56px;padding:12px 20px;white-space:nowrap}
+@media (max-width:374px){
+  .btn--main{font-size:19px;padding-inline:14px}
+  .btn--main.btn--xl{font-size:21px}
+  .tier .btn{font-size:18px;padding-inline:12px}
+  .vchat__buy .vchat__pay{font-size:18px;padding-inline:16px}
+}
+@media (min-width:720px){
+  .btn--main{font-size:22px;min-height:66px;padding-inline:34px}
+  .btn--main.btn--xl{font-size:24px;min-height:72px;padding-inline:40px}
+  .tier .btn{font-size:20px}
+}
+@media (min-width:1024px){
+  .tier .btn{font-size:18px;min-height:60px;padding-inline:10px;letter-spacing:-.01em}
+}
+/* на 1024–1199 карточка ступени узкая: кнопка заходит в поля карточки, чтобы «Взять с созвоном за 14 900 ₽» шло в одну строку */
+@media (min-width:1024px) and (max-width:1199px){
+  .tier .btn{margin-inline:-12px}
+}
