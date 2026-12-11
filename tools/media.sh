@@ -13,6 +13,8 @@ S3=https://remotionlambda-eucentral1-ivtm1yiu7y.s3.eu-central-1.amazonaws.com/se
 [ -f "$SRC/nasmork.mp4" ] || curl -s -o "$SRC/nasmork.mp4" "$S3/2026-09-18/14-57-47-out.mp4"
 # sharf.mp4: ролик Серафима «Шарф» (27.11), копия готового файла из папки проекта Серафима, кладётся в $SRC руками
 [ -f "$SRC/domashka.mp4" ] || curl -s -o "$SRC/domashka.mp4" "$S3/2026-09-05/07-49-00-out.mp4"
+[ -f "$SRC/kupili.mp4" ] || curl -s -o "$SRC/kupili.mp4" "$S3/2026-08-15/08-19-39-out.mp4"
+[ -f "$SRC/sup.mp4" ] || curl -s -o "$SRC/sup.mp4" "$S3/2026-11-10/07-46-41-out.mp4"
 LIST="
 wifi|$R/.lab/2026-11-17-wifi/wifi-v4.mp4|2.5
 laptop|$R/.lab/2026-11-18-laptop/laptop-v1.mp4|2.5
@@ -23,6 +25,8 @@ lenta|$R/.claude/worktrees/rilsy/.lab/2026-12-03-telegram-lenta/out/itog.mp4|2.5
 pamyat|$R/.lab/2026-12-09-noch/rilsy/pamyat.mp4|2.5
 nasmork|$SRC/nasmork.mp4|2.5
 domashka|$SRC/domashka.mp4|2.5
+kupili|$SRC/kupili.mp4|2.5
+sup|$SRC/sup.mp4|2.5
 rieltor|$R/.lab/2026-12-09-noch/pokaz/rolik-rieltora/final.mp4|2.5
 sharf|$SRC/sharf.mp4|2.5
 insta|$R/.lab/2026-11-11-west-donors/zygis-instagram/claude-insta-final.mp4|2.5
@@ -69,6 +73,8 @@ echo "$LIST" | while IFS='|' read -r name src poster_t; do
     gta6)    SEG="0:5 14.5:19.5" ;;                     # постер GTA VI, 1 000 000 просмотров ≈ $1 000
     rabota)  SEG="0:4 15:18.5 32.5:35" ;;               # вакансия, резюме за 10 секунд, 20 писем готово
     effekty) SEG="2.2:3.2 5.2:6.25 8.4:9.3 11.4:12.3 14.4:15.4 17.7:18.5 20.7:21.6"; Q=32 ;; # семь эффектов на весь кадр подряд
+    kupili)  SEG="0:3 9:11 12:14.5 27:29 31.5:34.5" ;;  # «Купили всё», «выспавшийся ребёнок», рюкзак, 14 дней, список режима
+    sup)     SEG="0:2.8 4:6 9:12 13.2:15.5 24:26.5" ;;   # «Суп ночевал», «кипяток берёт не всё», 1 → 2 часа, кастрюля, контейнеры
     *)       SEG="0:10" ;;
   esac
   fc=""; lab=""; n=0

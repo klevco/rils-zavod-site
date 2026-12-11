@@ -10,6 +10,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 R = "/Users/bogdan/Claude_projects/bogdan_ai_reels"
 RW = R + "/.claude/worktrees/rilsy"
+SO = R + "/.lab/2026-12-11-sajt/serafim-oblozhki/"  # обложки Серафима, сборка sborka.py там же
 # Только часть: ONLY=avtor,stat python3 tools/images.py   (части: covers, avtor, logos, stat, og)
 # Только одна обложка: ONLY=covers COVER=sharf python3 tools/images.py
 ONLY = set(filter(None, os.environ.get("ONLY", "").split(",")))
@@ -36,8 +37,11 @@ COVERS = {
     "lenta": RW + "/.lab/2026-12-03-telegram-lenta/cover/cover.jpg",
     "pamyat": R + "/.lab/2026-12-09-noch/rilsy/cover.png",
     "rieltor": R + "/.lab/2026-12-09-noch/pokaz/rolik-rieltora/cover.png",
-    "nasmork": S3 + "/2026-09-18/14-58-02-cover.png",
-    "domashka": S3 + "/2026-09-05/07-49-19-cover.png",
+    # обложки Серафима (11.12): общий вид, заголовок слева внизу, правый нижний угол оставлен под число
+    "nasmork": SO + "c-nasmork.png",
+    "domashka": SO + "c-domashka.png",
+    "kupili": SO + "c-kupili.png",
+    "sup": SO + "c-sup.png",
     "sharf": "video:" + SRC + "/sharf.mp4@6.6",  # кадр из ролика: Серафим на кухне
     # хиты блога в ленте первого экрана (11.12): обложки, с которыми ролики вышли в Instagram
     "insta": R + "/.lab/2026-11-11-west-donors/zygis-instagram/oblozhka.jpg",
