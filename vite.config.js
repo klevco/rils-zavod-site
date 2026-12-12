@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import { fileURLToPath } from 'node:url';
+import nejroseti from './nejroseti.js';
 
 const page = (p) => fileURLToPath(new URL(p, import.meta.url));
 
@@ -17,5 +18,7 @@ export default defineConfig({
       name: 'site-url',
       transformIndexHtml: (html) => html.replaceAll('__SITE_URL__', SITE_URL),
     },
+    // для поиска и нейросетей: разметка JSON-LD, robots.txt, sitemap.xml, llms.txt (подробно в nejroseti.js)
+    nejroseti(SITE_URL),
   ],
 });
