@@ -1331,6 +1331,16 @@ html.js .tg.live .tg__m{opacity:1;transform:none}
 @media (min-width:720px){
   .tier .gift{order:1}
 }
+/* 12.12 подарок назван (гайд «Живой аватар с первой записи»): строка длиннее, у цены в финале тоже делится на две,
+   название гайда не рвётся. В шагах «после оплаты» та же строка видна, пока идёт отсчёт (место ставится до отрисовки). */
+.gift__g{white-space:nowrap}
+.pr .gift{white-space:normal;text-align:center;text-wrap:balance}
+.gift-on .pr .gift{display:block}
+.pr .gift__i{display:inline-block;vertical-align:-3px;margin:0 7px 0 0}
+.guide .guide__gift{display:none;margin-top:8px;font-weight:600;color:#fff;visibility:hidden}
+.gift-on .guide .guide__gift{display:block}
+.gift-run .guide .guide__gift{visibility:visible}
+.guide__gift .gift__i{display:inline-block;width:18px;height:18px;vertical-align:-3px;margin:0 7px 0 0;color:var(--y)}
 
 /* ===== поручение 6 п. 2 (10.12): запись работы разведчика =====
    Без скрипта и при «уменьшить движение» все шаги стоят столбиком готовым итогом.
