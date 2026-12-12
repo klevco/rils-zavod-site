@@ -37,3 +37,22 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+  indexnow:
+    # Сообщает Bing и Яндексу (и другим участникам IndexNow), что страницы сайта обновились, чтобы они обошли их
+    # быстрее. Ключ: файл public/<32 знака>.txt. Адреса берёт из живой карты сайта. Сбой этого шага выкладку не ломает.
+    needs: deploy
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: IndexNow
+        run: |
+          SITE=https://zavod.klevc.com
+          KEY=$(ls public | grep -E '^[0-9a-f]{32}\.txt$' | head -1 | sed 's/\.txt$//')
+          sleep 60
+          URLS=$(curl -fsS "$SITE/sitemap.xml" | grep -o '<loc>[^<]*' | sed 's/<loc>//' | jq -R . | jq -sc .)
+          jq -nc --arg k "$KEY" --arg s "$SITE" --argjson u "$URLS" \
+            '{host: ($s | sub("^https://"; "")), key: $k, keyLocation: ($s + "/" + $k + ".txt"), urlList: $u}' > body.json
+          cat body.json
+          curl -sS -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' \
+            --data @body.json -w '\nIndexNow ответ: %{http_code} (200 принято, 202 ключ ещё проверяется)\n'
