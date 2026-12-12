@@ -445,6 +445,7 @@ html:not(.js) .a{grid-template-rows:1fr}
   .tier .btn{order:1;margin-top:18px}
   .tier__note{order:2}
   .tier ul{order:3;margin:22px 0 0}
+  .tier__fine{order:4;margin:18px 0 0}
   .faq .q:last-child:nth-child(odd){grid-column:1/-1}
 }
 @media (min-width:1024px){
@@ -809,6 +810,8 @@ html.js .tg.live .tg__m{opacity:1;transform:none}
 .tier--rec::before{display:none}
 .tier__badge{position:absolute;top:-14px;right:18px;padding:5px 14px;border-radius:999px;font-size:15px;line-height:1.2;font-weight:800;color:var(--dark);background:var(--y);box-shadow:0 10px 22px -10px rgba(255,200,10,.8)}
 .tier__ask{display:block;margin-top:10px;text-align:center;font-size:15.5px;font-weight:600;text-underline-offset:4px}
+/* «С продюсером»: мелкая строка под списком, довод цены (решение по тарифам 12.12) */
+.tier__fine{margin:-6px 0 20px;font-size:14.5px;line-height:1.42;color:var(--mut)}
 .tiers__ava{margin-top:22px;padding:15px 16px;border-radius:16px;font-size:15.5px;line-height:1.45;color:rgba(255,255,255,.9);background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 
 /* ---------- финал: вторая строка ---------- */
@@ -1586,7 +1589,22 @@ h1 .l:has(.plate--hero){margin-block:.06em .12em}
 @media (min-width:1024px){
   .tier .btn{font-size:18px;min-height:60px;padding-inline:10px;letter-spacing:-.01em}
 }
-/* на 1024–1199 карточка ступени узкая: кнопка заходит в поля карточки, чтобы «Взять с созвоном за 14 900 ₽» шло в одну строку */
+/* на 1024–1199 карточка ступени узкая: кнопка заходит в поля карточки, чтобы надпись шла в одну строку */
 @media (min-width:1024px) and (max-width:1199px){
   .tier .btn{margin-inline:-12px}
+}
+/* тарифы 12.12: надпись «Взять с продюсером за 14 900 ₽» длиннее прежней. Шрифт не уменьшаем. На 1024–1199 средняя
+   карточка шире соседних (у «Сам» старая цена там и так стоит под новой); от 1200 карточки равные, кнопка «С продюсером»
+   заходит в поля карточки, чтобы у «Сам» старая цена осталась сбоку; на узком телефоне в поля заходят кнопки всех ступеней */
+@media (min-width:1024px) and (max-width:1199px){
+  .tiers{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr)}
+}
+@media (min-width:1200px){
+  .tier--rec .btn{margin-inline:-12px}
+}
+@media (max-width:389px){
+  .tier .btn{margin-inline:-8px}
+}
+@media (max-width:339px){
+  .tier--rec .btn{white-space:normal;text-wrap:balance;line-height:1.2;padding-block:10px}
 }
