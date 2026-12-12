@@ -3,6 +3,39 @@
 // Пусто: пиксель не грузится и ничего не шлёт.
 const PIXEL_ID = '1496725679311923';
 
+// Пиксель работает только на живом сайте. На localhost, 127.0.0.1, файле с диска и любых пробных адресах он молчит:
+// реклама учится на «Начале оформления», наши проверки не должны в него попадать.
+const HOST = 'zavod.klevc.com';
+
+// Свои (владелец, куратор, сессии, которые проверяют сайт) один раз открывают сайт с меткой ?svoi=1: браузер это
+// запоминает, и пиксель в нём молчит на обеих страницах. ?svoi=0 снимает метку. Кнопки, ссылки и путь оплаты
+// у своих те же, что у всех. Метка сразу убирается из адреса, чтобы ссылку с ней нельзя было случайно переслать.
+// Память браузера закрыта (частный режим): метка действует только на ту загрузку, где она в адресе.
+const svoi = () => {
+  const p = new URLSearchParams(location.search);
+  const v = p.get('svoi');
+  let on = false;
+  try {
+    if (v === '1') localStorage.setItem('rz_svoi', '1');
+    else if (v === '0') localStorage.removeItem('rz_svoi');
+    on = localStorage.getItem('rz_svoi') === '1';
+  } catch (e) { on = v === '1'; }
+  if (v !== null) {
+    p.delete('svoi');
+    const q = p.toString();
+    try { history.replaceState(history.state, '', location.pathname + (q ? '?' + q : '') + location.hash); } catch (e) { /* адрес оставляем */ }
+    // Короткая надпись, чтобы было видно, что метка встала или снята. Только при ?svoi в адресе, посетители её не видят.
+    const t = document.createElement('div');
+    t.textContent = on ? 'Этот браузер помечен как свой: пиксель Meta его не считает' : 'Метка снята: этот браузер снова считается';
+    t.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483647;max-width:90vw;'
+      + 'padding:10px 16px;border-radius:12px;background:#111;color:#fff;font:500 14px/1.3 system-ui,sans-serif;'
+      + 'box-shadow:0 6px 24px rgba(0,0,0,.35);pointer-events:none;text-align:center';
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 5000);
+  }
+  return on;
+};
+
 // Куда ведёт кнопка → какое событие уходит в Meta. Ссылку и метку источника (?s=, rz__kanalp-…) не меняем, только читаем.
 // Страница оплаты (pay.klevc.com): InitiateCheckout. Любая ссылка на бота: Lead (вопрос боту ещё не оформление).
 // Канал (пригласительная ссылка с отслеживанием t.me/+VUGAlncGqYM1Y2Uy, владелец 12.12; старая t.me/klevopus тоже): своё событие Kanal. Instagram и YouTube автора: своё событие Soc с полем name.
@@ -20,7 +53,7 @@ const goal = (href) => {
   return null;
 };
 
-if (PIXEL_ID) {
+if (PIXEL_ID && !svoi() && location.hostname === HOST) {
   const w = window;
   // Очередь fbq до загрузки библиотеки (заготовка Meta): вызовы копятся и уходят, когда библиотека загрузится.
   const fbq = function () { fbq.callMethod ? fbq.callMethod.apply(fbq, arguments) : fbq.queue.push(arguments); };
