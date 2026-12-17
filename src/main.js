@@ -18,7 +18,9 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
    Отсчёт с подарком: 12 часов с первого захода. Момент первого захода лежит в памяти браузера (rz_gift), ставит его
    строка в <head>; заново он не ставится. Пока отсчёт идёт, к источнику в кнопках покупки добавляется буква p
    (sajt -> sajtp, kanal -> kanalp): по ней потом находим тех, кому обещан подарок. Ссылка на бесплатный сценарий
-   букву не получает. Срок вышел: строка пропадает, ссылки прежние. Память браузера закрыта: отсчёта нет вовсе. */
+   букву не получает. Срок вышел: строка пропадает, ссылки прежние. Память браузера закрыта: отсчёта нет вовсе.
+   Страница оплаты (pay.klevc.com/z/…) показывает тот же отсчёт: пока он идёт, её ссылки несут ещё &g=<конец отсчёта
+   в секундах>; на сайте этого не видно. Срок вышел: ссылки без g, страница оплаты без строки подарка. */
 (function source() {
   const ok = (v) => /^[A-Za-z0-9]{1,16}$/.test(v);
   const clean = (v) => (v || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 15);
@@ -36,10 +38,10 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   if (!ok(s)) s = 'sajt';
   const bot = $$('a[href*="t.me/agents_7bot?start="]'), pay = $$('a[href*="pay.klevc.com/z/"]');
   const raw = new Map([...bot, ...pay].map((a) => [a, a.getAttribute('href')]));
-  const mark = (gift) => {
-    const m = s + (gift && s.length < 16 ? 'p' : ''); // метка длиннее 16 знаков ботом не читается
+  const mark = (end) => { // end: конец отсчёта в секундах; 0: отсчёта нет
+    const m = s + (end && s.length < 16 ? 'p' : ''); // метка длиннее 16 знаков ботом не читается
     bot.forEach((a) => { a.href = raw.get(a).replace('rz__sajt-', 'rz__' + m + '-').replace('v__scenarij__sajt', 'v__scenarij__' + s); });
-    pay.forEach((a) => { a.href = raw.get(a).replace(/([?&]s=)sajt$/, '$1' + m); });
+    pay.forEach((a) => { a.href = raw.get(a).replace(/([?&]s=)sajt$/, '$1' + m) + (end ? '&g=' + end : ''); });
   };
   // страница условий получает ту же метку: её кнопка ведёт туда же с тем же источником
   if (s !== 'sajt') $$('a[href$="usloviya/"]').forEach((a) => { a.href = a.getAttribute('href') + '?s=' + s; });
@@ -55,7 +57,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const left = () => t0 + H12 - Date.now();
   if (!root.classList.contains('gift-on') || !t0 || left() <= 0 || left() > H12 || !outs.length) {
     root.classList.remove('gift-on');
-    mark(false);
+    mark(0);
     return;
   }
   const two = (n) => String(n).padStart(2, '0');
@@ -65,7 +67,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
     if (ms <= 0) { // срок вышел при открытой странице: строка гаснет, место остаётся до перезагрузки
       clearInterval(id);
       root.classList.remove('gift-run');
-      mark(false);
+      mark(0);
       return;
     }
     const n = Math.ceil(ms / 1000), txt = two(Math.floor(n / 3600)) + ':' + two(Math.floor(n / 60) % 60) + ':' + two(n % 60);
@@ -73,7 +75,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
     was = txt;
     outs.forEach((el) => { el.textContent = txt; });
   };
-  mark(true);
+  mark(Math.floor((t0 + H12) / 1000));
   tick();
   root.classList.add('gift-run');
   id = setInterval(tick, 250);

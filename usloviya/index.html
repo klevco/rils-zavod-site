@@ -111,9 +111,10 @@
 /* Источник: пришли как /usloviya/?s=kanal (или метка помнится с главной 30 дней): кнопка покупки получает ту же метку. Нет s: берём
    utm_source, нет и его: utm_campaign. Остаются латиница и цифры, до 15 знаков. Без метки остаётся sajt. Правила те же, что в src/main.js.
    Подарок: пока идут 12 часов с первого захода на сайт (момент лежит в памяти браузера, rz_gift, его ставит главная),
-   к метке добавляется буква p (sajt -> sajtp). Срок вышел или память закрыта: метка без буквы. */
+   к метке добавляется буква p (sajt -> sajtp), а ссылка на страницу оплаты несёт ещё &g=<конец отсчёта в секундах>:
+   там тот же отсчёт. Срок вышел или память закрыта: метка без буквы и без g. */
 (function () {
-  var ok = function (v) { return /^[A-Za-z0-9]{1,16}$/.test(v); }, s = '', g = false;
+  var ok = function (v) { return /^[A-Za-z0-9]{1,16}$/.test(v); }, s = '', g = 0;
   var clean = function (v) { return (v || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 15); };
   var p = new URLSearchParams(location.search), q = clean(p.get('s')) || clean(p.get('utm_source')) || clean(p.get('utm_campaign'));
   try {
@@ -123,10 +124,10 @@
       if (r && ok(r.v) && Date.now() - r.t < 2592e6 && Date.now() >= r.t) s = r.v; else localStorage.removeItem('rz_s');
     }
   } catch (e) { s = q; /* память закрыта: метка живёт до перехода */ }
-  try { var t = +localStorage.getItem('rz_gift'), n = Date.now(); g = t > 0 && n >= t && n - t < 432e5; } catch (e) { /* память закрыта: подарка нет */ }
+  try { var t = +localStorage.getItem('rz_gift'), n = Date.now(); g = t > 0 && n >= t && n - t < 432e5 ? Math.floor((t + 432e5) / 1000) : 0; } catch (e) { /* память закрыта: подарка нет */ }
   if (!ok(s)) s = 'sajt';
   var b = document.getElementById('buy'), h = document.getElementById('home'), m = s + (g && s.length < 16 ? 'p' : '');
-  b.href = b.getAttribute('href').replace('rz__sajt-', 'rz__' + m + '-').replace(/([?&]s=)sajt$/, '$1' + m);
+  b.href = b.getAttribute('href').replace('rz__sajt-', 'rz__' + m + '-').replace(/([?&]s=)sajt$/, '$1' + m) + (g && /pay\.klevc\.com\/z\//.test(b.getAttribute('href')) ? '&g=' + g : '');
   if (s !== 'sajt') h.href = '../?s=' + s;
 })();
 </script>
