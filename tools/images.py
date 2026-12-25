@@ -116,11 +116,12 @@ if want("avtor"):
 
 # скрины статистики Instagram от владельца: карточка для страницы и крупная версия для просмотра
 if want("stat"):
-    k = Image.open(P4 + "/skriny/skrin-03.png").convert("RGB").crop((30, 494, 1290, 1146))  # сводка без шапки «Ваша панель»
+    # @klevopus за 90 дней по 23.12: срезаны только поля вокруг плиток. Имя файла с датой, чтобы кэш не отдал старый скрин
+    k = Image.open(R + "/.lab/2026-12-24-sajt-cifry/skrin-klevopus.jpg").convert("RGB").crop((30, 22, 1290, 674))
     s6 = Image.open(P4 + "/skriny/skrin-06.jpg").convert("RGB")
     ImageDraw.Draw(s6).rectangle((1008, 0, 1320, 345), fill=s6.getpixel((1160, 400)))  # обрезанная третья плитка
     s6 = s6.crop((0, 0, 1240, 895))
-    for name, im in (("klevopus", k), ("serafim", s6)):
+    for name, im in (("klevopus-2412", k), ("serafim", s6)):
         im.save(os.path.join(OUT, f"st-{name}.webp"), "WEBP", quality=88, method=6)
         im.resize((im.width // 2, im.height // 2), Image.LANCZOS).save(os.path.join(OUT, f"st-{name}-s.webp"), "WEBP", quality=86, method=6)
         print("статистика", name, im.size)
